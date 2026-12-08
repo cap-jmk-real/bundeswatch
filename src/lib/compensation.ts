@@ -38,16 +38,17 @@ export function pensionMonthlyAmount(
   return monthlyCompensation * share;
 }
 
-/**
- * Years before the tracked period count fully; current legislature years are scaled by attendance.
- */
+/** Weight only the viewed period's membership years by the attendance proxy. */
 export function effectiveMembershipYears(
-  yearsBeforeCurrentPeriod: number,
-  currentPeriodYears: number,
+  totalMembershipYears: number,
+  yearsInViewedPeriod: number,
   attendanceRateValue: number,
 ): number {
+  if (yearsInViewedPeriod <= 0) return totalMembershipYears;
   return (
-    yearsBeforeCurrentPeriod + currentPeriodYears * attendanceRateValue
+    totalMembershipYears -
+    yearsInViewedPeriod +
+    yearsInViewedPeriod * attendanceRateValue
   );
 }
 

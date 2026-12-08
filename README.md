@@ -6,11 +6,11 @@ Hypothetisches Satire-Dashboard von **Julian M. Kleber**: Es zeigt, wie die mona
 
 ## Methode
 
-1. **Anwesenheits-Proxy:** Öffentliche Plenarlisten gibt es nicht. Wir nutzen [abgeordnetenwatch.de](https://www.abgeordnetenwatch.de/api) (API v2, CC0): Für die laufende Wahlperiode (Parlamentsperiode 161, 20. WP) werten wir alle dokumentierten namentlichen Abstimmungen aus.
+1. **Anwesenheits-Proxy:** Öffentliche Plenarlisten gibt es nicht. Wir nutzen [abgeordnetenwatch.de](https://www.abgeordnetenwatch.de/api) (API v2, CC0): Für die **21.** (Standard, API-Periode 161) bzw. optional die **20. Wahlperiode** (Periode 132) werten wir alle dokumentierten namentlichen Abstimmungen aus (vollständig paginiert, `pager_limit=1000`).
 2. **Teilnahme:** `yes`, `no` und `abstain` gelten als **anwesend** (Stimmabgabe). `no_show` gilt als **abwesend** für diese Abstimmung.
 3. **Quote:** Teilnahme = anwesende Stimmen ÷ alle erfassten Stimmen des Mandats in der Periode (MdB, die später nachrücken, haben weniger Abstimmungen).
 4. **Hypothetische Entschädigung:** `11.833,47 € × Teilnahmequote` (ohne Kostenpauschale).
-5. **Hypothetische Altersentschädigung:** Nach § 20 AbgG: 2,5 % der monatlichen Entschädigung je Mitgliedsjahr, maximal 65 %. Frühere Wahlperioden zählen voll; die laufende Periode wird mit der Teilnahmequote gewichtet.
+5. **Hypothetische Altersentschädigung:** Nach § 20 AbgG: 2,5 % der monatlichen Entschädigung je Mitgliedsjahr, maximal 65 %. **Mitgliedsjahre** werden aus Mandats-Start-/Enddaten (Fallback: Legislaturperioden aus der API) summiert. Nur die Jahre der **ausgewählten Wahlperiode** werden für die Hypothese mit der Teilnahmequote gewichtet. Vereinfachung: Es wird durchgängig die **aktuelle** Entschädigung als Bezugsgröße verwendet, nicht die historischen Beträge je Jahr.
 
 ### Entschädigungswerte (`config/compensation.json`)
 

@@ -21,6 +21,7 @@
   "pension": {
     "ratePerYear": 0.025,
     "maxRate": 0.65,
-    "legalReference": "§ 20 AbgG (ab 01.01.2008: 2,5 % der monatlichen Entschädigung je Mitgliedsjahr, Höchstsatz 65 %)"
+    "legalReference": "§ 20 AbgG (ab 01.01.2008: 2,5 % der monatlichen Entschädigung je Mitgliedsjahr, Höchstsatz 65 %)",
+    "pensionPayNote": "Vereinfachung: Für die Altersentschädigung wird durchgängig die aktuelle Entschädigung (Stand validFrom) angesetzt, nicht die jeweils historischen Beträge je Mitgliedsjahr."
   }
 }

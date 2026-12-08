@@ -1,20 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Disclaimer } from '../components/Disclaimer';
 import { MemberTable } from '../components/MemberTable';
 import { PartyChart } from '../components/PartyChart';
-import { loadSiteData } from '../data/loadSiteData';
+import { PeriodSwitcher } from '../components/PeriodSwitcher';
+import { usePeriod } from '../data/PeriodContext';
 import { formatEur, formatPercent } from '../lib/format';
-import type { SiteData } from '../types';
 
-function KpiGrid({
-  overview,
-  compensation,
-  meta,
-}: {
-  overview: SiteData['overview'];
-  compensation: SiteData['compensation'];
-  meta: SiteData['meta'];
-}) {
+function KpiGrid() {
+  const { siteData } = usePeriod();
+  if (!siteData) return null;
+  const { overview, compensation, meta } = siteData;
+
   return (
     <div className="kpi-grid">
       <article className="kpi-card">
@@ -49,49 +45,56 @@ function KpiGrid({
 }
 
 export function DashboardPage() {
-  const [data, setData] = useState<SiteData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    loadSiteData()
-      .then(setData)
-      .catch((e) => setError(String(e)));
-  }, []);
+  const { siteData, loading, activePeriodLabel, catalog } = usePeriod();
 
   const factions = useMemo(
     () =>
-      [...new Set((data?.members ?? []).map((m) => m.faction))].sort((a, b) =>
-        a.localeCompare(b, 'de'),
+      [...new Set((siteData?.members ?? []).map((m) => m.faction))].sort(
+        (a, b) => a.localeCompare(b, 'de'),
       ),
-    [data],
+    [siteData],
   );
   const states = useMemo(
     () =>
-      [...new Set((data?.members ?? []).map((m) => m.state))].sort((a, b) =>
-        a.localeCompare(b, 'de'),
+      [...new Set((siteData?.members ?? []).map((m) => m.state))].sort(
+        (a, b) => a.localeCompare(b, 'de'),
       ),
-    [data],
+    [siteData],
   );
 
-  if (error) {
-    return <p role="alert">Daten konnten nicht geladen werden: {error}</p>;
-  }
-  if (!data || data.members.length === 0) {
+  if (loading) return <p>Lade Daten…</p>;
+  if (!siteData || siteData.members.length === 0) {
     return (
       <p>
-        Noch keine Daten — bitte <code>npm run fetch:data</code> und{' '}
-        <code>npm run build:data</code> ausführen.
+        Keine Daten für diese Wahlperiode — bitte{' '}
+        <code>npm run fetch:data</code> und <code>npm run build:data</code>.
       </p>
     );
   }
 
-  const { overview, compensation, meta } = data;
+  const { compensation, meta } = siteData;
+  const coverage = catalog?.coverage.find(
+    (c) => c.periodId === meta.parliamentPeriodId,
+  );
 
   return (
     <>
+      <div className="panel" style={{ marginBottom: '1rem' }}>
+        <PeriodSwitcher />
+        <p style={{ margin: '0.75rem 0 0', fontSize: '0.9rem', color: 'var(--ink-muted)' }}>
+          Aktive Auswertung: <strong>{activePeriodLabel}</strong>
+          {coverage && (
+            <>
+              {' '}
+              · {coverage.polls} namentliche Abstimmungen in der API (
+              {coverage.votes.toLocaleString('de-DE')} Vote-Einträge)
+            </>
+          )}
+        </p>
+      </div>
       <Disclaimer fetchDate={meta.fetchDate} />
-      <KpiGrid overview={overview} compensation={compensation} meta={meta} />
-      <PartyChart partyStats={data.partyStats} />
+      <KpiGrid />
+      <PartyChart partyStats={siteData.partyStats} />
       <section className="panel">
         <h2>Kostenpauschale (nicht in der Hypothese enthalten)</h2>
         <p>
@@ -100,11 +103,17 @@ export function DashboardPage() {
           <strong>{formatEur(compensation.kostenpauschaleMonthlyEur)}</strong>{' '}
           (Stand {compensation.validFrom}). {compensation.kostenpauschaleNote}
         </p>
+        {compensation.pension.pensionPayNote && (
+          <p style={{ marginTop: '0.75rem', fontSize: '0.92rem' }}>
+            {compensation.pension.pensionPayNote}
+          </p>
+        )}
       </section>
       <MemberTable
-        members={data.members}
+        members={siteData.members}
         factions={factions}
         states={states}
+        wahlperiodeLabel={meta.wahlperiodeLabel}
       />
     </>
   );

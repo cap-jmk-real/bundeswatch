@@ -53,8 +53,8 @@ describe('pensionMonthlyAmount', () => {
 });
 
 describe('effectiveMembershipYears', () => {
-  it('weights only current period by attendance', () => {
-    expect(effectiveMembershipYears(4, 1, 0.5)).toBe(4.5);
+  it('weights only the given period slice by attendance', () => {
+    expect(effectiveMembershipYears(10, 2, 0.5)).toBe(9);
   });
 });
 

@@ -15,9 +15,15 @@ type Props = {
   members: Member[];
   factions: string[];
   states: string[];
+  wahlperiodeLabel: string;
 };
 
-export function MemberTable({ members, factions, states }: Props) {
+export function MemberTable({
+  members,
+  factions,
+  states,
+  wahlperiodeLabel,
+}: Props) {
   const [search, setSearch] = useState('');
   const [faction, setFaction] = useState('');
   const [state, setState] = useState('');
@@ -69,7 +75,7 @@ export function MemberTable({ members, factions, states }: Props) {
 
   return (
     <section className="panel">
-      <h2>Alle Abgeordneten (20. Wahlperiode, Proxy-Daten)</h2>
+      <h2>Alle Abgeordneten ({wahlperiodeLabel}, Proxy-Daten)</h2>
       <div className="filters">
         <label>
           Suche

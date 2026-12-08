@@ -102,6 +102,28 @@ a {
   color: var(--ink);
 }
 
+.period-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.period-switch label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.period-switch select {
+  font: inherit;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  min-width: 220px;
+  max-width: 100%;
+}
+
 .nav a.active {
   border-color: var(--accent);
   background: var(--accent-soft);

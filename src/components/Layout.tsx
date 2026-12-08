@@ -8,7 +8,7 @@ export function Layout() {
           <h1 className="site-title">Bundeswatch</h1>
           <p className="site-tagline">
             Hypothetischer Blick auf Anwesenheit bei namentlichen Abstimmungen
-            — ein Satire-Projekt von Julian M. Kleber.
+            im Bundestag — ein Satire-Projekt von Julian M. Kleber.
           </p>
         </div>
         <nav className="nav" aria-label="Hauptnavigation">

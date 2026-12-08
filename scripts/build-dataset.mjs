@@ -2,25 +2,23 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  mandateDurationYears,
+  membershipYearsInPeriod,
+  pensionEffectiveYears,
+  totalMembershipYears,
+} from './membership-lib.mjs';
+import { readVotesArchive } from './raw-io.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const RAW = path.join(ROOT, 'data', 'raw');
 const OUT_PUBLIC = path.join(ROOT, 'public', 'data');
 const CONFIG = path.join(ROOT, 'config', 'compensation.json');
-const PERIOD_ID = 161;
+const PERIODS_CONFIG = path.join(ROOT, 'config', 'periods.json');
 
 function isPresent(vote) {
   return vote === 'yes' || vote === 'no' || vote === 'abstain';
-}
-
-function yearsBetween(start, end) {
-  if (!start) return 0;
-  const s = new Date(start);
-  const e = end ? new Date(end) : new Date();
-  const ms = e - s;
-  if (ms <= 0) return 0;
-  return ms / (365.25 * 24 * 60 * 60 * 1000);
 }
 
 function slugify(name, id) {
@@ -41,51 +39,33 @@ function fractionShort(label) {
     .trim();
 }
 
-function computeMembershipYears(historicalMandates, legislatureMeta) {
-  let total = 0;
-  for (const m of historicalMandates) {
-    const pid = m.parliament_period?.id;
-    const meta = legislatureMeta.get(pid);
-    let start = m.start_date;
-    let end = m.end_date;
-    if (meta) {
-      if (!start) start = meta.start;
-      if (!end && pid === PERIOD_ID) end = null;
-      else if (!end) end = meta.end;
-    }
-    if (pid === PERIOD_ID) {
-      // handled separately as current period
-      continue;
-    }
-    total += yearsBetween(start, end ?? meta?.end);
-  }
-  return total;
+function referenceDateForPeriod(periodId, legislatureMeta) {
+  const meta = legislatureMeta.get(periodId);
+  if (meta?.end) return new Date(meta.end);
+  return new Date();
 }
 
-function currentPeriodYears(mandate, legislatureMeta) {
-  const meta = legislatureMeta.get(PERIOD_ID);
-  const start = mandate.start_date ?? meta?.start ?? '2025-03-25';
-  return yearsBetween(start, null);
-}
-
-async function main() {
-  const manifest = JSON.parse(await fs.readFile(path.join(RAW, 'manifest.json'), 'utf8'));
-  const polls = JSON.parse(await fs.readFile(path.join(RAW, 'polls.json'), 'utf8'));
-  const votes = JSON.parse(await fs.readFile(path.join(RAW, 'votes.json'), 'utf8'));
+async function buildPeriod(
+  periodId,
+  periodMeta,
+  historical,
+  legislatureMeta,
+  compensation,
+  manifest,
+) {
+  const dir = path.join(RAW, `period-${periodId}`);
+  const polls = JSON.parse(
+    await fs.readFile(path.join(dir, 'polls.json'), 'utf8'),
+  );
+  const votes = await readVotesArchive(dir);
   const mandateDetails = JSON.parse(
-    await fs.readFile(path.join(RAW, 'mandate-details.json'), 'utf8'),
+    await fs.readFile(path.join(dir, 'mandate-details.json'), 'utf8'),
   );
   const politicians = JSON.parse(
-    await fs.readFile(path.join(RAW, 'politicians.json'), 'utf8'),
+    await fs.readFile(path.join(dir, 'politicians.json'), 'utf8'),
   );
-  const historical = JSON.parse(
-    await fs.readFile(path.join(RAW, 'historical-mandates.json'), 'utf8'),
-  );
-  const compensation = JSON.parse(await fs.readFile(CONFIG, 'utf8'));
 
-  const legislatureMeta = new Map(
-    (manifest.legislaturePeriods ?? []).map((p) => [p.id, p]),
-  );
+  const refDate = referenceDateForPeriod(periodId, legislatureMeta);
 
   const pollById = new Map(
     polls.map((p) => [
@@ -138,25 +118,32 @@ async function main() {
     const pol = politicians[detail.politicianId];
     if (!pol) continue;
 
-    const stats = statsByMandate.get(mid) ?? { present: 0, total: 0, fraction: detail.fraction };
+    const stats = statsByMandate.get(mid) ?? {
+      present: 0,
+      total: 0,
+      fraction: detail.fraction,
+    };
     const rate = stats.total > 0 ? stats.present / stats.total : 1;
 
     const hist = historical[String(detail.politicianId)] ?? [];
-    const yearsBefore = computeMembershipYears(hist, legislatureMeta);
-    const currentYears = currentPeriodYears(
-      hist.find((h) => h.id === mid) ?? { start_date: detail.startDate },
+    const membershipYears = totalMembershipYears(hist, legislatureMeta, refDate);
+    const yearsInViewed = membershipYearsInPeriod(
+      hist,
+      periodId,
       legislatureMeta,
+      refDate,
     );
-    const effectiveYears = yearsBefore + currentYears * rate;
+    const effectiveYears = pensionEffectiveYears(
+      membershipYears,
+      yearsInViewed,
+      rate,
+    );
 
+    const fullPensionRate = Math.min(membershipYears * ratePerYear, maxRate);
     const hypoPensionRate = Math.min(effectiveYears * ratePerYear, maxRate);
-    const fullPensionRate = Math.min(
-      (yearsBefore + currentYears) * ratePerYear,
-      maxRate,
-    );
 
     const party = pol.party?.label ?? 'parteilos';
-    const name = pol.label ?? `${pol.first_name} ${pol.last_name}`;
+    const name = pol.label;
     const slug = slugify(name, pol.id);
 
     const timeline = (voteTimelineByMandate.get(mid) ?? []).sort((a, b) =>
@@ -174,9 +161,8 @@ async function main() {
       attendanceRate: rate,
       votesPresent: stats.present,
       votesTotal: stats.total,
-      membershipYearsTotal: yearsBefore + currentYears,
-      membershipYearsBeforePeriod: yearsBefore,
-      currentPeriodYears: currentYears,
+      membershipYears,
+      membershipYearsInViewedPeriod: yearsInViewed,
       effectiveMembershipYears: effectiveYears,
       actualMonthlyPay: entsch,
       hypotheticalMonthlyPay: entsch * rate,
@@ -217,7 +203,9 @@ async function main() {
     meta: {
       fetchDate: manifest.fetchDate,
       generatedAt: new Date().toISOString(),
-      parliamentPeriodId: PERIOD_ID,
+      parliamentPeriodId: periodId,
+      wahlperiode: periodMeta.wahlperiode,
+      wahlperiodeLabel: periodMeta.label,
       pollCount: polls.length,
       memberCount: members.length,
       voteCount: votes.length,
@@ -238,7 +226,10 @@ async function main() {
       abgeordnetenentschaedigungMonthlyEur: entsch,
       kostenpauschaleMonthlyEur: compensation.kostenpauschaleMonthlyEur,
       kostenpauschaleNote: compensation.kostenpauschaleNote,
-      pension: compensation.pension,
+      pension: {
+        ...compensation.pension,
+        pensionPayNote: compensation.pension.pensionPayNote,
+      },
       sources: compensation.sources,
     },
     overview: {
@@ -246,21 +237,78 @@ async function main() {
       totalHypotheticalMonthlySavings: totalSavings,
       totalPolls: polls.length,
     },
-    polls: [...pollById.values()].sort((a, b) => a.date.localeCompare(b.date)),
     partyStats,
     members,
   };
 
-  await fs.mkdir(OUT_PUBLIC, { recursive: true });
-  const json = JSON.stringify(siteData);
-  await fs.writeFile(path.join(OUT_PUBLIC, 'site-data.json'), json);
+  const outDir = path.join(OUT_PUBLIC, `period-${periodId}`);
+  await fs.mkdir(outDir, { recursive: true });
   await fs.writeFile(
-    path.join(OUT_PUBLIC, 'timelines.json'),
+    path.join(outDir, 'site-data.json'),
+    JSON.stringify(siteData),
+  );
+  await fs.writeFile(
+    path.join(outDir, 'timelines.json'),
     JSON.stringify(timelines),
   );
-  console.log(
-    `Built dataset: ${members.length} members, ${polls.length} polls, avg attendance ${(avgAttendance * 100).toFixed(1)}%`,
+
+  return {
+    periodId,
+    wahlperiode: periodMeta.wahlperiode,
+    polls: polls.length,
+    members: members.length,
+    votes: votes.length,
+    avgAttendance,
+  };
+}
+
+async function main() {
+  const manifest = JSON.parse(
+    await fs.readFile(path.join(RAW, 'manifest.json'), 'utf8'),
   );
+  const historical = JSON.parse(
+    await fs.readFile(path.join(RAW, 'historical-mandates.json'), 'utf8'),
+  );
+  const compensation = JSON.parse(await fs.readFile(CONFIG, 'utf8'));
+  const periodsCfg = JSON.parse(await fs.readFile(PERIODS_CONFIG, 'utf8'));
+
+  const legislatureMeta = new Map(
+    (manifest.legislaturePeriods ?? []).map((p) => [p.id, p]),
+  );
+
+  const built = [];
+  for (const p of periodsCfg.periods) {
+    built.push(
+      await buildPeriod(
+        p.id,
+        p,
+        historical,
+        legislatureMeta,
+        compensation,
+        manifest,
+      ),
+    );
+  }
+
+  const catalog = {
+    defaultPeriodId: periodsCfg.defaultPeriodId,
+    fetchDate: manifest.fetchDate,
+    periods: periodsCfg.periods,
+    coverage: built,
+    periodStatsFromFetch: manifest.periodStats ?? {},
+  };
+
+  await fs.mkdir(OUT_PUBLIC, { recursive: true });
+  await fs.writeFile(
+    path.join(OUT_PUBLIC, 'catalog.json'),
+    JSON.stringify(catalog, null, 2),
+  );
+
+  for (const row of built) {
+    console.log(
+      `Built WP ${row.wahlperiode}: ${row.members} MdB, ${row.polls} polls, ${row.votes} votes, Ø ${(row.avgAttendance * 100).toFixed(1)}%`,
+    );
+  }
 }
 
 main().catch((e) => {

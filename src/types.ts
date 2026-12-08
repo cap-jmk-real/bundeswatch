@@ -17,9 +17,8 @@ export type Member = {
   attendanceRate: number;
   votesPresent: number;
   votesTotal: number;
-  membershipYearsTotal: number;
-  membershipYearsBeforePeriod: number;
-  currentPeriodYears: number;
+  membershipYears: number;
+  membershipYearsInViewedPeriod: number;
   effectiveMembershipYears: number;
   actualMonthlyPay: number;
   hypotheticalMonthlyPay: number;
@@ -29,11 +28,20 @@ export type Member = {
   profileUrl?: string;
 };
 
+export type PeriodInfo = {
+  id: number;
+  wahlperiode: number;
+  label: string;
+  shortLabel: string;
+};
+
 export type SiteData = {
   meta: {
     fetchDate: string;
     generatedAt: string;
     parliamentPeriodId: number;
+    wahlperiode: number;
+    wahlperiodeLabel: string;
     pollCount: number;
     memberCount: number;
     voteCount: number;
@@ -44,7 +52,12 @@ export type SiteData = {
     abgeordnetenentschaedigungMonthlyEur: number;
     kostenpauschaleMonthlyEur: number;
     kostenpauschaleNote: string;
-    pension: { ratePerYear: number; maxRate: number; legalReference: string };
+    pension: {
+      ratePerYear: number;
+      maxRate: number;
+      legalReference: string;
+      pensionPayNote?: string;
+    };
     sources: { title: string; url: string; note?: string }[];
   };
   overview: {
@@ -54,4 +67,18 @@ export type SiteData = {
   };
   partyStats: { faction: string; avgAttendance: number; count: number }[];
   members: Member[];
+};
+
+export type DataCatalog = {
+  defaultPeriodId: number;
+  fetchDate: string;
+  periods: PeriodInfo[];
+  coverage: {
+    periodId: number;
+    wahlperiode: number;
+    polls: number;
+    members: number;
+    votes: number;
+    avgAttendance: number;
+  }[];
 };

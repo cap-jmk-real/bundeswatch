@@ -1,0 +1,55 @@
+{
+  "defaultPeriodId": 161,
+  "fetchDate": "2026-12-08",
+  "periods": [
+    {
+      "id": 161,
+      "wahlperiode": 21,
+      "label": "21. Wahlperiode (2025–2029)",
+      "shortLabel": "21. WP"
+    },
+    {
+      "id": 132,
+      "wahlperiode": 20,
+      "label": "20. Wahlperiode (2021–2025)",
+      "shortLabel": "20. WP"
+    }
+  ],
+  "coverage": [
+    {
+      "periodId": 161,
+      "wahlperiode": 21,
+      "polls": 96,
+      "members": 630,
+      "votes": 60475,
+      "avgAttendance": 0.9121921754552826
+    },
+    {
+      "periodId": 132,
+      "wahlperiode": 20,
+      "polls": 162,
+      "members": 733,
+      "votes": 119868,
+      "avgAttendance": 0.8867277026016089
+    }
+  ],
+  "periodStatsFromFetch": {
+    "132": {
+      "periodId": 132,
+      "wahlperiode": 20,
+      "label": "20. Wahlperiode (2021–2025)",
+      "polls": 162,
+      "votes": 119868,
+      "mandates": 733,
+      "apiPollTotal": 162
+    },
+    "161": {
+      "periodId": 161,
+      "wahlperiode": 21,
+      "polls": 96,
+      "votes": 60475,
+      "mandates": 630,
+      "cached": true
+    }
+  }
+}

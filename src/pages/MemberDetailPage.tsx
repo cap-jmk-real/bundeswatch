@@ -11,26 +11,26 @@ import {
   YAxis,
 } from 'recharts';
 import { Disclaimer } from '../components/Disclaimer';
-import { loadSiteData, loadTimelines } from '../data/loadSiteData';
+import { PeriodSwitcher } from '../components/PeriodSwitcher';
+import { usePeriod } from '../data/PeriodContext';
+import { loadTimelines } from '../data/loadSiteData';
 import { formatDateDE, formatEur, formatPercent } from '../lib/format';
-import type { Member, SiteData, VoteTimelineEntry } from '../types';
+import type { VoteTimelineEntry } from '../types';
 
 export function MemberDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [data, setData] = useState<SiteData | null>(null);
+  const { siteData, periodId, loading } = usePeriod();
   const [timeline, setTimeline] = useState<VoteTimelineEntry[] | null>(null);
 
-  useEffect(() => {
-    loadSiteData().then(setData);
-    loadTimelines().then((all) => {
-      if (slug) setTimeline(all[slug] ?? []);
-    });
-  }, [slug]);
-
-  const member: Member | undefined = useMemo(
-    () => data?.members.find((m) => m.slug === slug),
-    [data, slug],
+  const member = useMemo(
+    () => siteData?.members.find((m) => m.slug === slug),
+    [siteData, slug],
   );
+
+  useEffect(() => {
+    if (!slug) return;
+    loadTimelines(periodId).then((all) => setTimeline(all[slug] ?? []));
+  }, [slug, periodId]);
 
   const chartData = useMemo(() => {
     if (!member || !timeline) return [];
@@ -48,7 +48,8 @@ export function MemberDetailPage() {
     });
   }, [member, timeline]);
 
-  if (!data) return <p>Lade…</p>;
+  if (loading) return <p>Lade…</p>;
+  if (!siteData) return <p>Keine Daten.</p>;
   if (!member) {
     return (
       <p>
@@ -60,7 +61,10 @@ export function MemberDetailPage() {
 
   return (
     <>
-      <Disclaimer fetchDate={data.meta.fetchDate} />
+      <div className="panel" style={{ marginBottom: '1rem' }}>
+        <PeriodSwitcher />
+      </div>
+      <Disclaimer fetchDate={siteData.meta.fetchDate} />
       <p>
         <Link to="/">← Dashboard</Link>
       </p>
@@ -103,19 +107,18 @@ export function MemberDetailPage() {
             </p>
           </article>
           <article className="kpi-card">
-            <p className="kpi-label">Mitgliedschaft (Jahre, kumuliert)</p>
-            <p className="kpi-value">
-              {member.membershipYearsTotal.toFixed(1)}
-            </p>
+            <p className="kpi-label">Mitgliedschaft (Jahre, Mandatsdaten)</p>
+            <p className="kpi-value">{member.membershipYears.toFixed(2)}</p>
             <p className="kpi-label" style={{ marginTop: '0.35rem' }}>
-              Effektiv gewichtet:{' '}
+              Davon in dieser WP: {member.membershipYearsInViewedPeriod.toFixed(2)}{' '}
+              · effektiv gewichtet:{' '}
               {member.effectiveMembershipYears.toFixed(2)}
             </p>
           </article>
         </div>
       </section>
       <section className="panel">
-        <h2>Teilnahme über die Zeit (rollierender Durchschnitt)</h2>
+        <h2>Teilnahme über die Zeit (kumuliert)</h2>
         <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData}>
