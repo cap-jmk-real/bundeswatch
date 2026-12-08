@@ -1,0 +1,63 @@
+{
+  "fetchDate": "2026-12-08",
+  "apiBase": "https://api.abgeordnetenwatch.de/api/v2",
+  "licence": "CC0 1.0",
+  "defaultPeriodId": 161,
+  "periodStats": {
+    "132": {
+      "periodId": 132,
+      "wahlperiode": 20,
+      "label": "20. Wahlperiode (2021–2025)",
+      "polls": 162,
+      "votes": 119868,
+      "mandates": 733,
+      "apiPollTotal": 162
+    },
+    "161": {
+      "periodId": 161,
+      "wahlperiode": 21,
+      "polls": 96,
+      "votes": 60475,
+      "mandates": 630,
+      "cached": true
+    }
+  },
+  "legislaturePeriods": [
+    {
+      "id": 161,
+      "label": "Bundestag 2025 - 2029",
+      "start": "2025-03-25",
+      "end": "2029-02-22"
+    },
+    {
+      "id": 132,
+      "label": "Bundestag 2021 - 2025",
+      "start": "2021-10-26",
+      "end": "2025-03-24"
+    },
+    {
+      "id": 111,
+      "label": "Bundestag 2017 - 2021",
+      "start": "2017-10-24",
+      "end": "2021-10-25"
+    },
+    {
+      "id": 97,
+      "label": "Bundestag 2013 - 2017",
+      "start": "2013-10-22",
+      "end": "2017-10-24"
+    },
+    {
+      "id": 83,
+      "label": "Bundestag 2009 - 2013",
+      "start": "2009-10-27",
+      "end": "2013-10-22"
+    },
+    {
+      "id": 67,
+      "label": "Bundestag 2005 - 2009",
+      "start": "2005-09-18",
+      "end": "2009-10-27"
+    }
+  ]
+}

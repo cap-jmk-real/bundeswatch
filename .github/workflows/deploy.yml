@@ -1,0 +1,65 @@
+name: Deploy
+
+# Builds the static site and rsyncs dist/ to https://bundeswatch.d3bu7.com
+# (hz-librebase-prod, /var/www/bundeswatch). The SSH key is restricted on the server to
+# `rrsync /var/www/bundeswatch` for user bwdeploy, so it can only write into that web root.
+# Triggers: push to main, after the daily data refresh succeeded, and manually.
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ['Refresh data and build']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-bundeswatch
+  cancel-in-progress: false
+
+env:
+  DEPLOY_HOST: 2.28.130.165
+  DEPLOY_USER: bwdeploy
+  SITE_URL: https://bundeswatch.d3bu7.com
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: Install SSH key
+        env:
+          DEPLOY_KEY: ${{ secrets.BUNDESWATCH_DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: rsync dist/ to web root
+        run: |
+          rsync -az --delete-after \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:."
+
+      - name: Verify live site
+        run: |
+          curl -fsS --retry 5 --retry-delay 3 -o /dev/null "${SITE_URL}/"
+          curl -fsS --retry 5 --retry-delay 3 "${SITE_URL}/data/catalog.json" | head -c 200

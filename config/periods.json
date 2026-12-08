@@ -1,0 +1,17 @@
+{
+  "defaultPeriodId": 161,
+  "periods": [
+    {
+      "id": 161,
+      "wahlperiode": 21,
+      "label": "21. Wahlperiode (2025–2029)",
+      "shortLabel": "21. WP"
+    },
+    {
+      "id": 132,
+      "wahlperiode": 20,
+      "label": "20. Wahlperiode (2021–2025)",
+      "shortLabel": "20. WP"
+    }
+  ]
+}
