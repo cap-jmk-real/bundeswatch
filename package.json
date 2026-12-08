@@ -1,0 +1,34 @@
+{
+  "name": "bundeswatch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hypothetisches Satire-Dashboard zur Anwesenheit im Bundestag (Proxy: namentliche Abstimmungen)",
+  "scripts": {
+    "fetch:data": "node scripts/fetch-data.mjs",
+    "build:data": "node scripts/build-dataset.mjs",
+    "prebuild": "npm run build:data",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc -b --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.1",
+    "recharts": "^2.15.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "^1.65.2",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}

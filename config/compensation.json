@@ -1,0 +1,26 @@
+{
+  "validFrom": "2025-07-01",
+  "sources": [
+    {
+      "title": "Bekanntmachung der Anpassung der Abgeordnetenentschädigung (BT-Drs. 21/440)",
+      "url": "https://www.bundestag.de/dokumente/textarchiv/2025/kw24-de-abgeordnetenentschaedigung-1086824",
+      "note": "Unterrichtung durch die Präsidentin des Deutschen Bundestages, 10.06.2025"
+    },
+    {
+      "title": "Abgeordnetengesetz (AbgG) § 11, § 20",
+      "url": "https://www.gesetze-im-internet.de/abgg/"
+    },
+    {
+      "title": "mitmischen.de – Kostenpauschale",
+      "url": "https://www.mitmischen.de/wissen/lexikon/a/abgeordnetenentschaedigung"
+    }
+  ],
+  "abgeordnetenentschaedigungMonthlyEur": 11833.47,
+  "kostenpauschaleMonthlyEur": 5467.27,
+  "kostenpauschaleNote": "Amtsausstattung (Wahlkreisbüro, zweiter Wohnsitz etc.); nicht Bestandteil der hypothetischen Entlohnung auf diesem Dashboard.",
+  "pension": {
+    "ratePerYear": 0.025,
+    "maxRate": 0.65,
+    "legalReference": "§ 20 AbgG (ab 01.01.2008: 2,5 % der monatlichen Entschädigung je Mitgliedsjahr, Höchstsatz 65 %)"
+  }
+}
