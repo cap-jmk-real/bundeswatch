@@ -1,15 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Member } from '../types';
 import { formatEur, formatPercent } from '../lib/format';
 
-type SortKey =
-  | 'name'
-  | 'faction'
-  | 'state'
-  | 'attendanceRate'
-  | 'hypotheticalMonthlyPay'
-  | 'monthlySavings';
+type SortKey = 'name' | 'attendanceRate' | 'hypotheticalMonthlyPay' | 'monthlySavings';
+
+const SORT_LABELS: Record<SortKey, string> = {
+  name: 'Name',
+  attendanceRate: 'Teilnahme',
+  hypotheticalMonthlyPay: 'Hypothetisch',
+  monthlySavings: '„Ersparnis“',
+};
+
+const PAGE = 25;
 
 type Props = {
   members: Member[];
@@ -18,21 +21,21 @@ type Props = {
   wahlperiodeLabel: string;
 };
 
-export function MemberTable({
-  members,
-  factions,
-  states,
-  wahlperiodeLabel,
-}: Props) {
+export function MemberTable({ members, factions, states, wahlperiodeLabel }: Props) {
   const [search, setSearch] = useState('');
   const [faction, setFaction] = useState('');
   const [state, setState] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('attendanceRate');
   const [sortAsc, setSortAsc] = useState(true);
+  const [limit, setLimit] = useState(PAGE);
+
+  useEffect(() => {
+    setLimit(PAGE);
+  }, [search, faction, state, sortKey, sortAsc, members]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    let rows = members.filter((m) => {
+    const rows = members.filter((m) => {
       if (faction && m.faction !== faction) return false;
       if (state && m.state !== state) return false;
       if (!q) return true;
@@ -42,7 +45,7 @@ export function MemberTable({
         m.faction.toLowerCase().includes(q)
       );
     });
-    rows = [...rows].sort((a, b) => {
+    return [...rows].sort((a, b) => {
       const av = a[sortKey];
       const bv = b[sortKey];
       if (typeof av === 'number' && typeof bv === 'number') {
@@ -52,7 +55,6 @@ export function MemberTable({
         ? String(av).localeCompare(String(bv), 'de')
         : String(bv).localeCompare(String(av), 'de');
     });
-    return rows;
   }, [members, search, faction, state, sortKey, sortAsc]);
 
   function toggleSort(key: SortKey) {
@@ -63,35 +65,43 @@ export function MemberTable({
     }
   }
 
-  function th(key: SortKey, label: string) {
-    const arrow = sortKey === key ? (sortAsc ? ' ↑' : ' ↓') : '';
+  function th(key: SortKey, className?: string) {
+    const active = sortKey === key;
     return (
-      <th onClick={() => toggleSort(key)} scope="col">
-        {label}
-        {arrow}
+      <th
+        scope="col"
+        className={className}
+        aria-sort={active ? (sortAsc ? 'ascending' : 'descending') : 'none'}
+      >
+        <button type="button" onClick={() => toggleSort(key)}>
+          {SORT_LABELS[key]}
+          <span aria-hidden="true">{active ? (sortAsc ? '↑' : '↓') : ''}</span>
+        </button>
       </th>
     );
   }
 
+  const shown = filtered.slice(0, limit);
+
   return (
-    <section className="panel">
-      <h2>Alle Abgeordneten ({wahlperiodeLabel}, Proxy-Daten)</h2>
+    <section className="section" aria-labelledby="members-title">
+      <div className="section-head">
+        <h2 id="members-title">Abgeordnete</h2>
+        <p>{wahlperiodeLabel}. Beträge pro Monat, hypothetisch.</p>
+      </div>
       <div className="filters">
-        <label>
+        <label className="grow">
           Suche
           <input
             type="search"
-            placeholder="Name, Partei…"
+            placeholder="Name oder Partei"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
         <label>
           Fraktion
-          <select
-            value={faction}
-            onChange={(e) => setFaction(e.target.value)}
-          >
+          <select value={faction} onChange={(e) => setFaction(e.target.value)}>
             <option value="">Alle</option>
             {factions.map((f) => (
               <option key={f} value={f}>
@@ -111,46 +121,83 @@ export function MemberTable({
             ))}
           </select>
         </label>
+        <label className="sort-mobile">
+          Sortieren nach
+          <select
+            value={`${sortKey}:${sortAsc ? 'asc' : 'desc'}`}
+            onChange={(e) => {
+              const [k, d] = e.target.value.split(':');
+              setSortKey(k as SortKey);
+              setSortAsc(d === 'asc');
+            }}
+          >
+            {(Object.keys(SORT_LABELS) as SortKey[]).flatMap((k) => [
+              <option key={`${k}-asc`} value={`${k}:asc`}>
+                {SORT_LABELS[k]} aufsteigend
+              </option>,
+              <option key={`${k}-desc`} value={`${k}:desc`}>
+                {SORT_LABELS[k]} absteigend
+              </option>,
+            ])}
+          </select>
+        </label>
       </div>
-      <p style={{ fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
-        {filtered.length} von {members.length} Einträgen
+      <p className="result-count" aria-live="polite">
+        {shown.length} von {filtered.length} Einträgen
       </p>
       <div className="table-wrap">
-        <table className="data-table">
+        <table className="data-table stack">
           <thead>
             <tr>
-              {th('name', 'Name')}
-              {th('faction', 'Fraktion')}
-              {th('state', 'Land')}
-              {th('attendanceRate', 'Teilnahme')}
-              <th scope="col">Ist-Entschädigung</th>
-              {th('hypotheticalMonthlyPay', 'Hypothetisch')}
-              {th('monthlySavings', '„Ersparnis“')}
+              {th('name')}
+              {th('attendanceRate')}
+              {th('hypotheticalMonthlyPay', 'num')}
+              {th('monthlySavings', 'num')}
             </tr>
           </thead>
           <tbody>
-            {filtered.map((m) => (
+            {shown.map((m) => (
               <tr key={m.mandateId}>
-                <td>
-                  <Link to={`/mdb/${m.slug}`}>{m.name}</Link>
-                </td>
-                <td>{m.faction}</td>
-                <td>{m.state}</td>
-                <td className="num">
-                  {formatPercent(m.attendanceRate)}
-                  <br />
-                  <span style={{ color: 'var(--ink-muted)', fontSize: '0.75rem' }}>
-                    {m.votesPresent}/{m.votesTotal}
+                <td className="cell-name">
+                  <Link className="row-name" to={`/mdb/${m.slug}`}>
+                    {m.name}
+                  </Link>
+                  <span className="sub">
+                    {m.faction} · {m.state}
                   </span>
                 </td>
-                <td className="num">{formatEur(m.actualMonthlyPay)}</td>
-                <td className="num">{formatEur(m.hypotheticalMonthlyPay)}</td>
-                <td className="num">{formatEur(m.monthlySavings)}</td>
+                <td data-label="Teilnahme">
+                  <span className="key">{formatPercent(m.attendanceRate)}</span>
+                  <span className="sub">
+                    {m.votesPresent} von {m.votesTotal}
+                  </span>
+                  <span className="bar" aria-hidden="true">
+                    <span style={{ width: `${Math.round(m.attendanceRate * 100)}%` }} />
+                  </span>
+                </td>
+                <td className="num key" data-label="Hypothetisch">
+                  {formatEur(m.hypotheticalMonthlyPay)}
+                </td>
+                <td className="num" data-label="„Ersparnis“">
+                  {formatEur(m.monthlySavings)}
+                </td>
               </tr>
             ))}
+            {shown.length === 0 && (
+              <tr>
+                <td colSpan={4}>Keine Treffer. Suche oder Filter anpassen.</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
+      {filtered.length > shown.length && (
+        <div className="load-more">
+          <button type="button" className="btn" onClick={() => setLimit(limit + PAGE)}>
+            {Math.min(PAGE, filtered.length - shown.length)} weitere anzeigen
+          </button>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { OverviewCharts } from '../components/LeistungCharts';
+import { Disclosure } from '../components/Disclosure';
 import { PeriodSwitcher } from '../components/PeriodSwitcher';
+import { Stat } from '../components/Stat';
 import { SatireBanner, SatireTag, usePageMeta, SATIRE_TEXT } from '../components/Satire';
 import { usePeriod } from '../data/PeriodContext';
 import { formatDateDE, formatEur } from '../lib/format';
@@ -28,12 +30,28 @@ function sortValue(m: Member, key: SortKey): number | string {
   return m.leistung[key];
 }
 
+const PAGE = 25;
+
+const SORT_LABELS: Record<SortKey, string> = {
+  name: 'Name',
+  faction: 'Fraktion',
+  lawFactor: 'Ergebnis Gesetze',
+  contributionShare: 'Eigener Beitrag',
+  immediateMonthly: 'Sofort',
+  deferredMatured: 'Langzeitprämie',
+  totalMonthly: 'Gesamt',
+  cmpUsa: 'Mit USA-Wohlstand',
+  cmpCn: 'Mit China-Wohlstand',
+  pensionRevaluedMonthly: 'Leistungsrente',
+};
+
 export function LeistungsgehaltPage() {
   const { siteData, loading } = usePeriod();
   const [search, setSearch] = useState('');
   const [faction, setFaction] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('totalMonthly');
   const [sortAsc, setSortAsc] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
 
   usePageMeta(
     'Leistungsgehalt (Satire) | Bundeswatch',
@@ -65,6 +83,10 @@ export function LeistungsgehaltPage() {
     });
   }, [members, search, faction, sortKey, sortAsc]);
 
+  useEffect(() => {
+    setLimit(PAGE);
+  }, [search, faction, sortKey, sortAsc, members]);
+
   if (loading) return <p>Lade Daten…</p>;
   const meta = siteData?.leistung;
   if (!siteData || !meta) {
@@ -83,138 +105,159 @@ export function LeistungsgehaltPage() {
       setSortAsc(key === 'name' || key === 'faction');
     }
   }
-  function th(key: SortKey, label: string) {
-    const arrow = sortKey === key ? (sortAsc ? ' ↑' : ' ↓') : '';
+  function th(key: SortKey, className?: string) {
+    const active = sortKey === key;
     return (
-      <th scope="col" onClick={() => toggle(key)}>
-        {label}
-        {arrow}
+      <th scope="col" className={className} aria-sort={active ? (sortAsc ? 'ascending' : 'descending') : 'none'}>
+        <button type="button" onClick={() => toggle(key)}>
+          {SORT_LABELS[key]}
+          <span aria-hidden="true">{active ? (sortAsc ? '↑' : '↓') : ''}</span>
+        </button>
       </th>
     );
   }
 
   const ml = meta.minimumWage;
+  const shown = rows.slice(0, limit);
 
   return (
     <>
-      <SatireBanner />
-      <div className="panel" style={{ marginBottom: '1rem' }}>
-        <PeriodSwitcher />
-        <p className="muted" style={{ margin: '0.75rem 0 0' }}>
-          Die Liste zeigt die Mitglieder der gewählten Wahlperiode. Gerechnet wird mit allen
-          erfassten Gesetzen und Initiativen der 20. und 21. Wahlperiode.
-        </p>
-      </div>
-
-      <section className="panel">
-        <h2>Leistungsgehalt: Was wäre, wenn das Gehalt beim Mindestlohn beginnt?</h2>
-        <p>
-          Jede und jeder Abgeordnete startet bei einem Vollzeit-Mindestlohn. Darauf kommen ein
-          Ergebnis-Teil aus den beschlossenen Gesetzen und der Steuerbilanz im eigenen Amtszeitraum,
-          ein eigener Beitrag aus mitinitiierten Vorschlägen (Regierung und Opposition gleich) und ein
-          Anteil am realen Einkommenszuwachs der Bürger seit dem ersten Einzug in den Bundestag. Ein
-          Teil davon wird erst über Jahre fällig, damit spätere Wirkungen auch zählen. Die Rente wächst
-          Jahr für Jahr mit und wird mit dem realen Einkommen der Bürger fortgeschrieben. Neben jeder
-          Zahl steht, was bei gleicher Leistung mit dem Wohlstand der USA oder Chinas herausgekommen wäre.
-        </p>
-        <p>
-          <Link to="/leistungsgehalt/methodik">Formel und Quellen im Detail</Link>
-        </p>
-        <div className="kpi-grid">
-          <article className="kpi-card">
-            <p className="kpi-label">Basis: Mindestlohn je Monat (Vollzeit)</p>
-            <p className="kpi-value">{formatEur(ml.monthlyEur)}</p>
-            <p className="kpi-label" style={{ marginTop: '0.35rem' }}>
-              {ml.hourlyEur.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € je Stunde ×{' '}
-              {ml.hoursPerMonth.toLocaleString('de-DE', { maximumFractionDigits: 2 })} Stunden, seit{' '}
-              {formatDateDE(ml.validFrom)}
-              {ml.next && (
-                <>
-                  . Ab {formatDateDE(ml.next.validFrom)}:{' '}
-                  {ml.next.eur.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € je Stunde,{' '}
-                  {formatEur(ml.next.monthlyEur)} je Monat
-                </>
-              )}
-            </p>
-          </article>
-          <article className="kpi-card">
-            <p className="kpi-label">Echte Abgeordnetenentschädigung (§ 11 AbgG)</p>
-            <p className="kpi-value">{formatEur(meta.officialPay.monthlyEur)}</p>
-            <p className="kpi-label" style={{ marginTop: '0.35rem' }}>
-              Betrag seit {formatDateDE(meta.officialPay.validFrom)}. Die Erhöhung zum 01.07.2026 wurde
-              ausgesetzt, Quellen in der Methodik
-            </p>
-          </article>
-          <article className="kpi-card">
-            <p className="kpi-label">Durchschnitt Leistungsgehalt gesamt (Mitglieder dieser Liste)</p>
-            <p className="kpi-value">{formatEur(meta.avgTotalMonthly)}</p>
-            <SatireTag />
-          </article>
-          <article className="kpi-card">
-            <p className="kpi-label">Reales Bürgereinkommen seit Mandatsbeginn</p>
-            <p className="kpi-value">
-              {meta.income.firstYear} bis {meta.income.lastYear}
-            </p>
-            <p className="kpi-label" style={{ marginTop: '0.35rem' }}>
-              Reales verfügbares Einkommen der Haushalte je Einwohner (Index 2008 gleich 100), Eurostat
-              tepsr_wc310, abgerufen am {formatDateDE(meta.income.fetchDate)}
-            </p>
-          </article>
+      <section className="section">
+        <SatireBanner />
+        <div className="toolbar">
+          <PeriodSwitcher />
         </div>
+        <div className="section-head">
+          <h2>Leistungsgehalt: Was wäre, wenn das Gehalt beim Mindestlohn beginnt?</h2>
+          <p>
+            Basis ist ein Vollzeit-Mindestlohn, dazu kommen Gesetze, Steuerbilanz, eigener Beitrag und der Wohlstand
+            der Bürger. <Link to="/leistungsgehalt/methodik">Formel und Quellen</Link>
+          </p>
+        </div>
+        <div className="stats">
+          <Stat
+            size="hero"
+            label="Ø Leistungsgehalt gesamt"
+            value={formatEur(meta.avgTotalMonthly)}
+            unit="/ Monat"
+            sub={`Mittel der ${members.length} Mitglieder dieser Liste`}
+          />
+          <Stat
+            size="quarter"
+            label="Basis: Mindestlohn"
+            value={formatEur(ml.monthlyEur)}
+            unit="/ Monat"
+            sub={`${ml.hourlyEur.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € je Stunde, Vollzeit`}
+          />
+          <Stat
+            size="quarter"
+            label="Echte Entschädigung"
+            value={formatEur(meta.officialPay.monthlyEur)}
+            unit="/ Monat"
+            sub={`§ 11 AbgG, seit ${formatDateDE(meta.officialPay.validFrom)}`}
+          />
+        </div>
+        <Disclosure label="Grundlagen, Zeitraum und Quellen">
+          <p>
+            Jede und jeder Abgeordnete startet bei einem Vollzeit-Mindestlohn ({ml.hoursPerMonth.toLocaleString('de-DE', { maximumFractionDigits: 2 })}{' '}
+            Stunden je Monat, seit {formatDateDE(ml.validFrom)}
+            {ml.next && (
+              <>
+                , ab {formatDateDE(ml.next.validFrom)}: {ml.next.eur.toLocaleString('de-DE', { minimumFractionDigits: 2 })}{' '}
+                € je Stunde, {formatEur(ml.next.monthlyEur)} je Monat
+              </>
+            )}
+            ). Darauf kommen ein Ergebnis-Teil aus den beschlossenen Gesetzen und der Steuerbilanz im eigenen
+            Amtszeitraum, ein eigener Beitrag aus mitinitiierten Vorschlägen (Regierung und Opposition gleich) und ein
+            Anteil am realen Einkommenszuwachs der Bürger seit dem ersten Einzug in den Bundestag. Ein Teil davon wird
+            erst über Jahre fällig. Die Rente wächst Jahr für Jahr mit und wird mit dem realen Einkommen der Bürger
+            fortgeschrieben.
+          </p>
+          <p>
+            Die Erhöhung der echten Entschädigung zum 01.07.2026 wurde ausgesetzt, Quellen in der Methodik. Reales
+            Bürgereinkommen {meta.income.firstYear} bis {meta.income.lastYear}: reales verfügbares Einkommen der
+            Haushalte je Einwohner (Index 2008 gleich 100), Eurostat tepsr_wc310, abgerufen am{' '}
+            {formatDateDE(meta.income.fetchDate)}.
+          </p>
+          <p>
+            Die Liste zeigt die Mitglieder der gewählten Wahlperiode. Gerechnet wird mit allen erfassten Gesetzen und
+            Initiativen der 20. und 21. Wahlperiode.
+          </p>
+        </Disclosure>
       </section>
 
-      <section className="panel">
-        <h2>Warum die Zahlen so aussehen: Fraktionsvergleich</h2>
-        <p className="muted">
-          Gezählt wird der Zeitraum, in dem ein Mitglied im Bundestag saß, nicht sein Stimmverhalten.
-          Beschlossene Gesetze, Steuerbilanz und das reale Einkommen der Bürger in diesem Zeitraum
-          zählen für alle, die damals im Bundestag saßen, anteilig nach Monaten im Amt. Dazu kommt ein
-          eigener Beitrag aus Gesetzentwürfen, Änderungsanträgen und Anträgen, die das Mitglied
-          mitunterzeichnet hat. Der gilt für Regierungs- und Oppositionsfraktionen gleich, mit
-          Zusatzgewicht, wenn ein Oppositionsvorschlag angenommen wurde.
-        </p>
+      <section className="section">
+        <div className="section-head">
+          <h2>
+            Fraktionen im Vergleich <SatireTag short />
+          </h2>
+          <p>Mittelwerte je Fraktion, Beträge pro Monat.</p>
+        </div>
         <div className="table-wrap">
-          <table className="data-table">
+          <table className="data-table stack">
             <thead>
               <tr>
                 <th scope="col">Fraktion</th>
-                <th scope="col">Mitglieder</th>
-                <th scope="col">Ø Ergebnis-Faktor Gesetze</th>
-                <th scope="col">Ø eigener Beitrag (Anteil)</th>
-                <th scope="col">Ø Leistungsgehalt gesamt</th>
-                <th scope="col">Ø mit USA-Wohlstand</th>
-                <th scope="col">Ø mit China-Wohlstand</th>
+                <th scope="col" className="num">Ø gesamt</th>
+                <th scope="col" className="num">Ø Gesetze (Faktor)</th>
+                <th scope="col" className="num">Ø Beitrag (Anteil)</th>
+                <th scope="col" className="num">Ø mit USA</th>
+                <th scope="col" className="num">Ø mit China</th>
               </tr>
             </thead>
             <tbody>
               {meta.factionStats.map((f) => (
                 <tr key={f.faction}>
-                  <td>{f.faction}</td>
-                  <td className="num">{f.count}</td>
-                  <td className="num">{f.avgLawFactor.toFixed(2)}</td>
-                  <td className="num">{f.avgContributionShare.toFixed(2)}</td>
-                  <td className="num">
-                    {formatEur(f.avgTotalMonthly)} <SatireTag short />
+                  <td className="cell-name">
+                    <span className="row-name">{f.faction}</span>
+                    <span className="sub">{f.count} Mitglieder</span>
                   </td>
-                  <td className="num">{formatEur(f.avgComparisonUsa)}</td>
-                  <td className="num">{formatEur(f.avgComparisonCn)}</td>
+                  <td className="num key" data-label="Ø gesamt">
+                    {formatEur(f.avgTotalMonthly)}
+                  </td>
+                  <td className="num" data-label="Ø Gesetze (Faktor)">
+                    {f.avgLawFactor.toFixed(2)}
+                  </td>
+                  <td className="num" data-label="Ø Beitrag (Anteil)">
+                    {f.avgContributionShare.toFixed(2)}
+                  </td>
+                  <td className="num" data-label="Ø mit USA">
+                    {formatEur(f.avgComparisonUsa)}
+                  </td>
+                  <td className="num" data-label="Ø mit China">
+                    {formatEur(f.avgComparisonCn)}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <Disclosure label="Was zählt?">
+          <p>
+            Gezählt wird der Zeitraum, in dem ein Mitglied im Bundestag saß, nicht sein Stimmverhalten. Beschlossene
+            Gesetze, Steuerbilanz und das reale Einkommen der Bürger in diesem Zeitraum zählen für alle, die damals im
+            Bundestag saßen, anteilig nach Monaten im Amt. Dazu kommt ein eigener Beitrag aus Gesetzentwürfen,
+            Änderungsanträgen und Anträgen, die das Mitglied mitunterzeichnet hat. Der gilt für Regierungs- und
+            Oppositionsfraktionen gleich, mit Zusatzgewicht, wenn ein Oppositionsvorschlag angenommen wurde.
+          </p>
+        </Disclosure>
       </section>
 
       <OverviewCharts meta={meta} members={members} />
 
-      <section className="panel">
-        <h2>Alle Abgeordneten (Satire)</h2>
+      <section className="section" aria-labelledby="lg-members">
+        <div className="section-head">
+          <h2 id="lg-members">
+            Abgeordnete <SatireTag short />
+          </h2>
+          <p>Alle Beträge pro Monat, brutto, hypothetisch.</p>
+        </div>
         <div className="filters">
-          <label>
+          <label className="grow">
             Suche
             <input
               type="search"
-              placeholder="Name, Partei…"
+              placeholder="Name oder Partei"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -230,70 +273,95 @@ export function LeistungsgehaltPage() {
               ))}
             </select>
           </label>
+          <label className="sort-mobile">
+            Sortieren nach
+            <select
+              value={`${sortKey}:${sortAsc ? 'asc' : 'desc'}`}
+              onChange={(e) => {
+                const [k, d] = e.target.value.split(':');
+                setSortKey(k as SortKey);
+                setSortAsc(d === 'asc');
+              }}
+            >
+              {(Object.keys(SORT_LABELS) as SortKey[]).flatMap((k) => [
+                <option key={`${k}-asc`} value={`${k}:asc`}>
+                  {SORT_LABELS[k]} aufsteigend
+                </option>,
+                <option key={`${k}-desc`} value={`${k}:desc`}>
+                  {SORT_LABELS[k]} absteigend
+                </option>,
+              ])}
+            </select>
+          </label>
         </div>
-        <p className="muted">
-          {rows.length} von {members.length} Einträgen. Alle Beträge pro Monat, brutto, hypothetisch.
+        <p className="result-count" aria-live="polite">
+          {shown.length} von {rows.length} Einträgen
         </p>
         <div className="table-wrap">
-          <table className="data-table">
+          <table className="data-table stack">
             <thead>
               <tr>
-                {th('name', 'Name')}
-                {th('faction', 'Fraktion')}
-                {th('lawFactor', 'Ergebnis Gesetze')}
-                {th('contributionShare', 'Eigener Beitrag')}
-                {th('immediateMonthly', 'Leistungsgehalt sofort')}
-                {th('deferredMatured', 'Langzeitprämie (gereift)')}
-                {th('totalMonthly', 'Gesamt')}
-                <th scope="col">Echte Entschädigung</th>
-                {th('cmpUsa', 'Mit USA-Wohlstand')}
-                {th('cmpCn', 'Mit China-Wohlstand')}
-                {th('pensionRevaluedMonthly', 'Leistungsrente')}
+                {th('name')}
+                {th('totalMonthly', 'num')}
+                {th('immediateMonthly', 'num')}
+                {th('deferredMatured', 'num')}
+                {th('cmpUsa', 'num')}
+                {th('cmpCn', 'num')}
+                {th('pensionRevaluedMonthly', 'num')}
               </tr>
             </thead>
             <tbody>
-              {rows.map((m) => {
+              {shown.map((m) => {
                 const l = m.leistung!;
                 return (
                   <tr key={m.mandateId}>
-                    <td>
-                      <Link to={`/mdb/${m.slug}#leistungsgehalt`}>{m.name}</Link>
-                      <br />
-                      <SatireTag short />
+                    <td className="cell-name">
+                      <Link className="row-name" to={`/mdb/${m.slug}#leistungsgehalt`}>
+                        {m.name}
+                      </Link>
+                      <span className="sub">{m.faction}</span>
                     </td>
-                    <td>{m.faction}</td>
-                    <td className="num">
-                      {l.lawFactor.toFixed(2)}
-                      <br />
-                      <span className="muted">{l.lawPoints.toFixed(1)} Gesetze zeitanteilig</span>
+                    <td className="num key" data-label="Gesamt">
+                      {formatEur(l.totalMonthly)}
                     </td>
-                    <td className="num">
-                      {l.contributionShare.toFixed(2)}
-                      <br />
-                      <span className="muted">{l.contributionN} Initiativen</span>
+                    <td className="num" data-label="Sofort">
+                      {formatEur(l.immediateMonthly)}
                     </td>
-                    <td className="num">{formatEur(l.immediateMonthly)}</td>
-                    <td className={`num${l.deferredMatured < 0 ? ' neg' : ''}`}>
+                    <td className={`num${l.deferredMatured < 0 ? ' neg' : ''}`} data-label="Langzeitprämie">
                       {formatEur(l.deferredMatured)}
                     </td>
-                    <td className="num">
-                      <strong>{formatEur(l.totalMonthly)}</strong>
+                    <td className="num" data-label="Mit USA-Wohlstand">
+                      {formatEur(l.comparison.USA?.totalMonthly ?? 0)}
                     </td>
-                    <td className="num">{formatEur(m.actualMonthlyPay)}</td>
-                    <td className="num">{formatEur(l.comparison.USA?.totalMonthly ?? 0)}</td>
-                    <td className="num">{formatEur(l.comparison.CN?.totalMonthly ?? 0)}</td>
-                    <td className="num">{formatEur(l.pensionRevaluedMonthly)}</td>
+                    <td className="num" data-label="Mit China-Wohlstand">
+                      {formatEur(l.comparison.CN?.totalMonthly ?? 0)}
+                    </td>
+                    <td className="num" data-label="Leistungsrente">
+                      {formatEur(l.pensionRevaluedMonthly)}
+                    </td>
                   </tr>
                 );
               })}
+              {shown.length === 0 && (
+                <tr>
+                  <td colSpan={7}>Keine Treffer. Suche oder Filter anpassen.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
+        {rows.length > shown.length && (
+          <div className="load-more">
+            <button type="button" className="btn" onClick={() => setLimit(limit + PAGE)}>
+              {Math.min(PAGE, rows.length - shown.length)} weitere anzeigen
+            </button>
+          </div>
+        )}
       </section>
 
       <p className="muted">
-        {SATIRE_TEXT} Daten: abgeordnetenwatch.de (CC0), Bundestag DIP, Eurostat, Mindestlohn nach
-        MiLoV5. Stand der Daten: {siteData.meta.fetchDate}.
+        {SATIRE_TEXT} Daten: abgeordnetenwatch.de (CC0), Bundestag DIP, Eurostat, Mindestlohn nach MiLoV5. Stand der
+        Daten: {formatDateDE(siteData.meta.fetchDate)}.
       </p>
     </>
   );

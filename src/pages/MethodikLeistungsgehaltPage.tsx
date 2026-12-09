@@ -18,10 +18,10 @@ export function MethodikLeistungsgehaltPage() {
   return (
     <>
       <SatireBanner />
-      <p>
-        <Link to="/leistungsgehalt">← Leistungsgehalt</Link>
-      </p>
-      <section className="panel">
+      <Link className="back" to="/leistungsgehalt">
+        ← Leistungsgehalt
+      </Link>
+      <section className="prose">
         <h2>
           Methodik: Leistungsgehalt <SatireTag />
         </h2>

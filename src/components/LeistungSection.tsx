@@ -4,7 +4,9 @@ import { loadLeistungDetail } from '../data/loadSiteData';
 import { formatDateDE, formatEur, formatPercent } from '../lib/format';
 import type { LeistungDetail, LeistungMeta, Member } from '../types';
 import { MemberCharts } from './LeistungCharts';
-import { SatireBanner, SatireTag } from './Satire';
+import { Disclosure } from './Disclosure';
+import { SatireTag } from './Satire';
+import { Stat } from './Stat';
 
 type Props = {
   member: Member;
@@ -34,132 +36,133 @@ export function LeistungSection({ member, meta, periodId }: Props) {
   const diff = l.totalMonthly - member.actualMonthlyPay;
 
   return (
-    <section className="panel" id="leistungsgehalt">
-      <SatireBanner />
-      <h2>
-        Leistungsgehalt <SatireTag />
-      </h2>
-      <p className="muted">
-        Gedankenspiel: Mindestlohn als Basis, dazu beschlossene Gesetze und Steuerbilanz im eigenen Amtszeitraum,
-        der eigene Beitrag (Initiativen) und das reale Einkommen der Bürger seit dem ersten Einzug in den
-        Bundestag ({l.entryYear}).{' '}
-        <Link to="/leistungsgehalt/methodik">Formel und Quellen</Link>
-      </p>
+    <section className="section" id="leistungsgehalt">
+      <div className="section-head">
+        <h2>
+          Leistungsgehalt <SatireTag />
+        </h2>
+        <p>
+          Gedankenspiel: Mindestlohn als Basis, dazu Gesetze und Steuerbilanz im Amtszeitraum, eigener Beitrag und
+          das reale Einkommen der Bürger seit {l.entryYear}.{' '}
+          <Link to="/leistungsgehalt/methodik">Formel und Quellen</Link>
+        </p>
+      </div>
 
-      <div className="kpi-grid">
-        <article className="kpi-card">
-          <p className="kpi-label">Leistungsgehalt gesamt pro Monat</p>
-          <p className="kpi-value">{formatEur(l.totalMonthly)}</p>
-          <p className="kpi-label" style={{ marginTop: '0.35rem' }}>
-            sofort {formatEur(l.immediateMonthly)} plus gereifte Langzeitprämie{' '}
-            {formatEur(l.deferredMatured)}
-          </p>
-          <p className="kpi-label">
-            Echte Entschädigung: {formatEur(member.actualMonthlyPay)} (Unterschied {signedEur(diff)})
-          </p>
-          <p className="kpi-label">
-            Gleiche Leistung mit USA-Wohlstand: <strong>{l.comparison.USA ? formatEur(l.comparison.USA.totalMonthly) : 'k. A.'}</strong>
-            , mit China-Wohlstand: <strong>{l.comparison.CN ? formatEur(l.comparison.CN.totalMonthly) : 'k. A.'}</strong>
-            {' '}(Deutschland, Weltbank-Reihe: {l.comparison.DE ? formatEur(l.comparison.DE.totalMonthly) : 'k. A.'})
-          </p>
-          <SatireTag />
-        </article>
-        <article className="kpi-card">
-          <p className="kpi-label">Langzeitprämie noch gesperrt</p>
-          <p className="kpi-value">{formatEur(l.deferredLocked)}</p>
-          <p className="kpi-label" style={{ marginTop: '0.35rem' }}>
-            reift je Ereignis über {meta.longTerm.maturityYears} Jahre und wird mit dem realen Einkommen
-            der Bürger fortgeschrieben
-          </p>
-          <SatireTag />
-        </article>
-        <article className="kpi-card">
-          <p className="kpi-label">Hypothetische Leistungsrente pro Monat</p>
-          <p className="kpi-value">{formatEur(l.pensionRevaluedMonthly)}</p>
-          <p className="kpi-label" style={{ marginTop: '0.35rem' }}>
-            {l.pensionYears.toFixed(1)} Amtsjahre, Satz {formatPercent(l.pensionRate)}. Ohne
-            Fortschreibung: {formatEur(l.pensionFlatMonthly)}
-          </p>
-          <p className="kpi-label">
-            Mit USA-Wohlstand: <strong>{l.comparison.USA ? formatEur(l.comparison.USA.pensionRevaluedMonthly) : 'k. A.'}</strong>
-            , mit China-Wohlstand: <strong>{l.comparison.CN ? formatEur(l.comparison.CN.pensionRevaluedMonthly) : 'k. A.'}</strong>
-          </p>
-          <SatireTag />
-        </article>
-        <article className="kpi-card">
-          <p className="kpi-label">Zum Vergleich: Altersentschädigung</p>
-          <p className="kpi-value">{formatEur(member.actualPensionMonthly)}</p>
-          <p className="kpi-label" style={{ marginTop: '0.35rem' }}>
-            Ist, geschätzt nach § 20 AbgG (2,5 % je Jahr, höchstens 65 %, von{' '}
-            {formatEur(meta.officialPay.monthlyEur)}). Anwesenheits-Variante:{' '}
-            {formatEur(member.hypotheticalPensionMonthly)}
-          </p>
-          <SatireTag />
-        </article>
+      <div className="stats">
+        <Stat
+          size="hero"
+          label="Leistungsgehalt gesamt"
+          value={formatEur(l.totalMonthly)}
+          unit="/ Monat"
+          sub={
+            <>
+              sofort {formatEur(l.immediateMonthly)} plus gereifte Langzeitprämie {formatEur(l.deferredMatured)}
+              <br />
+              Heute: <strong>{formatEur(member.actualMonthlyPay)}</strong> (Unterschied {signedEur(diff)})
+            </>
+          }
+        />
+        <Stat
+          size="quarter"
+          label="Leistungsrente"
+          value={formatEur(l.pensionRevaluedMonthly)}
+          unit="/ Monat"
+          sub={`${l.pensionYears.toFixed(1)} Amtsjahre, Satz ${formatPercent(l.pensionRate)}, ohne Fortschreibung ${formatEur(l.pensionFlatMonthly)}`}
+        />
+        <Stat
+          size="quarter"
+          label="Langzeitprämie gesperrt"
+          value={formatEur(l.deferredLocked)}
+          sub={`Reift über ${meta.longTerm.maturityYears} Jahre`}
+        />
       </div>
 
       <MemberCharts member={member} meta={meta} detail={detail} />
 
-      <h3>Zusammensetzung pro Monat <SatireTag short /></h3>
+      <h3>Zusammensetzung pro Monat</h3>
       <div className="table-wrap">
-        <table className="data-table">
+        <table className="data-table table-prose">
           <thead>
             <tr>
               <th scope="col">Baustein</th>
-              <th scope="col">Rechnung</th>
-              <th scope="col">Betrag</th>
+              <th scope="col" className="num">Betrag</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Basis Mindestlohn</td>
               <td>
-                {meta.minimumWage.hourlyEur.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € ×{' '}
+                Basis Mindestlohn
+                <details className="cell-more">
+                  <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
+                  <p>
+                    {meta.minimumWage.hourlyEur.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € ×{' '}
                 {meta.minimumWage.hoursPerMonth.toLocaleString('de-DE', { maximumFractionDigits: 2 })} Stunden
+                  </p>
+                </details>
               </td>
               <td className="num">{formatEur(l.baseMonthly)}</td>
             </tr>
             <tr>
-              <td>Ergebnis: beschlossene Gesetze im Zeitraum</td>
               <td>
-                {l.lawPoints.toFixed(1)} Gesetze zeitanteilig im eigenen Amtszeitraum, Faktor{' '}
+                Ergebnis: beschlossene Gesetze im Zeitraum
+                <details className="cell-more">
+                  <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
+                  <p>
+                    {l.lawPoints.toFixed(1)} Gesetze zeitanteilig im eigenen Amtszeitraum, Faktor{' '}
                 {l.lawFactor.toFixed(2)} × {formatPercent(meta.weights.outcomeLaws)} der Basis, davon sofort{' '}
                 {formatPercent(1 - meta.longTerm.deferredShare)}
+                  </p>
+                </details>
               </td>
               <td className="num">
                 {signedEur((1 - meta.longTerm.deferredShare) * l.bonusLaws)}
               </td>
             </tr>
             <tr>
-              <td>Ergebnis: Steuerbilanz im Zeitraum</td>
               <td>
-                Bilanz {l.taxScore.toFixed(2)} der Steuergesetze im eigenen Amtszeitraum ×{' '}
+                Ergebnis: Steuerbilanz im Zeitraum
+                <details className="cell-more">
+                  <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
+                  <p>
+                    Bilanz {l.taxScore.toFixed(2)} der Steuergesetze im eigenen Amtszeitraum ×{' '}
                 {formatPercent(meta.weights.outcomeTaxes)} der Basis, davon sofort{' '}
                 {formatPercent(1 - meta.longTerm.deferredShare)}
+                  </p>
+                </details>
               </td>
               <td className={`num${l.bonusTaxes < 0 ? ' neg' : ''}`}>
                 {signedEur((1 - meta.longTerm.deferredShare) * l.bonusTaxes)}
               </td>
             </tr>
             <tr>
-              <td>Eigener Beitrag</td>
               <td>
-                {l.contributionN} mitunterzeichnete Initiativen ({l.contributionCounts['Gesetzentwurf'] ?? 0}{' '}
+                Eigener Beitrag
+                <details className="cell-more">
+                  <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
+                  <p>
+                    {l.contributionN} mitunterzeichnete Initiativen ({l.contributionCounts['Gesetzentwurf'] ?? 0}{' '}
                 Gesetzentwürfe, {l.contributionCounts['Änderungsantrag'] ?? 0} Änderungsanträge,{' '}
                 {l.contributionCounts['Antrag'] ?? 0} Anträge), davon {l.contributionAdopted} angenommen,{' '}
                 {l.contributionOppositionAdopted} davon aus der Opposition. Anteil am Median{' '}
                 {l.contributionShare.toFixed(2)} × {formatPercent(meta.weights.contribution)} der Basis, davon
                 sofort {formatPercent(1 - meta.longTerm.deferredShare)}
+                  </p>
+                </details>
               </td>
               <td className="num">
                 {signedEur((1 - meta.longTerm.deferredShare) * l.bonusContribution)}
               </td>
             </tr>
             <tr>
-              <td>Wohlstand der Bürger</td>
               <td>
-                Reales Einkommen {l.wealthFromYear} bis {l.wealthToYear}: {formatPercent(l.wealthGrowth)}
+                Wohlstand der Bürger
+                <details className="cell-more">
+                  <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
+                  <p>
+                    Reales Einkommen {l.wealthFromYear} bis {l.wealthToYear}: {formatPercent(l.wealthGrowth)}
                 {l.wealthClamped && ' (Reihe beginnt 2005, früherer Eintritt wird auf 2005 gesetzt)'}
+                  </p>
+                </details>
               </td>
               <td className={`num${l.wealthBonus < 0 ? ' neg' : ''}`}>{signedEur(l.wealthBonus)}</td>
             </tr>
@@ -167,16 +170,19 @@ export function LeistungSection({ member, meta, periodId }: Props) {
               <td>
                 <strong>Leistungsgehalt sofort</strong>
               </td>
-              <td />
               <td className="num">
                 <strong>{formatEur(l.immediateMonthly)}</strong>
               </td>
             </tr>
             <tr>
-              <td>Langzeitprämie, gereift</td>
-              <td>
-                {formatPercent(meta.longTerm.deferredShare)} von Gesetzes-, Steuer- und Beitragsteil, je Ereignis über{' '}
+              <td>Langzeitprämie, gereift
+                <details className="cell-more">
+                  <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
+                  <p>
+                    {formatPercent(meta.longTerm.deferredShare)} von Gesetzes-, Steuer- und Beitragsteil, je Ereignis über{' '}
                 {meta.longTerm.maturityYears} Jahre gereift und mit dem realen Einkommen fortgeschrieben
+                  </p>
+                </details>
               </td>
               <td className={`num${l.deferredMatured < 0 ? ' neg' : ''}`}>{signedEur(l.deferredMatured)}</td>
             </tr>
@@ -184,7 +190,6 @@ export function LeistungSection({ member, meta, periodId }: Props) {
               <td>
                 <strong>Gesamt</strong>
               </td>
-              <td />
               <td className="num">
                 <strong>{formatEur(l.totalMonthly)}</strong>
               </td>
@@ -193,13 +198,14 @@ export function LeistungSection({ member, meta, periodId }: Props) {
         </table>
       </div>
 
-      <h3>Rentenerwerb Jahr für Jahr <SatireTag short /></h3>
-      <p className="muted">
+      <Disclosure label="Rentenerwerb Jahr für Jahr" wide>
+        <p>
         Jedes Amtsjahr erwirbt {formatPercent(meta.pension.ratePerYear)} des Leistungsgehalt-Kerns
         dieses Jahres (Mindestlohn mit Gesetzes-, Steuer- und Beitragsaufschlag des Jahres, Gesetzesfaktor
         mit derselben Bezugsgröße wie beim Gehalt). Der Anspruch wird danach jedes Jahr mit dem realen Einkommen der Bürger fortgeschrieben, während und nach
         der Amtszeit, nach oben und nach unten. Jahre ohne erfasste Daten (vor 2021) rechnen nur mit der Basis.
       </p>
+      <p className="scroll-hint">Zum Lesen aller Spalten seitlich wischen.</p>
       <div className="table-wrap">
         <table className="data-table compact">
           <thead>
@@ -233,7 +239,7 @@ export function LeistungSection({ member, meta, periodId }: Props) {
             ))}
             <tr>
               <td colSpan={6}>
-                <strong>Summe Leistungsrente</strong> <SatireTag short />
+                <strong>Summe Leistungsrente</strong>
               </td>
               <td className="num">
                 <strong>{formatEur(l.pensionFlatMonthly)}</strong>
@@ -246,23 +252,17 @@ export function LeistungSection({ member, meta, periodId }: Props) {
           </tbody>
         </table>
       </div>
+      </Disclosure>
 
-      <h3>Vergleich: Was wäre mit dem Wohlstand in den USA oder in China gewesen? <SatireTag short /></h3>
-      <p className="muted">
-        Gleiche Basis, gleiche Gesetzes-, Steuer- und Beitragsanteile. Nur der Wohlstandsanteil und die
-        Fortschreibung der Langzeitprämie und der Rente folgen der Entwicklung des realen Einkommens je
-        Einwohner im jeweiligen Land, gemessen mit derselben Weltbank-Reihe (BIP je Einwohner, konstante
-        Preise) für Deutschland, USA und China. Die Spalte Deutschland hier nutzt diese Weltbank-Reihe,
-        die Hauptzahl oben die Eurostat-Reihe. Deshalb weichen beide Deutschland-Werte leicht ab.
-      </p>
+      <h3>Mit dem Wohlstand der USA oder Chinas</h3>
       <div className="table-wrap">
-        <table className="data-table">
+        <table className="data-table stack">
           <thead>
             <tr>
               <th scope="col">Land der Wohlstandsreihe</th>
-              <th scope="col">Wohlstandszuwachs seit Eintritt</th>
-              <th scope="col">Leistungsgehalt gesamt</th>
-              <th scope="col">Leistungsrente</th>
+              <th scope="col" className="num">Leistungsgehalt gesamt</th>
+              <th scope="col" className="num">Wohlstandszuwachs seit Eintritt</th>
+              <th scope="col" className="num">Leistungsrente</th>
             </tr>
           </thead>
           <tbody>
@@ -271,33 +271,44 @@ export function LeistungSection({ member, meta, periodId }: Props) {
               if (!c) return null;
               return (
                 <tr key={k}>
-                  <td>{k === 'DE' ? 'Deutschland' : k === 'USA' ? 'USA' : 'China'}</td>
-                  <td className="num">
+                  <td className="cell-name">
+                    <span className="row-name">{k === 'DE' ? 'Deutschland' : k === 'USA' ? 'USA' : 'China'}</span>
+                  </td>
+                  <td className="num key" data-label="Leistungsgehalt gesamt">
+                    {formatEur(c.totalMonthly)}
+                  </td>
+                  <td className="num" data-label="Wohlstandszuwachs seit Eintritt">
                     {formatPercent(c.wealthGrowth)} ({c.wealthFromYear} bis {c.wealthToYear})
                   </td>
-                  <td className="num">
-                    <strong>{formatEur(c.totalMonthly)}</strong> <SatireTag short />
+                  <td className="num" data-label="Leistungsrente">
+                    {formatEur(c.pensionRevaluedMonthly)}
                   </td>
-                  <td className="num">{formatEur(c.pensionRevaluedMonthly)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
+      <Disclosure label="Wie gerechnet?">
+        <p>
+        Gleiche Basis, gleiche Gesetzes-, Steuer- und Beitragsanteile. Nur der Wohlstandsanteil und die
+        Fortschreibung der Langzeitprämie und der Rente folgen der Entwicklung des realen Einkommens je
+        Einwohner im jeweiligen Land, gemessen mit derselben Weltbank-Reihe (BIP je Einwohner, konstante
+        Preise) für Deutschland, USA und China. Die Spalte Deutschland hier nutzt diese Weltbank-Reihe,
+        die Hauptzahl oben die Eurostat-Reihe. Deshalb weichen beide Deutschland-Werte leicht ab.
+      </p>
+      </Disclosure>
 
-      <h3>Eigene Initiativen (DIP) <SatireTag short /></h3>
-      <p className="muted">
+      <Disclosure wide label={`Eigene Initiativen (${detail?.contributions?.length ?? l.contributionN})`}>
+        <p>
         Gesetzentwürfe, Änderungsanträge und Anträge, die dieses Mitglied laut DIP mitunterzeichnet hat.
         Quelle: DIP-Aktivitäten des Bundestags.
       </p>
       <div className="table-wrap">
-        <table className="data-table">
+        <table className="data-table stack">
           <thead>
             <tr>
-              <th scope="col">Datum</th>
-              <th scope="col">Drucksache</th>
-              <th scope="col">Art</th>
+              <th scope="col">Datum und Drucksache</th>
               <th scope="col">Angenommen</th>
               <th scope="col">Opposition</th>
             </tr>
@@ -308,8 +319,8 @@ export function LeistungSection({ member, meta, periodId }: Props) {
               .sort((a, b) => b[1].localeCompare(a[1]))
               .map((c) => (
                 <tr key={`${c[0]}-${c[2]}`}>
-                  <td>{formatDateDE(c[1])}</td>
-                  <td>
+                  <td className="cell-name">
+                    <span className="row-name">{formatDateDE(c[1])}</span>{' · '}
                     <a
                       href={`https://dserver.bundestag.de/btd/${c[0].split('/')[0]}/${c[0].split('/')[1].padStart(3, '0').slice(0, 3)}/${c[0].split('/')[0]}${c[0].split('/')[1].padStart(5, '0')}.pdf`}
                       target="_blank"
@@ -317,15 +328,16 @@ export function LeistungSection({ member, meta, periodId }: Props) {
                     >
                       {c[0]}
                     </a>
+                    <span className="sub">{c[2]}</span>
                   </td>
-                  <td>{c[2]}</td>
-                  <td>{c[3] ? 'ja' : 'nein oder offen'}</td>
-                  <td>{c[4] ? 'ja' : 'nein'}</td>
+                  <td data-label="Angenommen">{c[3] ? 'ja' : 'nein oder offen'}</td>
+                  <td data-label="Opposition">{c[4] ? 'ja' : 'nein'}</td>
                 </tr>
               ))}
           </tbody>
         </table>
       </div>
+      </Disclosure>
     </section>
   );
 }

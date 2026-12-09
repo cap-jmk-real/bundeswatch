@@ -1,31 +1,32 @@
 import { useEffect } from 'react';
+import { Disclosure } from './Disclosure';
 
 export const SATIRE_TEXT =
   'Satire. Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.';
 
-/** Auffälliger Hinweis am Seitenanfang der Leistungsgehalt-Ansichten. */
+/** Satirehinweis am Seitenanfang der Leistungsgehalt-Ansichten: ein Satz, der Rest aufklappbar. */
 export function SatireBanner() {
   return (
-    <aside className="satire-banner" role="note" aria-label="Satirehinweis">
-      <span className="satire-badge">Satire</span>
+    <aside className="notice" role="note" aria-label="Satirehinweis">
+      <span className="pill">Satire</span>
       <p>
-        <strong>{SATIRE_TEXT}</strong> Alle Beträge sind ein Gedankenspiel mit
-        öffentlichen Daten und frei gewählten Gewichten. Sie sagen nichts über
-        die tatsächliche Arbeit einer Abgeordneten oder eines Abgeordneten aus
-        und haben keine rechtliche Wirkung.
+        <strong>{SATIRE_TEXT}</strong>
       </p>
+      <Disclosure label="Mehr zum Hinweis">
+        <p>
+          Alle Beträge sind ein Gedankenspiel mit öffentlichen Daten und frei gewählten Gewichten. Sie sagen nichts
+          über die tatsächliche Arbeit einer Abgeordneten oder eines Abgeordneten aus und haben keine rechtliche
+          Wirkung.
+        </p>
+      </Disclosure>
     </aside>
   );
 }
 
-/** Kleines Etikett für jede personenbezogene Zahl, damit auch Ausschnitte als Satire erkennbar sind. */
+/** Kleines Etikett für personenbezogene Kennzahlen, damit auch Ausschnitte als Satire erkennbar sind. */
 export function SatireTag({ short = false }: { short?: boolean }) {
   return (
-    <span
-      className="satire-tag"
-      title={SATIRE_TEXT}
-      aria-label={SATIRE_TEXT}
-    >
+    <span className="satire-tag" title={SATIRE_TEXT} aria-label={SATIRE_TEXT}>
       {short ? 'Satire' : 'Satire, hypothetisch'}
     </span>
   );
