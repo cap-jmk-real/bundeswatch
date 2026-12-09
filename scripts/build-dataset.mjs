@@ -9,7 +9,7 @@ import {
   totalMembershipYears,
 } from './membership-lib.mjs';
 import { readVotesArchive } from './raw-io.mjs';
-import { computeLeistung, contributionPoints, mindestlohnAt } from './leistung-lib.mjs';
+import { computeLeistung, contributionPoints, mindestlohnAt, officialPayByYear } from './leistung-lib.mjs';
 import { classifyPoll } from './poll-classify.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -190,6 +190,9 @@ function leistungSummary(ctx, members, compensation) {
       lastIndex: income.series[String(income.lastYear)].index2008,
       lastProvisional: income.series[String(income.lastYear)].provisional,
     },
+    officialHistory: ctx.officialHistory
+      ? { note: ctx.officialHistory.note, sources: ctx.officialHistory.sources }
+      : null,
     mindestlohnSources: cfg.mindestlohn.sources,
     mindestlohnNote: cfg.mindestlohn.note,
     officialPay: {
@@ -323,6 +326,7 @@ async function buildPeriod(
         asOf: leistungCtx.asOf,
         cfg: leistungCtx.cfg,
         series: leistungCtx.series,
+        officialByYear: leistungCtx.officialByYear,
       });
       leistung = {
         baseMonthly: l.baseMonthly,
@@ -368,6 +372,19 @@ async function buildPeriod(
           Number(r.factor.toFixed(4)),
           Number(r.revalued.toFixed(2)),
           Number(r.contributionPoints.toFixed(2)),
+        ]),
+        timeline: l.timeline.map((t) => [
+          t.year,
+          Number(t.fraction.toFixed(3)),
+          t.official == null ? null : Math.round(t.official * 100) / 100,
+          t.base == null ? null : Math.round(t.base * 100) / 100,
+          t.laws == null ? null : Math.round(t.laws * 100) / 100,
+          t.taxes == null ? null : Math.round(t.taxes * 100) / 100,
+          t.contribution == null ? null : Math.round(t.contribution * 100) / 100,
+          t.wealth == null ? null : Math.round(t.wealth * 100) / 100,
+          t.deferred == null ? null : Math.round(t.deferred * 100) / 100,
+          Math.round(t.pensionClaim * 100) / 100,
+          t.pensionReal == null ? null : Math.round(t.pensionReal * 100) / 100,
         ]),
         contributions: (leistungCtx.contrib[String(pol.id)] ?? []).map((c) => [
           c.id,
@@ -529,6 +546,11 @@ async function main() {
     const wb = await readJsonOr(WB_FILE, null);
     const contrib = await readJsonOr(CONTRIB_FILE, {});
     leistungCtx.contrib = contrib;
+    const history = await readJsonOr(path.join(ROOT, 'config', 'compensation-history.json'), null);
+    leistungCtx.officialByYear = history
+      ? officialPayByYear(history.steps, 2001, asOf.getUTCFullYear())
+      : null;
+    leistungCtx.officialHistory = history;
     leistungCtx.wb = wb;
     leistungCtx.series = { DE: incomeData };
     if (wb) {

@@ -224,6 +224,7 @@ export function computeLeistung({
   asOf,
   cfg,
   series,
+  officialByYear,
 }) {
   const ml = mindestlohnAt(cfg, asOf);
   const B = ml.monthlyEur;
@@ -337,6 +338,9 @@ export function computeLeistung({
         taxScore: taxY,
         contributionPoints: cByYear.get(y) ?? 0,
         core,
+        bonusLaws: B * w.outcomeLaws * lawY,
+        bonusTaxes: B * w.outcomeTaxes * taxY,
+        bonusContribution: B * w.contribution * cY,
         accrual,
         factor,
         revalued: accrual * factor,
@@ -373,7 +377,18 @@ export function computeLeistung({
     };
   }
 
+  const timeline = buildTimeline({
+    rows: pension.rows,
+    income,
+    cfg,
+    B,
+    entryYear,
+    lastYear: asOf.getUTCFullYear(),
+    official: officialByYear ?? null,
+  });
+
   return {
+    timeline,
     minimumWage: ml,
     baseMonthly: B,
     entryYear,
@@ -397,4 +412,76 @@ export function computeLeistung({
     },
     comparison,
   };
+}
+
+/**
+ * Durchschnittliche echte Entschädigung je Kalenderjahr aus einer Stufenliste
+ * [{ validFrom: 'JJJJ-MM-TT', eur }], zeitgewichtet nach Tagen. Jahre vor der ersten Stufe: null.
+ */
+export function officialPayByYear(steps, fromYear, toYear) {
+  const sorted = [...steps].sort((a, b) => a.validFrom.localeCompare(b.validFrom));
+  const out = {};
+  for (let y = fromYear; y <= toYear; y++) {
+    const ys = Date.UTC(y, 0, 1);
+    const ye = Date.UTC(y + 1, 0, 1);
+    let sum = 0;
+    let covered = 0;
+    sorted.forEach((st, i) => {
+      const a = Math.max(ys, new Date(`${st.validFrom}T00:00:00Z`).getTime());
+      const next = sorted[i + 1];
+      const b = Math.min(ye, next ? new Date(`${next.validFrom}T00:00:00Z`).getTime() : ye);
+      if (b > a) {
+        sum += st.eur * (b - a);
+        covered += b - a;
+      }
+    });
+    out[y] = covered > 0 ? sum / covered : null;
+  }
+  return out;
+}
+
+/**
+ * Jahresreihe eines Mitglieds (Monatswerte). Für jedes Kalenderjahr vom Eintrittsjahr bis zum Stichtagsjahr:
+ *  - im Amt: Basis, Gesetze, Steuern, Beitrag (je nur der sofort angerechnete Teil), Wohlstand,
+ *    Langzeitprämie angelegt (aufgeschobener Teil von Gesetzen, Steuern und Beitrag des Jahres),
+ *  - Leistungsrente als Anspruch zum Jahresende (Erwerb aller bisherigen Jahre, mit dem Einkommen bis zu
+ *    diesem Jahr fortgeschrieben) und die echte Altersentschädigung (§ 20 AbgG, Schätzung mit der Entschädigung des Jahres),
+ *  - die echte Entschädigung des Jahres (Jahresdurchschnitt).
+ * Die Jahreswerte nutzen den Kern des Jahres wie die Rentenrechnung. Basis ist der heutige Mindestlohn
+ * für alle Jahre, die echte Entschädigung ist nominal.
+ */
+export function buildTimeline({ rows, income, cfg, B, entryYear, lastYear, official }) {
+  const delta = cfg.longTerm.deferredShare;
+  const byYear = new Map(rows.map((r) => [r.year, r]));
+  const { ratePerYear, maxRate } = cfg.pension;
+  const out = [];
+  let cumFraction = 0;
+  for (let y = entryYear; y <= lastYear; y++) {
+    const r = byYear.get(y);
+    if (r) cumFraction += r.fraction;
+    let claim = 0;
+    for (const k of rows) {
+      if (k.year > y) break;
+      claim += k.accrual * (incomeAt(income, y) / incomeAt(income, k.year));
+    }
+    const off = official ? official[y] ?? null : null;
+    const realPension = off == null ? null : Math.min(cumFraction * ratePerYear, maxRate) * off;
+    const wealth =
+      cfg.wealth.participation * B * (incomeAt(income, y) / incomeAt(income, entryYear) - 1);
+    const row = {
+      year: y,
+      fraction: r ? r.fraction : 0,
+      official: off,
+      base: r ? B : null,
+      laws: r ? (1 - delta) * r.bonusLaws : null,
+      taxes: r ? (1 - delta) * r.bonusTaxes : null,
+      contribution: r ? (1 - delta) * r.bonusContribution : null,
+      wealth: r ? wealth : null,
+      deferred: r ? delta * (r.bonusLaws + r.bonusTaxes + r.bonusContribution) : null,
+      pensionClaim: claim,
+      pensionReal: realPension,
+    };
+    out.push(row);
+  }
+  return out;
 }

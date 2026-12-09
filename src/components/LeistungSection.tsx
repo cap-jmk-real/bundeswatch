@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { loadLeistungDetail } from '../data/loadSiteData';
 import { formatDateDE, formatEur, formatPercent } from '../lib/format';
 import type { LeistungDetail, LeistungMeta, Member } from '../types';
+import { MemberCharts } from './LeistungCharts';
 import { SatireBanner, SatireTag } from './Satire';
 
 type Props = {
@@ -96,6 +97,8 @@ export function LeistungSection({ member, meta, periodId }: Props) {
           <SatireTag />
         </article>
       </div>
+
+      <MemberCharts member={member} meta={meta} detail={detail} />
 
       <h3>Zusammensetzung pro Monat <SatireTag short /></h3>
       <div className="table-wrap">

@@ -133,6 +133,7 @@ export type LeistungMeta = {
     lastIndex: number;
     lastProvisional: boolean;
   };
+  officialHistory: { note: string; sources: { title: string; url: string }[] } | null;
   mindestlohnSources: { title: string; url: string }[];
   mindestlohnNote: string;
   officialPay: {
@@ -193,8 +194,26 @@ export type PensionRow = [
   number,
 ];
 
+/** Jahreszeile der Zeitreihe: Jahr, Amtsanteil, echte Entschädigung (Jahresdurchschnitt), Basis, Gesetze, Steuern,
+ * Beitrag, Wohlstand, Langzeitprämie angelegt, Leistungsrente (Anspruch zum Jahresende), echte Altersentschädigung (Schätzung).
+ * Werte sind Monatsbeträge, null heißt kein Wert (nicht im Amt oder keine Quelle). */
+export type TimelineRow = [
+  number,
+  number,
+  number | null,
+  number | null,
+  number | null,
+  number | null,
+  number | null,
+  number | null,
+  number | null,
+  number,
+  number | null,
+];
+
 export type LeistungDetail = {
   rows: PensionRow[];
+  timeline: TimelineRow[];
   contributions: [string, string, string, number, number][];
 };
 

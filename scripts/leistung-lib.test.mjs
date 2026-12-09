@@ -6,6 +6,7 @@ import {
   contributionShare,
   incomeAt,
   mindestlohnAt,
+  officialPayByYear,
   outcomeForMember,
   revaluationFactor,
   wealthGrowth,
@@ -216,5 +217,74 @@ describe('computeLeistung', () => {
       mandates: [{ parliament_period: { id: 1 }, start_date: '1980-01-01', end_date: null }],
     });
     expect(long.pension.rate).toBe(0.65);
+  });
+});
+
+describe('Jahresreihe', () => {
+  it('echte Entschädigung: zeitgewichteter Jahresdurchschnitt über Stufen', () => {
+    const steps = [
+      { validFrom: '2024-07-01', eur: 11000 },
+      { validFrom: '2025-07-01', eur: 12000 },
+    ];
+    const o = officialPayByYear(steps, 2023, 2026);
+    expect(o[2023]).toBeNull();
+    // 2024: ab 1. Juli 184 von 366 Tagen
+    expect(o[2024]).toBeCloseTo(11000, 6);
+    // 2025: 181 Tage 11.000 €, 184 Tage 12.000 €
+    expect(o[2025]).toBeCloseTo((181 * 11000 + 184 * 12000) / 365, 6);
+    expect(o[2026]).toBe(12000);
+  });
+
+  const mandates = [{ parliament_period: { id: 1 }, start_date: '2022-01-01', end_date: '2023-12-31' }];
+  const events = [
+    { id: 'a', date: '2022-03-01', taxDirection: 1 },
+    { id: 'b', date: '2022-09-01', taxDirection: null },
+    { id: 'c', date: '2023-03-01', taxDirection: null },
+    { id: 'd', date: '2023-09-01', taxDirection: null },
+    { id: 'e', date: '2021-03-01', taxDirection: null },
+    { id: 'f', date: '2024-03-01', taxDirection: null },
+  ];
+  const run = (official) =>
+    computeLeistung({
+      events,
+      contributions: [{ id: '20/1', date: '2022-05-01', type: 'Antrag', adopted: false, opposition: false }],
+      mandates,
+      legislatureMeta: legislature,
+      asOf,
+      cfg,
+      series: { DE: income, DE_cmp: income, USA_cmp: income, CN_cmp: income },
+      officialByYear: official,
+    });
+
+  it('Zeitreihe: ein Eintrag je Jahr, Gehaltswerte nur im Amt, Bausteine passen zu den Jahreszeilen der Rente', () => {
+    const r = run({ 2022: 10000, 2023: 11000, 2024: 12000 });
+    expect(r.timeline.map((t) => t.year)).toEqual([2022, 2023, 2024]);
+    const t22 = r.timeline[0];
+    const row22 = r.pension.rows.find((x) => x.year === 2022);
+    expect(t22.base).toBeCloseTo(r.baseMonthly, 8);
+    expect(t22.laws).toBeCloseTo(0.5 * row22.bonusLaws, 8);
+    expect(t22.deferred).toBeCloseTo(0.5 * (row22.bonusLaws + row22.bonusTaxes + row22.bonusContribution), 8);
+    expect(t22.official).toBe(10000);
+    const t24 = r.timeline[2];
+    expect(t24.base).toBeNull();
+    expect(t24.wealth).toBeNull();
+    expect(t24.official).toBe(12000);
+  });
+
+  it('Rentenanspruch zum Jahresende: wächst mit dem Erwerb und endet bei der fortgeschriebenen Leistungsrente', () => {
+    const r = run({ 2022: 10000, 2023: 11000, 2024: 12000 });
+    const claims = r.timeline.map((t) => t.pensionClaim);
+    expect(claims[1]).toBeGreaterThan(claims[0]);
+    // Einkommen 2024 gleich letztes Datenjahr 2024: Anspruch 2024 gleich fortgeschriebene Rente
+    expect(claims[2]).toBeCloseTo(r.pension.revaluedMonthly, 6);
+    expect(r.timeline[0].pensionReal).toBeCloseTo(0.025 * 1 * 10000, 6);
+  });
+
+  it('Wohlstand der Reihe: null im Eintrittsjahr, danach Zuwachs seit Eintritt', () => {
+    const r = run({});
+    expect(r.timeline[0].wealth).toBeCloseTo(0, 8);
+    const g = income.series[2023].index2008 / income.series[2022].index2008 - 1;
+    expect(r.timeline[1].wealth).toBeCloseTo(r.baseMonthly * g, 6);
+    expect(r.timeline[0].official).toBeNull();
   });
 });

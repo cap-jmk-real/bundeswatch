@@ -208,6 +208,24 @@ export function MethodikLeistungsgehaltPage() {
           ))}
         </ul>
 
+        <h3>Diagramme</h3>
+        <p>
+          Die Balken-, Torten- und Zeitreihendiagramme zeigen nur berechnete Werte aus diesen Daten. In der Zeitreihe
+          wird je Jahr im Amt mit dem Kern des Jahres gerechnet (wie bei der Rente), mit dem heutigen Mindestlohn als
+          Basis und dem Bürgereinkommen bis zu diesem Jahr. Die Linie der echten Entschädigung ist nominal und der
+          Jahresdurchschnitt der jeweils gültigen Stufen, vor 2001 fehlt sie. Beide Größen sind deshalb nicht
+          inflationsbereinigt gegeneinander gestellt. Quellen der Entschädigungsstufen:
+        </p>
+        <ul>
+          {(m.officialHistory?.sources ?? []).map((s) => (
+            <li key={s.url}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer">
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+
         <h3>Grenzen und Vorbehalte</h3>
         <ul>
           <li>

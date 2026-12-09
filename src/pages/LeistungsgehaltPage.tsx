@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { OverviewCharts } from '../components/LeistungCharts';
 import { PeriodSwitcher } from '../components/PeriodSwitcher';
 import { SatireBanner, SatireTag, usePageMeta, SATIRE_TEXT } from '../components/Satire';
 import { usePeriod } from '../data/PeriodContext';
@@ -203,6 +204,8 @@ export function LeistungsgehaltPage() {
           </table>
         </div>
       </section>
+
+      <OverviewCharts meta={meta} members={members} />
 
       <section className="panel">
         <h2>Alle Abgeordneten (Satire)</h2>

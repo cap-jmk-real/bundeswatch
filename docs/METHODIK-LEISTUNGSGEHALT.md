@@ -178,6 +178,17 @@ Regierung gegen Opposition (Mitglieder gewichtet) in der 21. Wahlperiode: Mit de
 - https://www.recht.bund.de/bgbl/1/2026/211/regelungstext.pdf?__blob=publicationFile&v=3
 - https://dserver.bundestag.de/btd/21/052/2105200.pdf
 
+## Diagramme
+
+Auf der Mitgliederseite und der Übersicht gibt es Balken-, Torten- und Zeitreihendiagramme (Recharts, Animationen aus, Beschriftungen nur außerhalb der Diagramme). Alle Werte stammen aus den berechneten Daten, es gibt keine Beispieldaten. Die Aufbereitung steht in `src/lib/leistungCharts.ts` und `scripts/leistung-lib.mjs` (`buildTimeline`, `officialPayByYear`) und ist getestet.
+
+- Balken je Mitglied: Bausteine (Basis, Gesetze, Steuern, Beitrag, Wohlstand, gereifte Langzeitprämie) für Deutschland, Deutschland (Weltbank), USA und China neben der echten Entschädigung. Dazu die Rente (Leistungsrente je Land, echte Altersentschädigung, Anwesenheits-Variante).
+- Torte je Mitglied: Anteile der positiven Bausteine am Gesamt. Negative Bausteine stehen in der Tabelle neben der Torte.
+- Zeitreihe je Mitglied: Je Kalenderjahr im Amt Basis, Gesetze, Steuern, Beitrag (je der sofort angerechnete Teil), Wohlstand bis zu diesem Jahr und die in dem Jahr angelegte Langzeitprämie, gerechnet mit dem Kern des Jahres wie bei der Rente und mit dem heutigen Mindestlohn als Basis. Dazu die echte Entschädigung im Jahresdurchschnitt und die Rentenentwicklung (Anspruch zum Jahresende mit Fortschreibung bis zu diesem Jahr gegen die echte Altersentschädigung nach § 20 AbgG mit der Entschädigung des Jahres). In Jahren ohne Mandat bleiben Gehaltswerte leer, die Rente läuft weiter.
+- Übersicht: Bausteine im Fraktionsmittel sowie Deutschland, USA und China je Fraktion, jeweils mit der echten Entschädigung als senkrechter Linie.
+
+Die echte Entschädigung je Jahr kommt aus `config/compensation-history.json` (Stufen ab 2001 mit Quellen, nominal). Vor 2001 gibt es keinen Wert, die Linie beginnt dort später. Die Jahresreihe nutzt einen festen Mindestlohn (heutiger Wert) und nominale Entschädigungen, beide Größen sind daher nicht inflationsbereinigt gegeneinander gestellt.
+
 ## Grenzen und Vorbehalte
 
 - Satire und Gedankenspiel, keine wissenschaftliche Methode.
