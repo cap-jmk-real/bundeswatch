@@ -1,0 +1,7 @@
+{
+  "fetchDate": "2026-12-09",
+  "source": "DIP Bundestag API",
+  "url": "https://search.dip.bundestag.de/api/v1",
+  "drucksachen": 440,
+  "vorgaenge": 124
+}
