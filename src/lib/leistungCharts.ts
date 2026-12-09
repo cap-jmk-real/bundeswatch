@@ -121,7 +121,7 @@ export type TimelinePoint = {
   contribution: number | null;
   wealth: number | null;
   deferred: number | null;
-  /** Summe der Bausteine des Jahres inklusive angelegter Langzeitprämie */
+  /** Summe der Bausteine des Jahres inklusive gereifter Langzeitprämie */
   total: number | null;
   pensionClaim: number;
   pensionReal: number | null;

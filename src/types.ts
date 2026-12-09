@@ -209,7 +209,15 @@ export type TimelineRow = [
   number | null,
   number,
   number | null,
+  number | null,
+  number | null,
+  number | null,
+  number | null,
 ];
+/** Indizes: 0 Jahr, 1 Amtsanteil, 2 echte Entschädigung (Jahresdurchschnitt), 3 Basis, 4 Gesetze, 5 Steuern,
+ * 6 Beitrag, 7 Wohlstand, 8 gereifte Langzeitprämie, 9 Leistungsrente (Anspruch), 10 echte Altersentschädigung,
+ * 11 bis 14 Leistungsgehalt gesamt rückblickend zum Jahresende: Deutschland (Eurostat), Deutschland (Weltbank), USA, China.
+ * Alles Monatsbeträge, null heißt kein Wert (nicht im Amt oder keine Quelle). */
 
 export type LeistungDetail = {
   rows: PensionRow[];

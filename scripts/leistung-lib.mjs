@@ -216,6 +216,36 @@ export function contributionPoints(items, cfg) {
  * contributions: eigene Initiativen [{ id, date, type, adopted, opposition }]
  * series: { DE: eurostatReihe, USA: wb, CN: wb, DE_wb: wb } Reihen mit firstYear/lastYear/series
  */
+/**
+ * Leistungsgehalt eines Mitglieds zum Stand eines Stichtags (rückblickend). Nur Gesetze, Initiativen und
+ * Amtszeiten bis zum Stichtag zählen. Einkommensreihen und die echte Entschädigung enden im Stichtagsjahr.
+ * Die Bezugswerte (Gesetze je Jahr, Median der Beiträge) bleiben die des vollen Datensatzes, damit die
+ * Maßstäbe über die Jahre gleich sind.
+ */
+export function computeLeistungAt({ events, contributions, cutoff, ...rest }) {
+  const cutMs = cutoff.getTime();
+  const cutYear = cutoff.getUTCFullYear();
+  const upTo = (d) => new Date(d).getTime() <= cutMs;
+  const series = {};
+  for (const [k, s] of Object.entries(rest.series)) {
+    const ys = Object.keys(s.series).map(Number).filter((y) => y <= cutYear);
+    series[k] = { ...s, lastYear: ys.length ? Math.max(...ys) : s.firstYear };
+  }
+  let official = rest.officialByYear;
+  if (official) {
+    official = Object.fromEntries(Object.entries(official).filter(([y]) => Number(y) <= cutYear));
+  }
+  return computeLeistung({
+    ...rest,
+    series,
+    officialByYear: official,
+    asOf: cutoff,
+    withTimeline: false,
+    events: events.filter((e) => upTo(`${e.date}T12:00:00Z`)),
+    contributions: contributions.filter((c) => upTo(`${c.date}T12:00:00Z`)),
+  });
+}
+
 export function computeLeistung({
   events,
   contributions,
@@ -225,6 +255,7 @@ export function computeLeistung({
   cfg,
   series,
   officialByYear,
+  withTimeline = true,
 }) {
   const ml = mindestlohnAt(cfg, asOf);
   const B = ml.monthlyEur;
@@ -377,15 +408,19 @@ export function computeLeistung({
     };
   }
 
-  const timeline = buildTimeline({
-    rows: pension.rows,
-    income,
+  const timeline = withTimeline ? buildTimeline({
+    events,
+    contributions,
+    mandates,
+    legislatureMeta,
+    asOf,
     cfg,
-    B,
-    entryYear,
-    lastYear: asOf.getUTCFullYear(),
-    official: officialByYear ?? null,
-  });
+    series,
+    officialByYear,
+  })
+    : [];
+
+
 
   return {
     timeline,
@@ -441,47 +476,51 @@ export function officialPayByYear(steps, fromYear, toYear) {
 }
 
 /**
- * Jahresreihe eines Mitglieds (Monatswerte). Für jedes Kalenderjahr vom Eintrittsjahr bis zum Stichtagsjahr:
- *  - im Amt: Basis, Gesetze, Steuern, Beitrag (je nur der sofort angerechnete Teil), Wohlstand,
- *    Langzeitprämie angelegt (aufgeschobener Teil von Gesetzen, Steuern und Beitrag des Jahres),
- *  - Leistungsrente als Anspruch zum Jahresende (Erwerb aller bisherigen Jahre, mit dem Einkommen bis zu
- *    diesem Jahr fortgeschrieben) und die echte Altersentschädigung (§ 20 AbgG, Schätzung mit der Entschädigung des Jahres),
+ * Jahresreihe eines Mitglieds (Monatswerte). Für jedes Kalenderjahr vom Eintrittsjahr bis zum Stichtagsjahr
+ * wird das Leistungsgehalt rückblickend zum Jahresende berechnet (zum Stichtag im letzten Jahr):
+ *  - Leistungsgehalt gesamt = sofort + gereifte Langzeitprämie, für Deutschland (Hauptreihe Eurostat)
+ *    und die Vergleichsländer Deutschland (Weltbank), USA und China,
+ *  - seine Bausteine (Basis, sofort angerechnete Gesetze, Steuern und Beitrag, Wohlstand, gereifte Langzeitprämie),
+ *  - die Leistungsrente und die echte Altersentschädigung (Schätzung nach § 20 AbgG),
  *  - die echte Entschädigung des Jahres (Jahresdurchschnitt).
- * Die Jahreswerte nutzen den Kern des Jahres wie die Rentenrechnung. Basis ist der heutige Mindestlohn
+ * In Jahren ohne Mandat sind Gehaltswerte leer, Rentenwerte laufen weiter. Basis ist der heutige Mindestlohn
  * für alle Jahre, die echte Entschädigung ist nominal.
  */
-export function buildTimeline({ rows, income, cfg, B, entryYear, lastYear, official }) {
-  const delta = cfg.longTerm.deferredShare;
-  const byYear = new Map(rows.map((r) => [r.year, r]));
-  const { ratePerYear, maxRate } = cfg.pension;
+export function buildTimeline(args) {
+  const { mandates, legislatureMeta, asOf, cfg, officialByYear } = args;
+  const fractions = yearFractions(mandates, legislatureMeta, asOf);
+  const years = [...fractions.keys()].sort((a, b) => a - b);
+  if (!years.length) return [];
+  const entryYear = years[0];
+  const asOfYear = asOf.getUTCFullYear();
   const out = [];
-  let cumFraction = 0;
-  for (let y = entryYear; y <= lastYear; y++) {
-    const r = byYear.get(y);
-    if (r) cumFraction += r.fraction;
-    let claim = 0;
-    for (const k of rows) {
-      if (k.year > y) break;
-      claim += k.accrual * (incomeAt(income, y) / incomeAt(income, k.year));
-    }
-    const off = official ? official[y] ?? null : null;
-    const realPension = off == null ? null : Math.min(cumFraction * ratePerYear, maxRate) * off;
-    const wealth =
-      cfg.wealth.participation * B * (incomeAt(income, y) / incomeAt(income, entryYear) - 1);
-    const row = {
-      year: y,
-      fraction: r ? r.fraction : 0,
-      official: off,
-      base: r ? B : null,
-      laws: r ? (1 - delta) * r.bonusLaws : null,
-      taxes: r ? (1 - delta) * r.bonusTaxes : null,
-      contribution: r ? (1 - delta) * r.bonusContribution : null,
-      wealth: r ? wealth : null,
-      deferred: r ? delta * (r.bonusLaws + r.bonusTaxes + r.bonusContribution) : null,
-      pensionClaim: claim,
-      pensionReal: realPension,
+  for (let y = entryYear; y <= asOfYear; y++) {
+    // Stichtag des Jahres ist der 31. Dezember (Jahresende), im Stichtagsjahr der Datenstand
+    const cutoff = y === asOfYear ? asOf : new Date(`${y}-12-31T23:59:59Z`);
+    const r = computeLeistungAt({ ...args, cutoff });
+    const inOffice = (fractions.get(y) ?? 0) > 0;
+    const keep = 1 - cfg.longTerm.deferredShare;
+    const off = officialByYear ? officialByYear[y] ?? null : null;
+    const total = {
+      main: r.totalMonthly,
+      DE: r.comparison.DE?.totalMonthly ?? null,
+      USA: r.comparison.USA?.totalMonthly ?? null,
+      CN: r.comparison.CN?.totalMonthly ?? null,
     };
-    out.push(row);
+    out.push({
+      year: y,
+      fraction: fractions.get(y) ?? 0,
+      official: off,
+      base: inOffice ? r.baseMonthly : null,
+      laws: inOffice ? keep * r.bonusLaws : null,
+      taxes: inOffice ? keep * r.bonusTaxes : null,
+      contribution: inOffice ? keep * r.bonusContribution : null,
+      wealth: inOffice ? r.wealthBonus : null,
+      deferred: inOffice ? r.totalMonthly - r.immediateMonthly : null,
+      pensionClaim: r.pension.revaluedMonthly,
+      pensionReal: off == null ? null : r.pension.rate * off,
+      totals: inOffice ? total : null,
+    });
   }
   return out;
 }

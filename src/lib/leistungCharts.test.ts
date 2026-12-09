@@ -122,8 +122,8 @@ describe('Zeitreihe', () => {
 
   it('echte Entschädigung zeigt die bekannten Stufen und fehlt vor 2001', () => {
     const rowsIn: TimelineRow[] = [
-      [2000, 1, null, 2409, 0, 0, 0, 0, 0, 10, null],
-      [2025, 1, 11532.83, 2409, 0, 0, 0, 0, 0, 20, 100],
+      [2000, 1, null, 2409, 0, 0, 0, 0, 0, 10, null, null, null, null, null],
+      [2025, 1, 11532.83, 2409, 0, 0, 0, 0, 0, 20, 100, 4000, 4000, 4100, 4500],
     ];
     const p = timelinePoints(rowsIn);
     expect(p[0].official).toBeNull();

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Disclaimer } from '../components/Disclaimer';
+import { DistributionSection } from '../components/DistributionSection';
 import { MemberTable } from '../components/MemberTable';
 import { PartyChart } from '../components/PartyChart';
 import { PeriodSwitcher } from '../components/PeriodSwitcher';
@@ -109,6 +110,14 @@ export function DashboardPage() {
           </p>
         )}
       </section>
+      {siteData.leistung && (
+        <DistributionSection
+          members={siteData.members}
+          periodId={meta.parliamentPeriodId}
+          periodLabel={meta.wahlperiodeLabel}
+          official={compensation.abgeordnetenentschaedigungMonthlyEur}
+        />
+      )}
       <MemberTable
         members={siteData.members}
         factions={factions}
