@@ -40,7 +40,7 @@ export function mindestlohnAt(cfg, asOf) {
 export function incomeAt(income, year) {
   const y = Math.min(Math.max(year, income.firstYear), income.lastYear);
   const row = income.series[String(y)];
-  return row.index2008 ?? row.value;
+  return row.value;
 }
 
 /** Realer Einkommenszuwachs der Bürger vom Eintrittsjahr bis zum letzten verfügbaren Jahr. */

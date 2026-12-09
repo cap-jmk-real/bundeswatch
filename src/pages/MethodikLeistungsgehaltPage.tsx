@@ -14,6 +14,7 @@ export function MethodikLeistungsgehaltPage() {
   if (!m) return <SatireBanner />;
   const ml = m.minimumWage;
   const d = m.longTerm.deferredShare;
+  const k = m.kaufkraft;
 
   return (
     <>
@@ -50,13 +51,13 @@ export function MethodikLeistungsgehaltPage() {
           <br />
           Beitrag C = B × {m.weights.contribution} × Beitragsanteil (ln(1 + eigene Punkte) ÷ ln(1 + Median {m.contribution.referencePoints.toLocaleString('de-DE')} Punkte))
           <br />
-          Wohlstand W = B × {m.wealthParticipation} × (reales Einkommen {m.income.lastYear} ÷ reales Einkommen im
+          Wohlstand W = B × {m.wealthParticipation} × (gefühlter Reallohn {m.income.lastYear} ÷ gefühlter Reallohn im
           Eintrittsjahr − 1)
           <br />
           Sofort = B + {formatPercent(1 - d)} × (L + T + C) + W
           <br />
           Langzeitprämie D = {formatPercent(d)} × (L + T + C), je Ereignis über {m.longTerm.maturityYears} Jahre reifend und
-          mit dem Einkommen der Bürger seit dem Ereignis fortgeschrieben
+          mit dem gefühlten Reallohn der Bürger seit dem Ereignis fortgeschrieben
           <br />
           Gesamt = Sofort + D (gereift). Noch gesperrt: Rest der Reife.
         </div>
@@ -132,43 +133,73 @@ export function MethodikLeistungsgehaltPage() {
           freie Setzungen. {m.contribution.note}
         </p>
 
-        <h3>Wohlstand der Bürger</h3>
+        <h3>Wohlstand der Bürger: gefühlter Reallohn</h3>
         <p>
-          Reihe: {m.income.title}, Eurostat (Quelle der Zahlen sind die Sektorkonten, in Deutschland vom
-          Statistischen Bundesamt geliefert). Index 2008 gleich 100, Jahre {m.income.firstYear} bis{' '}
-          {m.income.lastYear}, letzter Wert {m.income.lastIndex.toLocaleString('de-DE')}
-          {m.income.lastProvisional && ' (vorläufig)'}. Stand Eurostat {m.income.eurostatUpdated.slice(0, 10)},
-          abgerufen am {formatDateDE(m.income.fetchDate)}. Lizenz: {m.income.licence}.{' '}
-          <a href={m.income.source} target="_blank" rel="noopener noreferrer">
-            Tabelle bei Eurostat
-          </a>
-          . Der Zuwachs läuft vom Jahr des ersten Einzugs in den Bundestag (nach Mandatsdaten von
-          abgeordnetenwatch, frühestens 2005) bis zum letzten verfügbaren Jahr. Alle Mitglieder mit gleichem
-          Eintrittsjahr bekommen denselben Wert. Das ist ein gemeinsamer Ergebnisfaktor, der mit der Amtsdauer
-          wächst, und keine persönliche Leistung.
+          Der Wohlstandsanteil folgt dem Reallohn nach Alltagspreisen. Gemessen wird, was ein Durchschnittslohn kauft:
+          Lohn geteilt durch einen Preisindex. Der amtliche Reallohn nutzt den Gesamtindex der Verbraucherpreise. Der
+          gefühlte Reallohn nutzt einen Alltagsindex aus {k.groups.food}, {k.groups.housing} und {k.groups.transport}.
+          Die Gewichte sind die amtlichen Warenkorbanteile des Landes, auf diese drei Gruppen hochgerechnet. Beide Reihen
+          haben das Basisjahr {k.baseYear} gleich 100 und enden {k.endYear}, dem letzten Jahr, das für alle drei Länder
+          vorliegt. Der Zuwachs läuft vom Jahr des ersten Einzugs in den Bundestag (Jahre vor {k.baseYear} werden auf{' '}
+          {k.baseYear} gesetzt) bis {m.income.lastYear}. Alle Mitglieder mit gleichem Eintrittsjahr bekommen denselben
+          Wert. Das ist ein gemeinsamer Ergebnisfaktor und keine persönliche Leistung. Für die Hauptzahl und die
+          Vergleichsspalte Deutschland gilt dieselbe Reihe.
+        </p>
+        <p>
+          Formel: Gefühlter Reallohn(t) = Lohnindex(t) ÷ Alltagspreisindex(t) × 100, mit Alltagspreisindex(t) = Σ g
+          × Preisindex der Gruppe(t) ÷ Preisindex der Gruppe im Basisjahr. Für Deutschland {m.income.baseYear} bis{' '}
+          {m.income.lastYear} liegt der Wert bei {m.income.lastIndex.toLocaleString('de-DE', { maximumFractionDigits: 1 })}.
         </p>
 
-        <h3>Vergleich: USA und China</h3>
-        {m.comparisonSeries && (
-          <p>
-            Neben jedem Leistungsgehalt steht, was dasselbe Mitglied bekäme, wenn es dasselbe in den USA oder in China
-            getan hätte. Basis sowie Gesetzes-, Steuer- und Beitragsteil bleiben gleich. Nur der Wohlstandsanteil und die
-            Fortschreibung von Langzeitprämie und Rente nutzen den realen Zuwachs je Einwohner des jeweiligen Landes im
-            eigenen Amtszeitraum. Für alle drei Länder (Deutschland, USA, China) gilt dieselbe offene Reihe:{' '}
-            {m.comparisonSeries.title} ({m.comparisonSeries.indicator}), {m.comparisonSeries.source}, Jahre{' '}
-            {m.comparisonSeries.countries.DE?.firstYear} bis {m.comparisonSeries.countries.DE?.lastYear}, Stand Weltbank{' '}
-            {formatDateDE(m.comparisonSeries.worldBankLastUpdated)}, abgerufen am{' '}
-            {formatDateDE(m.comparisonSeries.fetchDate)}, Lizenz {m.comparisonSeries.licence}.{' '}
-            <a href={m.comparisonSeries.sourceUrl} target="_blank" rel="noopener noreferrer">
-              Reihe bei der Weltbank
-            </a>
-            . Reihenwechsel: Die Deutschland-Spalte im Vergleich nutzt die Weltbank-Reihe (BIP je Einwohner, Wirtschaftsleistung),
-            die Hauptzahl für Deutschland nutzt die Eurostat-Reihe (reales verfügbares Haushaltseinkommen je Einwohner).
-            Deshalb kann die Deutschland-Spalte vom Hauptwert abweichen. Das BIP je Einwohner misst nicht, was bei den
-            Haushalten ankommt, und die Kaufkraft ist wegen konstanter Dollar-Preise nicht eins zu eins vergleichbar.
-            Das Ganze bleibt ein Gedankenspiel und sagt nichts über die Politik der Länder aus.
-          </p>
-        )}
+        <h3>Quellen und Abdeckung</h3>
+        <ul>
+          {(['wages', 'cpi', 'weights', 'ppp'] as const).map((key) => (
+            <li key={key}>
+              {k.sources[key].title}: {k.sources[key].source}, Jahre {k.baseYear} bis {k.endYear}
+              {k.sources[key].licence ? `, Lizenz ${k.sources[key].licence}` : ''}.{' '}
+              <a href={k.sources[key].sourceUrl} target="_blank" rel="noopener noreferrer">
+                Quelle
+              </a>
+            </li>
+          ))}
+          <li>
+            Kaufkraftparität (Weltbank PA.NUS.PRVT.PP) rechnet den Lohn in internationale Dollar um. Sie dient nur der
+            Anzeige im Ländervergleich, die Leistungsgehalt-Rechnung nutzt Indizes.
+          </li>
+          <li>
+            Abgerufen am {formatDateDE(k.fetchDate)}. Deutschland und USA: OECD und ILOSTAT. Die USA enden bei den Preisen 2024,
+            deshalb endet die gemeinsame Reihe 2024.
+          </li>
+        </ul>
+
+        <h3>China</h3>
+        <p>
+          Für China liefern die internationalen Datenbanken nur den Gesamtindex und Lebensmittel. Die Werte stammen darum
+          aus dem Statistischen Jahrbuch Chinas ({k.sources.china.source},{' '}
+          <a href={k.sources.china.sourceUrl} target="_blank" rel="noopener noreferrer">
+            Jahrbuch
+          </a>
+          ), von Hand aus den Tabellen übernommen (
+          {k.sources.china.tables.join(', ')}). Jeder Wert trägt Ausgabe, Tabelle, Adresse und Abrufdatum in{' '}
+          <code>data/manual/cn-nbs.json</code>. Abgerufen am {formatDateDE(k.sources.china.retrieved)}. Es gibt für
+          {' '}{k.baseYear} bis {k.endYear} keine Lücke, und es wurde nichts interpoliert.
+        </p>
+        <ul>
+          <li>
+            Lohnbegriff: {k.sources.china.wageTitle}. {k.sources.china.wageNote} Deutschland und USA nutzen den
+            Durchschnittslohn der OECD (Vollzeitäquivalent, brutto). Die Lohnbegriffe sind nicht gleich, deshalb sind
+            Wachstumsraten vergleichbarer als Niveaus.
+          </li>
+          <li>Gliederungsbruch: {k.sources.china.note}</li>
+          <li>
+            Ersatzgewichte: {k.sources.china.weightsNote}
+          </li>
+        </ul>
+
+        <h3>Lücken füllen</h3>
+        <p>
+          {k.interpolationNote} Aktuell wurde kein Wert interpoliert.
+        </p>
 
         <h3>Langfristige Belohnung</h3>
         <p>
@@ -185,7 +216,7 @@ export function MethodikLeistungsgehaltPage() {
           Der Kern ist die Basis mit Gesetzes-, Steuer- und Beitragsaufschlag des Jahres. Der Gesetzesfaktor des Jahres nutzt
           dieselbe Bezugsgröße wie das Gehalt: Gesetze des Jahres geteilt durch Gesetze je Jahr, das entspricht der
           Gehaltsformel für ein Vier-Jahres-Fenster aus lauter gleichen Jahren. Das gilt auch während der Amtszeit, nicht
-          erst danach. Der erworbene Anspruch jedes Jahres wird mit dem realen Einkommen der Bürger vom Erwerbsjahr bis{' '}
+          erst danach. Der erworbene Anspruch jedes Jahres wird mit dem gefühlten Reallohn der Bürger vom Erwerbsjahr bis{' '}
           {m.income.lastYear} fortgeschrieben, nach oben und nach unten, während und nach der Amtszeit. Der
           Einkommenszuwachs steckt hier nur in der Fortschreibung, damit er nicht doppelt zählt. Gedeckelt bei{' '}
           {formatPercent(m.pension.maxRate)}. Zum Vergleich zeigt die Detailseite die echte Altersentschädigung (Schätzung
@@ -258,7 +289,7 @@ export function MethodikLeistungsgehaltPage() {
             <code>data/raw/dip/contributions-unmatched.json</code>.
           </li>
           <li>
-            Stimmen vor der 20. Wahlperiode fehlen, die Einkommensreihe beginnt 2005 und das letzte Datenjahr ist{' '}
+            Stimmen vor der 20. Wahlperiode fehlen, die Kaufkraft-Reihe beginnt {k.baseYear} und das letzte Datenjahr ist{' '}
             {m.income.lastYear}.
           </li>
           <li>

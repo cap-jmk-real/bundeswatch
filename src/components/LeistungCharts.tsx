@@ -265,10 +265,10 @@ export function OverviewCharts({ meta, members }: { meta: LeistungMeta; members:
         <Disclosure label="Ländervergleich je Fraktion als Diagramm" wide>
         <Frame
           title="Deutschland, USA und China je Fraktion"
-          note={`Mittleres Leistungsgehalt gesamt je Fraktion mit dem Wohlstand des jeweiligen Landes (Weltbank-Reihe für alle drei). Die senkrechte Linie ist die echte Entschädigung (${formatEur(official)}).`}
+          note={`Mittleres Leistungsgehalt gesamt je Fraktion mit dem Wohlstand des jeweiligen Landes (gefühlter Reallohn für alle drei). Die senkrechte Linie ist die echte Entschädigung (${formatEur(official)}).`}
           height={h + 60}
           legend={[
-            { key: 'DE', label: 'Deutschland (Weltbank)', color: '#6b7280' },
+            { key: 'DE', label: 'Deutschland', color: '#6b7280' },
             { key: 'USA', label: 'USA', color: '#2563eb' },
             { key: 'CN', label: 'China', color: '#c41e3a' },
           ]}
@@ -279,7 +279,7 @@ export function OverviewCharts({ meta, members }: { meta: LeistungMeta; members:
             <YAxis type="category" dataKey="name" width={yw} tick={<WrapTick maxChars={narrow ? 11 : 17} />} interval={0} />
             <Tooltip formatter={(v: number, n: string) => [formatEur(v), n]} />
             <ReferenceLine x={official} stroke={OFFICIAL} strokeDasharray="4 3" strokeWidth={2} />
-            <Bar dataKey="DE" name="Deutschland (Weltbank)" fill="#6b7280" isAnimationActive={false} />
+            <Bar dataKey="DE" name="Deutschland" fill="#6b7280" isAnimationActive={false} />
             <Bar dataKey="USA" name="USA" fill="#2563eb" isAnimationActive={false} />
             <Bar dataKey="CN" name="China" fill="#c41e3a" isAnimationActive={false} />
           </BarChart>

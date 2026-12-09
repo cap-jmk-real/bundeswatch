@@ -101,16 +101,6 @@ export type LeistungMeta = {
     note: string;
   };
   outcome: { referenceYears: number; note: string };
-  comparisonSeries: {
-    indicator: string;
-    title: string;
-    source: string;
-    sourceUrl: string;
-    licence: string;
-    fetchDate: string;
-    worldBankLastUpdated: string;
-    countries: Record<string, { name: string; firstYear: number; lastYear: number }>;
-  } | null;
   wealthParticipation: number;
   longTerm: { deferredShare: number; maturityYears: number; note: string };
   pension: {
@@ -122,17 +112,13 @@ export type LeistungMeta = {
   };
   income: {
     title: string;
-    indicator: Record<string, string>;
-    source: string;
-    doi: string;
-    licence: string;
-    eurostatUpdated: string;
+    baseYear: number;
     fetchDate: string;
     firstYear: number;
     lastYear: number;
     lastIndex: number;
-    lastProvisional: boolean;
   };
+  kaufkraft: Kaufkraft;
   officialHistory: { note: string; sources: { title: string; url: string }[] } | null;
   mindestlohnSources: { title: string; url: string }[];
   mindestlohnNote: string;
@@ -216,7 +202,7 @@ export type TimelineRow = [
 ];
 /** Indizes: 0 Jahr, 1 Amtsanteil, 2 echte Entschädigung (Jahresdurchschnitt), 3 Basis, 4 Gesetze, 5 Steuern,
  * 6 Beitrag, 7 Wohlstand, 8 gereifte Langzeitprämie, 9 Leistungsrente (Anspruch), 10 echte Altersentschädigung,
- * 11 bis 14 Leistungsgehalt gesamt rückblickend zum Jahresende: Deutschland (Eurostat), Deutschland (Weltbank), USA, China.
+ * 11 bis 14 Leistungsgehalt gesamt rückblickend zum Jahresende: Deutschland, Deutschland (gleiche Reihe), USA, China.
  * Alles Monatsbeträge, null heißt kein Wert (nicht im Amt oder keine Quelle). */
 
 export type LeistungDetail = {
@@ -279,4 +265,68 @@ export type DataCatalog = {
     votes: number;
     avgAttendance: number;
   }[];
+};
+/** Interpolationsvermerk eines gefüllten Werts. */
+export type KaufkraftInterpolation = {
+  method: string;
+  fromYear: number;
+  toYear: number;
+  fromValue: number;
+  toValue: number;
+  annualRate: number;
+  year: number;
+  value: number;
+};
+
+export type KaufkraftRow = {
+  year: number;
+  wage: number;
+  wageIndex: number;
+  priceOfficial: number;
+  priceFelt: number;
+  realOfficial: number;
+  realFelt: number;
+  wagePpp: number | null;
+  interpolated: string[];
+};
+
+export type KaufkraftCountry = {
+  name: string;
+  currency: string;
+  firstYear: number;
+  lastYear: number;
+  weightsYear: number;
+  weights: { food: number; housing: number; transport: number };
+  wageNote: string;
+  interpolated: Record<string, KaufkraftInterpolation[]>;
+  rows: KaufkraftRow[];
+};
+
+export type KaufkraftSource = { title?: string; source: string; sourceUrl: string; licence?: string };
+
+export type Kaufkraft = {
+  baseYear: number;
+  endYear: number;
+  groups: { food: string; housing: string; transport: string };
+  note: string;
+  interpolationNote: string;
+  fetchDate: string;
+  sources: {
+    wages: KaufkraftSource;
+    cpi: KaufkraftSource;
+    weights: KaufkraftSource;
+    ppp: KaufkraftSource;
+    china: {
+      source: string;
+      sourceUrl: string;
+      retrieved: string;
+      note: string;
+      wageTitle: string;
+      wageNote: string;
+      weightsNote: string;
+      tables: string[];
+      gaps: string[];
+    };
+  };
+  countries: Record<'DE' | 'USA' | 'CN', KaufkraftCountry>;
 };

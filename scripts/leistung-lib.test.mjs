@@ -19,11 +19,11 @@ const income = {
   firstYear: 2020,
   lastYear: 2024,
   series: {
-    2020: { index2008: 100 },
-    2021: { index2008: 100 },
-    2022: { index2008: 90 },
-    2023: { index2008: 100 },
-    2024: { index2008: 110 },
+    2020: { value: 100 },
+    2021: { value: 100 },
+    2022: { value: 90 },
+    2023: { value: 100 },
+    2024: { value: 110 },
   },
 };
 const legislature = new Map([
@@ -296,7 +296,7 @@ describe('Jahresreihe', () => {
     const r = run({});
     // Eintritt 2022, Stichtag 31.12.2022, Einkommensjahr 2022
     expect(r.timeline[0].wealth).toBeCloseTo(0, 6);
-    const g23 = income.series[2023].index2008 / income.series[2022].index2008 - 1;
+    const g23 = income.series[2023].value / income.series[2022].value - 1;
     expect(r.timeline[1].wealth).toBeCloseTo(r.baseMonthly * g23, 6);
     expect(r.timeline[0].official).toBeNull();
   });

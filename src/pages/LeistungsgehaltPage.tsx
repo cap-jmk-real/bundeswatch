@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { OverviewCharts } from '../components/LeistungCharts';
+import { KaufkraftSection } from '../components/KaufkraftSection';
 import { Disclosure } from '../components/Disclosure';
 import { PeriodSwitcher } from '../components/PeriodSwitcher';
 import { Stat } from '../components/Stat';
@@ -169,15 +170,14 @@ export function LeistungsgehaltPage() {
             )}
             ). Darauf kommen ein Ergebnis-Teil aus den beschlossenen Gesetzen und der Steuerbilanz im eigenen
             Amtszeitraum, ein eigener Beitrag aus mitinitiierten Vorschlägen (Regierung und Opposition gleich) und ein
-            Anteil am realen Einkommenszuwachs der Bürger seit dem ersten Einzug in den Bundestag. Ein Teil davon wird
-            erst über Jahre fällig. Die Rente wächst Jahr für Jahr mit und wird mit dem realen Einkommen der Bürger
+            Anteil am gefühlten Reallohnzuwachs der Bürger seit dem ersten Einzug in den Bundestag. Ein Teil davon wird
+            erst über Jahre fällig. Die Rente wächst Jahr für Jahr mit und wird mit dem gefühlten Reallohn der Bürger
             fortgeschrieben.
           </p>
           <p>
-            Die Erhöhung der echten Entschädigung zum 01.07.2026 wurde ausgesetzt, Quellen in der Methodik. Reales
-            Bürgereinkommen {meta.income.firstYear} bis {meta.income.lastYear}: reales verfügbares Einkommen der
-            Haushalte je Einwohner (Index 2008 gleich 100), Eurostat tepsr_wc310, abgerufen am{' '}
-            {formatDateDE(meta.income.fetchDate)}.
+            Die Erhöhung der echten Entschädigung zum 01.07.2026 wurde ausgesetzt, Quellen in der Methodik. Gefühlter
+            Reallohn {meta.income.firstYear} bis {meta.income.lastYear}: Lohn geteilt durch einen Alltagspreisindex
+            (Index {meta.income.baseYear} gleich 100), Daten abgerufen am {formatDateDE(meta.income.fetchDate)}.
           </p>
           <p>
             Die Liste zeigt die Mitglieder der gewählten Wahlperiode. Gerechnet wird mit allen erfassten Gesetzen und
@@ -235,13 +235,15 @@ export function LeistungsgehaltPage() {
         <Disclosure label="Was zählt?">
           <p>
             Gezählt wird der Zeitraum, in dem ein Mitglied im Bundestag saß, nicht sein Stimmverhalten. Beschlossene
-            Gesetze, Steuerbilanz und das reale Einkommen der Bürger in diesem Zeitraum zählen für alle, die damals im
+            Gesetze, Steuerbilanz und der gefühlte Reallohn der Bürger in diesem Zeitraum zählen für alle, die damals im
             Bundestag saßen, anteilig nach Monaten im Amt. Dazu kommt ein eigener Beitrag aus Gesetzentwürfen,
             Änderungsanträgen und Anträgen, die das Mitglied mitunterzeichnet hat. Der gilt für Regierungs- und
             Oppositionsfraktionen gleich, mit Zusatzgewicht, wenn ein Oppositionsvorschlag angenommen wurde.
           </p>
         </Disclosure>
       </section>
+
+      <KaufkraftSection data={meta.kaufkraft} />
 
       <OverviewCharts meta={meta} members={members} />
 
@@ -360,7 +362,7 @@ export function LeistungsgehaltPage() {
       </section>
 
       <p className="muted">
-        {SATIRE_TEXT} Daten: abgeordnetenwatch.de (CC0), Bundestag DIP, Eurostat, Mindestlohn nach MiLoV5. Stand der
+        {SATIRE_TEXT} Daten: abgeordnetenwatch.de (CC0), Bundestag DIP, OECD, ILOSTAT, Weltbank, Nationales Statistikamt Chinas, Mindestlohn nach MiLoV5. Stand der
         Daten: {formatDateDE(siteData.meta.fetchDate)}.
       </p>
     </>
