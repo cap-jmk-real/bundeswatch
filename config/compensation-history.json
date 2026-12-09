@@ -1,0 +1,37 @@
+{
+  "note": "Monatliche Abgeordnetenentschädigung nach § 11 AbgG (nominal, vor Abzug des Pflegeversicherungsanteils von 1/365, wie die Tabelle der Quelle sie führt). Gültig ab dem genannten Tag bis zur nächsten Stufe. Für 2026 gilt weiter 11.833,47 € (Erhöhung per BGBl. 2026 I Nr. 211 ausgesetzt), der abweichende Betrag für August 2026 wird nicht berücksichtigt. Vor 2001 liegt hier kein Wert vor, die Jahre fehlen in den Diagrammen.",
+  "steps": [
+    { "validFrom": "2001-01-01", "eur": 6749 },
+    { "validFrom": "2002-01-01", "eur": 6878 },
+    { "validFrom": "2003-01-01", "eur": 7009 },
+    { "validFrom": "2008-01-01", "eur": 7339 },
+    { "validFrom": "2009-01-01", "eur": 7668 },
+    { "validFrom": "2012-01-01", "eur": 7960 },
+    { "validFrom": "2013-01-01", "eur": 8252 },
+    { "validFrom": "2014-07-01", "eur": 8667 },
+    { "validFrom": "2015-01-01", "eur": 9082 },
+    { "validFrom": "2016-07-01", "eur": 9327 },
+    { "validFrom": "2017-07-01", "eur": 9541.74 },
+    { "validFrom": "2018-07-01", "eur": 9780.28 },
+    { "validFrom": "2019-07-01", "eur": 10083.45 },
+    { "validFrom": "2021-07-01", "eur": 10012.89 },
+    { "validFrom": "2022-07-01", "eur": 10323.29 },
+    { "validFrom": "2023-07-01", "eur": 10591.7 },
+    { "validFrom": "2024-07-01", "eur": 11227.2 },
+    { "validFrom": "2025-07-01", "eur": 11833.47 }
+  ],
+  "sources": [
+    {
+      "title": "Abgeordnetenentschädigung in Deutschland, Tabelle der Entschädigungen (Wikipedia, mit Einzelnachweisen auf Bundestag und Bundestagsdrucksachen)",
+      "url": "https://de.wikipedia.org/wiki/Abgeordnetenentsch%C3%A4digung_in_Deutschland"
+    },
+    {
+      "title": "Deutscher Bundestag, Aufwandsentschädigung für die Abgeordneten des Deutschen Bundestages",
+      "url": "https://www.bundestag.de/abgeordnete/mdb_diaeten/mdb_diaeten-214848"
+    },
+    {
+      "title": "Datenhandbuch zur Geschichte des Deutschen Bundestages, Kapitel 17.2",
+      "url": "https://www.bundestag.de/dokumente/datenhandbuch/17/17_02/index.html"
+    }
+  ]
+}

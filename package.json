@@ -10,10 +10,13 @@
     "prebuild": "npm run build:data",
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "postbuild": "node scripts/prerender-meta.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "tsc -b --noEmit"
+    "lint": "tsc -b --noEmit",
+    "fetch:dip": "node scripts/fetch-dip.mjs",
+    "fetch:income": "node scripts/fetch-income.mjs && node scripts/fetch-worldbank.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

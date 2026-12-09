@@ -1,0 +1,97 @@
+{
+  "label": "Satire. Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.",
+  "mindestlohn": {
+    "hourlyEur": [
+      {
+        "validFrom": "2026-01-01",
+        "eur": 13.9
+      },
+      {
+        "validFrom": "2027-01-01",
+        "eur": 14.6
+      }
+    ],
+    "fullTimeHoursPerWeek": 40,
+    "weeksPerYear": 52,
+    "note": "Vollzeitäquivalent: 40 Wochenstunden × 52 Wochen ÷ 12 Monate = 173,33 Stunden je Monat. Derselbe Faktor (130/3 Stunden für 10 Wochenstunden, mal 4) liegt der Geringfügigkeitsgrenze nach § 8 Abs. 1a SGB IV zugrunde.",
+    "sources": [
+      {
+        "title": "MiLoV5, Fünfte Mindestlohnanpassungsverordnung (BGBl. 2025 I Nr. 268): 13,90 € ab 01.01.2026, 14,60 € ab 01.01.2027",
+        "url": "https://www.gesetze-im-internet.de/milov5/BJNR10C0A0025.html"
+      },
+      {
+        "title": "BMAS, Der gesetzliche Mindestlohn: ein Überblick",
+        "url": "https://www.bmas.de/DE/Arbeit/Arbeitsrecht/Mindestlohn/Informationen-zum-Mindestlohn/informationen-zum-mindestlohn-deutsch.html"
+      }
+    ]
+  },
+  "weights": {
+    "outcomeLaws": 0.3,
+    "outcomeTaxes": 0.2,
+    "contribution": 0.5,
+    "note": "Normative Setzung des Projekts, keine Messgröße, offen für Julians Prüfung. Ergebnis-Teil (Zeitraum): beschlossene Gesetze 0,3 und Steuerbilanz 0,2. Eigener Beitrag 0,5. Der Ergebnis-Teil hängt nicht vom Stimmverhalten ab und gilt für alle Mitglieder, die im jeweiligen Zeitraum im Bundestag saßen, anteilig nach Monaten im Amt."
+  },
+  "wealth": {
+    "participation": 1.0,
+    "note": "Beteiligungsquote am realen Einkommenszuwachs der Bürger seit Mandatsbeginn. 1,0 heißt: Steigt das reale Einkommen um x %, steigt die Basis um x %, sinkt es, sinkt die Basis um x %."
+  },
+  "longTerm": {
+    "deferredShare": 0.5,
+    "maturityYears": 5,
+    "note": "Die Hälfte des Gesetzes- und Steuerbonus (oder -malus) wird nicht sofort angerechnet, sondern als Langzeitprämie geführt. Jede einzelne Abstimmung reift linear über 5 Jahre. Der gereifte Teil wird mit der realen Einkommensentwicklung der Bürger seit der Abstimmung fortgeschrieben."
+  },
+  "pension": {
+    "ratePerYear": 0.025,
+    "maxRate": 0.65,
+    "legalReference": "§ 20 AbgG: 2,5 % je Mitgliedsjahr, höchstens 65 %",
+    "note": "Hypothetische Leistungsrente: Jedes Mandatsjahr erwirbt 2,5 % des Leistungsgehalt-Kerns dieses Jahres (Mindestlohn mit Gesetzes- und Steueraufschlag der Abstimmungen des Jahres). Der erworbene Anspruch wird jährlich mit der realen Einkommensentwicklung der Bürger fortgeschrieben, während und nach der Amtszeit, nach oben und nach unten.",
+    "sources": [
+      {
+        "title": "Abgeordnetengesetz § 20 (Altersentschädigung)",
+        "url": "https://www.gesetze-im-internet.de/abgg/__20.html"
+      }
+    ]
+  },
+  "compensationOfficial": {
+    "validFrom": "2026-07-01",
+    "note": "Die Entschädigung nach § 11 AbgG folgt dem Nominallohnindex und wird jedes Jahr zum 1. Juli angepasst. Aktueller Wert siehe config/compensation.json."
+  },
+  "outcome": {
+    "referenceYears": 4,
+    "note": "Bezugsgröße: durchschnittliche Zahl beschlossener Gesetze pro Jahr im erfassten Zeitraum (20. und 21. Wahlperiode). Ein volles Amtsjahr mit durchschnittlicher Gesetzgebung ergibt den Faktor 1. Der Faktor ist nicht gedeckelt."
+  },
+  "contribution": {
+    "typeWeights": {
+      "Gesetzentwurf": 3,
+      "Änderungsantrag": 2,
+      "Antrag": 1
+    },
+    "adoptedMultiplier": 2,
+    "oppositionAdoptedMultiplier": 3,
+    "scale": "log",
+    "scaleNote": "Beitragsanteil = ln(1 + Punkte) ÷ ln(1 + Median). Abnehmender Grenzertrag, weil das DIP bei Oppositionsanträgen die Unterzeichner einzeln führt und bei Anträgen der Regierungsfraktionen meist nur die Fraktion. Linear gerechnet (scale: linear) würden Oppositionsmitglieder durch Massenanträge ein Vielfaches des Median-Anteils erreichen.",
+    "oppositionBonusAppliesTo": "Initiativen von Oppositionsfraktionen, deren Vorgang angenommen oder verkündet wurde",
+    "note": "Persönlich mitunterzeichnete Initiativen (DIP-Aktivitäten) zählen für die Person. Regierungsvorlagen haben keine persönlichen Unterzeichner und zählen nicht als persönlicher Beitrag. Ob ein Änderungsantrag die Beschlussfassung geprägt hat, weist das DIP nicht zuverlässig aus, deshalb zählt nur der Vorgangsstatus."
+  },
+  "comparison": {
+    "series": "NY.GDP.PCAP.KD",
+    "countries": {
+      "DE": "DEU",
+      "USA": "USA",
+      "CN": "CHN"
+    },
+    "note": "Für den Vergleich Deutschland, USA, China wird für alle drei Länder dieselbe Weltbank-Reihe verwendet (BIP je Einwohner, konstante Preise 2015 US-Dollar). Sie misst Wirtschaftsleistung und nicht das verfügbare Einkommen der Haushalte. Die Hauptzahl für Deutschland nutzt weiter die Eurostat-Reihe tepsr_wc310. Beide Reihen weichen voneinander ab."
+  },
+  "governmentFactions": {
+    "20": [
+      "SPD",
+      "BÜNDNIS 90/DIE GRÜNEN",
+      "FDP"
+    ],
+    "21": [
+      "CDU/CSU",
+      "SPD"
+    ],
+    "note": "Regierungsfraktionen je Wahlperiode. Alle anderen Fraktionen und Gruppen gelten als Opposition."
+  }
+}

@@ -19,6 +19,15 @@ Hypothetisches Satire-Dashboard von **Julian M. Kleber**: Es zeigt, wie die mona
 | Abgeordnetenentschädigung (§ 11 AbgG) | 11.833,47 €/Monat | 01.07.2025 | [BT-Drs. 21/440](https://www.bundestag.de/dokumente/textarchiv/2025/kw24-de-abgeordnetenentschaedigung-1086824) |
 | Kostenpauschale (nur Info) | 5.467,27 €/Monat | 01.07.2025 | [mitmischen.de](https://www.mitmischen.de/wissen/lexikon/a/abgeordnetenentschaedigung) |
 
+## Leistungsgehalt (Satire)
+
+Zusätzlich gibt es das Satire-Modul **Leistungsgehalt** unter `/leistungsgehalt`: Mindestlohn als Basis, dazu beschlossene Gesetze und Steuerbilanz im eigenen Amtszeitraum (unabhängig vom Stimmverhalten), ein eigener Beitrag aus mitinitiierten Vorschlägen (Regierung und Opposition gleich), reales Bürgereinkommen, eine Langzeitprämie und eine mitwachsende Leistungsrente, jeweils mit Vergleichsspalten für USA und China. Formel, Quellen und Grenzen: [docs/METHODIK-LEISTUNGSGEHALT.md](docs/METHODIK-LEISTUNGSGEHALT.md). Alle Ansichten tragen den Hinweis „Satire. Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.“
+
+```bash
+npm run fetch:dip      # DIP-Drucksachen (braucht DIP_API_KEY, öffentlicher Schlüssel des Bundestags)
+npm run fetch:income   # Eurostat tepsr_wc310, reales Einkommen je Einwohner
+```
+
 ## Daten pipeline
 
 ```bash

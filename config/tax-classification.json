@@ -1,0 +1,49 @@
+{
+  "criterion": "Eine beschlossene Gesetzesabstimmung zählt als steuerlich relevant, wenn der Gesetzentwurf im Abschnitt D (Haushaltsausgaben ohne Erfüllungsaufwand) Steuermehr- oder Steuermindereinnahmen für die öffentlichen Haushalte ausweist. Minderreinnahmen bedeuten Steuerentlastung der Steuerzahler (direction = relief), Mehreinnahmen bedeuten Steuererhöhung (direction = increase). Die Höhe wird nur angezeigt und nicht gewichtet. Abgaben, Umlagen, Beiträge und CO2-Preise zählen hier nicht als Steuern.",
+  "polls": {
+    "4831": {
+      "direction": "relief",
+      "steuerart": "Einkommensteuer, Solidaritätszuschlag, Kindergeld",
+      "fullYearEffectMioEur": -18525,
+      "drucksache": "20/3496",
+      "source": "https://dserver.bundestag.de/btd/20/034/2003496.pdf",
+      "note": "Inflationsausgleichsgesetz. Abschnitt D: Steuermindereinnahmen insgesamt 18.525 Mio. € bei voller Jahreswirkung."
+    },
+    "4877": {
+      "direction": "relief",
+      "steuerart": "Einkommensteuer, Umsatzsteuer, weitere",
+      "fullYearEffectMioEur": -5605,
+      "drucksache": "20/3879",
+      "source": "https://dserver.bundestag.de/btd/20/038/2003879.pdf",
+      "note": "Jahressteuergesetz 2022. Abschnitt D: Steuermindereinnahmen insgesamt 5.605 Mio. € bei voller Jahreswirkung. Das Gesetz enthält auch einzelne belastende Regelungen, die Gesamtsumme ist eine Minderreinnahme."
+    },
+    "5421": {
+      "direction": "relief",
+      "steuerart": "Einkommensteuer, Körperschaftsteuer, weitere (überwiegend Unternehmen)",
+      "fullYearEffectMioEur": -7035,
+      "drucksache": "20/8628",
+      "source": "https://dserver.bundestag.de/btd/20/086/2008628.pdf",
+      "note": "Wachstumschancengesetz, Abstimmung über das Vermittlungsergebnis. Abschnitt D des ursprünglichen Entwurfs: Steuermindereinnahmen insgesamt 7.035 Mio. € bei voller Jahreswirkung. Der Betrag des beschlossenen Vermittlungsergebnisses weicht ab und wurde nicht neu ausgewertet. Die Richtung bleibt Minderreinnahme. Entlastet werden überwiegend Unternehmen."
+    },
+    "6495": {
+      "direction": "relief",
+      "steuerart": "Energiesteuer, Umsatzsteuer",
+      "fullYearEffectMioEur": -1610,
+      "drucksache": "21/5321",
+      "source": "https://dserver.bundestag.de/btd/21/053/2105321.pdf",
+      "note": "Zweites Energiesteuersenkungsgesetz, befristete Senkung für Benzin und Diesel um 14,04 Cent je Liter vom 01.05. bis 30.06.2026. Tabelle in Abschnitt D: 1.610 Mio. € Minderreinnahmen im Jahr 2026, einmalig."
+    },
+    "6682": {
+      "direction": "relief",
+      "steuerart": "Energiesteuer",
+      "fullYearEffectMioEur": -2485,
+      "drucksache": "21/8157",
+      "source": "https://dserver.bundestag.de/btd/21/081/2108157.pdf",
+      "note": "Tankrabatt (Artikel 11 und 12 im Versicherungs-Sanierungs-Abwicklungs-Gesetz), Senkung um 14,04 Cent je Liter vom 01.10. bis 31.12.2026. Beschlussempfehlung des Finanzausschusses, Seite 430: 2.485 Mio. € Energiesteuer-Mindereinnahmen, einmalig."
+    }
+  },
+  "notCounted": {
+    "6783": "Bundeshaushalt 2027: Das Haushaltsgesetz ist kein Steuergesetz. Das begleitende Haushaltsbegleitgesetz (Stromsteuersenkung, Zuckersteuer ab 2028) wurde nicht namentlich abgestimmt.",
+    "6733": "CO2-Preis 2027 nicht erhöht: ein Preis im Emissionshandel, keine Steuer."
+  }
+}
