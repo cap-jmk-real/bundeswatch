@@ -7,8 +7,6 @@ import {
   ComposedChart,
   Line,
   LineChart,
-  Pie,
-  PieChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -22,15 +20,13 @@ import {
   factionComponentAverages,
   factionCompareRows,
   pensionBarRows,
-  pieSlices,
   salaryBarRows,
-  salaryComponents,
   shortFaction,
   timelinePoints,
-  type Variant,
 } from '../lib/leistungCharts';
-import { formatEur, formatPercent } from '../lib/format';
+import { formatEur } from '../lib/format';
 import type { LeistungDetail, LeistungMeta, Member } from '../types';
+import { Disclosure } from './Disclosure';
 import { SatireTag } from './Satire';
 
 /**
@@ -111,10 +107,7 @@ function Frame({
   return (
     <figure className="chart-figure">
       <figcaption>
-        <h3>
-          {title} <SatireTag short />
-        </h3>
-        {note && <p className="muted">{note}</p>}
+        <h3>{title}</h3>
       </figcaption>
       <div className="chart-box" style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -122,6 +115,11 @@ function Frame({
         </ResponsiveContainer>
       </div>
       {legend && <Legend items={legend} />}
+      {note && (
+        <Disclosure label="Erläuterung">
+          <p>{note}</p>
+        </Disclosure>
+      )}
     </figure>
   );
 }
@@ -134,29 +132,16 @@ type MemberProps = { member: Member; meta: LeistungMeta; detail: LeistungDetail 
 export function MemberCharts({ member, meta, detail }: MemberProps) {
   const l = member.leistung;
   const narrow = useNarrow();
-  const [variant, setVariant] = useState<Variant>('main');
   if (!l) return null;
 
   const bars = salaryBarRows(l, meta, member.actualMonthlyPay);
   const pensions = pensionBarRows(l, member);
-  const comp = salaryComponents(l, meta, variant);
-  const pie = comp ? pieSlices(comp) : null;
   const points = detail ? timelinePoints(detail.timeline) : [];
   const hasTimeline = points.some((p) => p.inOffice);
   const yAxisWidth = narrow ? 92 : 150;
-  const label: Record<Variant, string> = {
-    main: 'Deutschland',
-    DE: 'Deutschland (Weltbank)',
-    USA: 'USA',
-    CN: 'China',
-  };
 
   return (
     <div className="chart-grid">
-      <h3 className="chart-section-title">
-        Diagramme <SatireTag short />
-      </h3>
-
       <Frame
         title="Bausteine des Leistungsgehalts neben der echten Entschädigung"
         note="Monatsbeträge. Jeder Balken ist ein Land der Wohlstandsreihe, die letzte Zeile ist die echte Entschädigung. Basis, Gesetze, Steuern und Beitrag sind gleich, nur Wohlstand und Langzeitprämie ändern sich mit dem Land."
@@ -199,87 +184,8 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
         </BarChart>
       </Frame>
 
-      <figure className="chart-figure">
-        <figcaption>
-          <h3>
-            Zusammensetzung des Leistungsgehalts <SatireTag short />
-          </h3>
-          <p className="muted">
-            Anteile der positiven Bausteine am Gesamt ({comp ? formatEur(comp.total) : ''} im Monat, {label[variant]}).
-          </p>
-          <div className="chart-toggle" role="group" aria-label="Land der Wohlstandsreihe">
-            {(['main', 'DE', 'USA', 'CN'] as Variant[]).map((v) => (
-              <button
-                key={v}
-                type="button"
-                className={variant === v ? 'is-active' : ''}
-                aria-pressed={variant === v}
-                onClick={() => setVariant(v)}
-              >
-                {label[v]}
-              </button>
-            ))}
-          </div>
-        </figcaption>
-        {pie && (
-          <div className="pie-layout">
-            <div className="chart-box pie-box" style={{ height: narrow ? 220 : 260 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={pie.slices}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius="45%"
-                    outerRadius="90%"
-                    paddingAngle={1}
-                    isAnimationActive={false}
-                    label={false}
-                    labelLine={false}
-                  >
-                    {pie.slices.map((s) => (
-                      <Cell key={s.key} fill={COMPONENT_COLORS[s.key]} stroke="var(--bg-elevated)" />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={eurTooltip} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <table className="data-table compact pie-table">
-              <caption className="sr-only">Anteile der Bausteine</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Baustein</th>
-                  <th scope="col">Betrag</th>
-                  <th scope="col">Anteil</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pie.slices.map((s) => (
-                  <tr key={s.key}>
-                    <td>
-                      <span className="chart-swatch" style={{ background: COMPONENT_COLORS[s.key] }} aria-hidden="true" />
-                      {s.name}
-                    </td>
-                    <td className="num">{formatEur(s.value)}</td>
-                    <td className="num">{formatPercent(s.share)}</td>
-                  </tr>
-                ))}
-                {pie.negative.map((n) => (
-                  <tr key={n.key}>
-                    <td>{n.name} (negativ, nicht im Kuchen)</td>
-                    <td className="num">{formatEur(n.value)}</td>
-                    <td className="num">k. A.</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </figure>
-
       {hasTimeline && (
-        <>
+        <Disclosure label="Verlauf über die Jahre" wide>
           <Frame
             title="Leistungsgehalt über die Jahre neben der echten Entschädigung"
             note="Monatsbeträge je Kalenderjahr, nur Jahre im Amt. Gerechnet mit dem Kern des jeweiligen Jahres, dem heutigen Mindestlohn als Basis und dem Bürgereinkommen bis zu diesem Jahr. Jedes Jahr wird das Leistungsgehalt rückblickend zum Jahresende berechnet, die Langzeitprämie ist der bis dahin gereifte Teil. Die Linie ist die echte Entschädigung nominal im Jahresdurchschnitt, sie fehlt vor 2001."
@@ -316,7 +222,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
               <Line dataKey="pensionReal" name="Echte Altersentschädigung (Schätzung)" type="monotone" stroke={OFFICIAL} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
             </LineChart>
           </Frame>
-        </>
+        </Disclosure>
       )}
     </div>
   );
@@ -331,11 +237,13 @@ export function OverviewCharts({ meta, members }: { meta: LeistungMeta; members:
   const yw = narrow ? 84 : 120;
 
   return (
-    <section className="panel">
-      <h2>
-        Diagramme: Fraktionen im Vergleich <SatireTag short />
-      </h2>
-      <div className="chart-grid">
+    <section className="section">
+      <div className="section-head">
+        <h2>
+          Woraus sich das Gehalt zusammensetzt <SatireTag short />
+        </h2>
+      </div>
+      <div className="chart-grid card">
         <Frame
           title="Bausteine im Fraktionsmittel"
           note={`Mittel der sofort angerechneten Bausteine und der gereiften Langzeitprämie je Fraktion, Monatsbeträge. Die senkrechte Linie ist die echte Entschädigung (${formatEur(official)}).`}
@@ -354,6 +262,7 @@ export function OverviewCharts({ meta, members }: { meta: LeistungMeta; members:
           </BarChart>
         </Frame>
 
+        <Disclosure label="Ländervergleich je Fraktion als Diagramm" wide>
         <Frame
           title="Deutschland, USA und China je Fraktion"
           note={`Mittleres Leistungsgehalt gesamt je Fraktion mit dem Wohlstand des jeweiligen Landes (Weltbank-Reihe für alle drei). Die senkrechte Linie ist die echte Entschädigung (${formatEur(official)}).`}
@@ -375,6 +284,7 @@ export function OverviewCharts({ meta, members }: { meta: LeistungMeta; members:
             <Bar dataKey="CN" name="China" fill="#c41e3a" isAnimationActive={false} />
           </BarChart>
         </Frame>
+        </Disclosure>
       </div>
     </section>
   );

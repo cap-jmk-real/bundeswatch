@@ -29,7 +29,7 @@ export type Member = {
   leistung: Leistung | null;
 };
 
-/** Satire: hypothetisches Leistungsgehalt, siehe docs/METHODIK-LEISTUNGSGEHALT.md */
+/** Hypothetisches Leistungsgehalt, siehe docs/METHODIK-LEISTUNGSGEHALT.md */
 export type Leistung = {
   baseMonthly: number;
   entryYear: number;

@@ -2,7 +2,7 @@
 /**
  * Holt BIP je Einwohner in konstanten Preisen (Weltbank WDI, NY.GDP.PCAP.KD, konstante 2015 US-Dollar)
  * für Deutschland, USA und China. Dieselbe offene Reihe für alle drei Länder, Grundlage der
- * Vergleichsspalten im Satire-Modul Leistungsgehalt. Kein Zugangsschlüssel nötig.
+ * Vergleichsspalten im Modul Leistungsgehalt. Kein Zugangsschlüssel nötig.
  * Ergebnis: data/raw/income/gdp-per-capita-wb.json (Aufruf mit Ziel als erstem Argument überschreibbar)
  */
 import fs from 'node:fs/promises';

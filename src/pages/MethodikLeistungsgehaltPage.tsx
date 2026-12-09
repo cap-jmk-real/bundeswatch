@@ -6,7 +6,7 @@ import { formatDateDE, formatEur, formatPercent } from '../lib/format';
 export function MethodikLeistungsgehaltPage() {
   const { siteData, loading } = usePeriod();
   usePageMeta(
-    'Methodik Leistungsgehalt (Satire) | Bundeswatch',
+    'Methodik Leistungsgehalt | Bundeswatch',
     `${SATIRE_TEXT} Offene Formel, Quellen und Grenzen des Leistungsgehalt-Gedankenspiels.`,
   );
   if (loading) return <p>Lade…</p>;
@@ -18,10 +18,10 @@ export function MethodikLeistungsgehaltPage() {
   return (
     <>
       <SatireBanner />
-      <p>
-        <Link to="/leistungsgehalt">← Leistungsgehalt</Link>
-      </p>
-      <section className="panel">
+      <Link className="back" to="/leistungsgehalt">
+        ← Leistungsgehalt
+      </Link>
+      <section className="prose">
         <h2>
           Methodik: Leistungsgehalt <SatireTag />
         </h2>
@@ -166,7 +166,7 @@ export function MethodikLeistungsgehaltPage() {
             die Hauptzahl für Deutschland nutzt die Eurostat-Reihe (reales verfügbares Haushaltseinkommen je Einwohner).
             Deshalb kann die Deutschland-Spalte vom Hauptwert abweichen. Das BIP je Einwohner misst nicht, was bei den
             Haushalten ankommt, und die Kaufkraft ist wegen konstanter Dollar-Preise nicht eins zu eins vergleichbar.
-            Das Ganze bleibt Satire und sagt nichts über die Politik der Länder aus.
+            Das Ganze bleibt ein Gedankenspiel und sagt nichts über die Politik der Länder aus.
           </p>
         )}
 
@@ -240,7 +240,7 @@ export function MethodikLeistungsgehaltPage() {
         <h3>Grenzen und Vorbehalte</h3>
         <ul>
           <li>
-            Satire und Gedankenspiel, keine wissenschaftliche Methode und keine Bewertung realer Arbeit.
+            Gedankenspiel, keine wissenschaftliche Methode und keine Bewertung realer Arbeit.
           </li>
           <li>
             Regierungsentwürfe haben im DIP keine persönlichen Unterzeichner. Wer als Teil der Regierungsfraktionen

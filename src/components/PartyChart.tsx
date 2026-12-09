@@ -1,55 +1,55 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { SiteData } from '../types';
 
 type Props = {
   partyStats: SiteData['partyStats'];
 };
 
+const pctLabel = (v: number) => `${v.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+
 export function PartyChart({ partyStats }: Props) {
   const data = partyStats.map((p) => ({
-    name: p.faction.length > 22 ? `${p.faction.slice(0, 20)}…` : p.faction,
-    fullName: p.faction,
+    name: p.faction,
     anteil: Math.round(p.avgAttendance * 1000) / 10,
     count: p.count,
   }));
 
   return (
-    <section className="panel">
-      <h2>Durchschnittliche Teilnahme nach Fraktion</h2>
-      <div className="chart-wrap">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 64 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e8e2d8" />
-            <XAxis
-              dataKey="name"
-              tick={{ fontSize: 11 }}
-              angle={-35}
-              textAnchor="end"
-              interval={0}
-              height={70}
-            />
-            <YAxis
-              unit="%"
-              domain={[0, 100]}
-              tick={{ fontSize: 11 }}
-            />
-            <Tooltip
-              formatter={(value: number) => [`${value} %`, 'Ø Teilnahme']}
-              labelFormatter={(_, payload) =>
-                payload?.[0]?.payload?.fullName ?? ''
-              }
-            />
-            <Bar dataKey="anteil" fill="#c41e3a" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+    <section className="section">
+      <div className="section-head">
+        <h2>Teilnahme nach Fraktion</h2>
+        <p>Durchschnitt der Mitglieder je Fraktion.</p>
+      </div>
+      <div className="card">
+        <div className="chart-box" style={{ height: Math.max(220, data.length * 44 + 24) }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} layout="vertical" margin={{ top: 0, right: 56, left: 0, bottom: 0 }}>
+              <CartesianGrid stroke="var(--border)" horizontal={false} />
+              <XAxis type="number" domain={[0, 100]} hide />
+              <YAxis
+                type="category"
+                dataKey="name"
+                width={116}
+                tick={{ fill: 'var(--ink)', fontSize: 13 }}
+                tickLine={false}
+                axisLine={false}
+                interval={0}
+              />
+              <Tooltip
+                formatter={(value: number) => [pctLabel(value), 'Ø Teilnahme']}
+                labelFormatter={(label, payload) => `${label} (${payload?.[0]?.payload?.count ?? 0} Mitglieder)`}
+              />
+              <Bar dataKey="anteil" fill="#b81935" radius={[0, 6, 6, 0]} barSize={18} isAnimationActive={false}>
+                <LabelList
+                  dataKey="anteil"
+                  position="right"
+                  formatter={pctLabel}
+                  style={{ fill: 'var(--ink)', fontSize: 13, fontWeight: 600 }}
+                />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </section>
   );
