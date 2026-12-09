@@ -2,16 +2,18 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import {
   computeLeistung,
+  contributionPoints,
+  contributionShare,
   incomeAt,
-  lawCredit,
   mindestlohnAt,
+  outcomeForMember,
   revaluationFactor,
-  taxCredit,
   wealthGrowth,
   yearFractions,
 } from './leistung-lib.mjs';
 
 const cfg = JSON.parse(fs.readFileSync('config/leistungsgehalt.json', 'utf8'));
+cfg.contribution.referencePoints = 10;
 const income = {
   firstYear: 2020,
   lastYear: 2024,
@@ -50,98 +52,168 @@ describe('Einkommensreihe', () => {
   });
 });
 
-describe('Gutschriften', () => {
-  it('Gesetze: nur Ja zählt', () => {
-    expect(lawCredit('yes')).toBe(1);
-    expect(lawCredit('no')).toBe(0);
-    expect(lawCredit('no_show')).toBe(0);
+
+describe('Eigener Beitrag', () => {
+  it('Typgewichte, angenommen ×2, angenommene Oppositionsinitiative ×3', () => {
+    const r = contributionPoints(
+      [
+        { type: 'Gesetzentwurf', adopted: false, opposition: false },
+        { type: 'Antrag', adopted: false, opposition: true },
+        { type: 'Antrag', adopted: true, opposition: false },
+        { type: 'Änderungsantrag', adopted: true, opposition: true },
+      ],
+      cfg,
+    );
+    // 3 + 1 + 1×2 + 2×3
+    expect(r.points).toBe(3 + 1 + 2 + 6);
+    expect(r.adopted).toBe(2);
+    expect(r.oppAdopted).toBe(1);
+    expect(r.n).toBe(4);
   });
-  it('Steuern sind symmetrisch', () => {
-    expect(taxCredit(1, 'yes')).toBe(1);
-    expect(taxCredit(1, 'no')).toBe(-1);
-    expect(taxCredit(-1, 'yes')).toBe(-1);
-    expect(taxCredit(-1, 'no')).toBe(1);
-    expect(taxCredit(1, 'abstain')).toBe(0);
+  it('Regierung und Opposition werden bei gleicher Initiative nicht schlechter gestellt', () => {
+    const gov = contributionPoints([{ type: 'Gesetzentwurf', adopted: true, opposition: false }], cfg);
+    const opp = contributionPoints([{ type: 'Gesetzentwurf', adopted: true, opposition: true }], cfg);
+    expect(opp.points).toBeGreaterThan(gov.points);
+    const govRej = contributionPoints([{ type: 'Antrag', adopted: false, opposition: false }], cfg);
+    const oppRej = contributionPoints([{ type: 'Antrag', adopted: false, opposition: true }], cfg);
+    expect(oppRej.points).toBe(govRej.points);
   });
 });
 
-describe('Amtsjahre', () => {
-  it('verteilt ein Mandat auf Kalenderjahre', () => {
-    const f = yearFractions(
-      [{ parliament_period: { id: 1 }, start_date: '2021-07-01', end_date: null }],
-      legislature,
-      asOf,
-    );
-    expect(f.get(2021)).toBeCloseTo(184 / 365, 3);
-    expect(f.get(2022)).toBeCloseTo(1, 5);
-    expect(f.get(2024)).toBeCloseTo(1, 2);
+describe('Ergebnis im Zeitraum', () => {
+  const events = [];
+  for (const y of [2020, 2021, 2022, 2023]) {
+    events.push({ id: `${y}a`, date: `${y}-03-01`, taxDirection: y === 2021 ? 1 : null });
+    events.push({ id: `${y}b`, date: `${y}-09-01`, taxDirection: null });
+  }
+  const full = yearFractions(
+    [{ parliament_period: { id: 1 }, start_date: '2020-01-01', end_date: null }],
+    legislature,
+    asOf,
+  );
+  const half = yearFractions(
+    [{ parliament_period: { id: 1 }, start_date: '2022-01-01', end_date: null }],
+    legislature,
+    asOf,
+  );
+  it('Voller Zeitraum ergibt Faktor 1, halber Zeitraum 0,5, unabhängig von Fraktion', () => {
+    expect(outcomeForMember(events, full, cfg).lawFactor).toBeCloseTo(1, 6);
+    expect(outcomeForMember(events, half, cfg).lawFactor).toBeCloseTo(0.5, 2);
+  });
+  it('Steuerbilanz zählt nur Amtsjahre mit Steuergesetz', () => {
+    expect(outcomeForMember(events, full, cfg).taxScore).toBe(1);
+    expect(outcomeForMember(events, half, cfg).taxExposure).toBe(0);
+    expect(outcomeForMember(events, half, cfg).taxScore).toBe(0);
   });
 });
 
 describe('computeLeistung', () => {
   const mandates = [{ parliament_period: { id: 1 }, start_date: '2020-01-01', end_date: null }];
-  const pollMeta = new Map([
-    [1, { counted: true, taxDirection: null }],
-    [2, { counted: true, taxDirection: 1 }],
-    [3, { counted: false, taxDirection: null }],
-  ]);
-  const run = (votes) =>
+  const events = [];
+  for (const y of [2020, 2021, 2022, 2023]) {
+    events.push({ id: `${y}a`, date: `${y}-03-01`, taxDirection: y === 2021 ? 1 : null });
+    events.push({ id: `${y}b`, date: `${y}-09-01`, taxDirection: null });
+  }
+  const flat = { firstYear: 2020, lastYear: 2024, series: Object.fromEntries([2020, 2021, 2022, 2023, 2024].map((y) => [y, { value: 100 }])) };
+  const usa = { firstYear: 2020, lastYear: 2024, series: Object.fromEntries([2020, 2021, 2022, 2023, 2024].map((y, i) => [y, { value: 100 + 5 * i }])) };
+  const cn = { firstYear: 2020, lastYear: 2024, series: Object.fromEntries([2020, 2021, 2022, 2023, 2024].map((y, i) => [y, { value: 100 + 25 * i }])) };
+  const series = { DE: income, DE_cmp: income, USA_cmp: usa, CN_cmp: cn };
+  const run = (contributions = [], custom = {}) =>
     computeLeistung({
-      records: votes.map(([pollId, vote], i) => ({ pollId, vote, date: `2022-0${i + 1}-15` })),
-      pollMeta,
+      events,
+      contributions,
       mandates,
       legislatureMeta: legislature,
       asOf,
       cfg,
-      income,
+      series,
+      ...custom,
     });
 
-  it('lauter Ja-Stimmen: Gesetzesbonus 60 %, Steuerbonus 40 %', () => {
-    const r = run([[1, 'yes'], [2, 'yes'], [3, 'yes']]);
-    expect(r.lawN).toBe(2);
-    expect(r.lawShare).toBe(1);
-    expect(r.taxScore).toBe(1);
-    expect(r.bonusLaws).toBeCloseTo(r.baseMonthly * 0.6, 6);
-    expect(r.bonusTaxes).toBeCloseTo(r.baseMonthly * 0.4, 6);
+  it('Gesetzes- und Steuerteil: Faktor 1 und Bilanz 1 ergeben 30 % und 20 % der Basis', () => {
+    const r = run();
+    expect(r.outcome.lawFactor).toBeCloseTo(1, 6);
+    expect(r.bonusLaws).toBeCloseTo(r.baseMonthly * 0.3, 6);
+    expect(r.bonusTaxes).toBeCloseTo(r.baseMonthly * 0.2, 6);
+    expect(r.bonusContribution).toBe(0);
   });
 
-  it('Nein bei Steuerentlastung ergibt Malus, nicht gezählte Abstimmungen werden ignoriert', () => {
-    const r = run([[1, 'no'], [2, 'no'], [3, 'yes']]);
-    expect(r.lawShare).toBe(0);
-    expect(r.taxScore).toBe(-1);
-    expect(r.bonusTaxes).toBeLessThan(0);
+  it('Beitrag: logarithmischer Anteil ln(1+Punkte) ÷ ln(1+Median) × 0,5 der Basis', () => {
+    const r = run([{ id: '20/1', date: '2022-05-01', type: 'Gesetzentwurf', adopted: true, opposition: true }]);
+    // 3 × 3 = 9 Punkte, Referenz 10
+    expect(r.contribution.points).toBe(9);
+    const share = Math.log(10) / Math.log(11);
+    expect(r.contribution.share).toBeCloseTo(share, 10);
+    expect(r.bonusContribution).toBeCloseTo(r.baseMonthly * 0.5 * share, 6);
+  });
+
+  it('Beitragsanteil: Median ergibt 1, linear proportional, log mit abnehmendem Grenzertrag', () => {
+    expect(contributionShare(10, cfg)).toBeCloseTo(1, 10);
+    expect(contributionShare(0, cfg)).toBe(0);
+    const lin = { ...cfg, contribution: { ...cfg.contribution, scale: 'linear' } };
+    expect(contributionShare(20, lin)).toBeCloseTo(2, 10);
+    expect(contributionShare(100, cfg)).toBeLessThan(contributionShare(100, lin));
+    expect(contributionShare(1000, cfg)).toBeLessThan(3.5);
   });
 
   it('Wohlstandsanteil folgt dem realen Einkommen seit Eintritt', () => {
-    const r = run([[1, 'yes']]);
+    const r = run();
     expect(r.entryYear).toBe(2020);
     expect(r.wealth.growth).toBeCloseTo(0.1, 10);
     expect(r.wealthBonus).toBeCloseTo(r.baseMonthly * 0.1, 6);
   });
 
-  it('sofortiges Gehalt = Basis + halber Bonus + Wohlstand, Langzeitprämie getrennt', () => {
-    const r = run([[1, 'yes'], [2, 'yes']]);
+  it('Sofort = Basis + halber Bonus + Wohlstand, Gesamt = Sofort + gereifte Langzeitprämie', () => {
+    const r = run([{ id: '20/1', date: '2022-05-01', type: 'Antrag', adopted: false, opposition: false }]);
     const expected =
-      r.baseMonthly + 0.5 * (r.bonusLaws + r.bonusTaxes) + r.wealthBonus;
+      r.baseMonthly + 0.5 * (r.bonusLaws + r.bonusTaxes + r.bonusContribution) + r.wealthBonus;
     expect(r.immediateMonthly).toBeCloseTo(expected, 6);
-    expect(r.deferredMatured + r.deferredLocked).toBeGreaterThan(0);
     expect(r.totalMonthly).toBeCloseTo(r.immediateMonthly + r.deferredMatured, 6);
   });
 
+  it('Langzeitprämie gereift plus gesperrt ergibt bei konstantem Einkommen genau den aufgeschobenen Anteil', () => {
+    const r = run(
+      [{ id: '20/1', date: '2022-05-01', type: 'Gesetzentwurf', adopted: false, opposition: false }],
+      { series: { DE: flat, DE_cmp: flat, USA_cmp: flat, CN_cmp: flat } },
+    );
+    expect(r.deferredMatured + r.deferredLocked).toBeCloseTo(
+      0.5 * (r.bonusLaws + r.bonusTaxes + r.bonusContribution),
+      6,
+    );
+    expect(r.deferredLocked).toBeGreaterThan(0);
+  });
+
+  it('Vergleichsspalten: gleiche Basis- und Ergebnisteile, nur Wohlstand und Fortschreibung unterscheiden sich', () => {
+    const r = run([{ id: '20/1', date: '2022-05-01', type: 'Antrag', adopted: true, opposition: false }]);
+    const { DE, USA, CN } = r.comparison;
+    expect(DE.wealthGrowth).toBeCloseTo(0.1, 10);
+    expect(USA.wealthGrowth).toBeCloseTo(0.2, 10);
+    expect(CN.wealthGrowth).toBeCloseTo(1, 10);
+    // Sofort-Unterschied entspricht nur dem Wohlstandsteil
+    expect(USA.immediateMonthly - DE.immediateMonthly).toBeCloseTo(r.baseMonthly * 0.1, 6);
+    expect(CN.immediateMonthly - DE.immediateMonthly).toBeCloseTo(r.baseMonthly * 0.9, 6);
+    expect(CN.totalMonthly).toBeGreaterThan(USA.totalMonthly);
+    expect(USA.totalMonthly).toBeGreaterThan(DE.totalMonthly);
+    expect(CN.pensionRevaluedMonthly).toBeGreaterThan(DE.pensionRevaluedMonthly);
+  });
+
+  it('Rente: Jahresgesetzesfaktor nutzt dieselbe Bezugsgröße wie das Gehalt', () => {
+    const r = run();
+    // Jedes Jahr 2 Gesetze, Gesetze je Jahr 2, also Jahresfaktor 1, passend zum Gehaltsfaktor 1
+    for (const row of r.pension.rows.filter((x) => x.year <= 2023)) {
+      expect(row.lawFactor).toBeCloseTo(1, 6);
+    }
+    expect(r.outcome.lawFactor).toBeCloseTo(1, 6);
+  });
+
   it('Rente: Erwerb jedes Jahr, Fortschreibung mit realem Einkommen, Deckel 65 %', () => {
-    const r = run([[1, 'yes']]);
+    const r = run();
     const sumAccrual = r.pension.rows.reduce((s, x) => s + x.accrual, 0);
     expect(r.pension.flatMonthly).toBeCloseTo(sumAccrual, 6);
-    expect(r.pension.revaluedMonthly).toBeGreaterThan(0);
+    expect(r.pension.revaluedMonthly).toBeGreaterThan(r.pension.flatMonthly * 0.99);
     expect(r.pension.rate).toBeCloseTo(Math.min(r.pension.yearsInOffice * 0.025, 0.65), 6);
-    const long = computeLeistung({
-      records: [],
-      pollMeta,
+    const long = run([], {
       mandates: [{ parliament_period: { id: 1 }, start_date: '1980-01-01', end_date: null }],
-      legislatureMeta: legislature,
-      asOf,
-      cfg,
-      income,
     });
     expect(long.pension.rate).toBe(0.65);
   });

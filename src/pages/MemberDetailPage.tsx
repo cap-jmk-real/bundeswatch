@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 import { Disclaimer } from '../components/Disclaimer';
+import { LeistungSection } from '../components/LeistungSection';
 import { PeriodSwitcher } from '../components/PeriodSwitcher';
 import { usePeriod } from '../data/PeriodContext';
 import { loadTimelines } from '../data/loadSiteData';
@@ -117,6 +118,9 @@ export function MemberDetailPage() {
           </article>
         </div>
       </section>
+      {siteData.leistung && member.leistung && (
+        <LeistungSection member={member} meta={siteData.leistung} periodId={periodId} />
+      )}
       <section className="panel">
         <h2>Teilnahme über die Zeit (kumuliert)</h2>
         <div className="chart-wrap">

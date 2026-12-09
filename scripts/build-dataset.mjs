@@ -9,7 +9,7 @@ import {
   totalMembershipYears,
 } from './membership-lib.mjs';
 import { readVotesArchive } from './raw-io.mjs';
-import { computeLeistung, mindestlohnAt } from './leistung-lib.mjs';
+import { computeLeistung, contributionPoints, mindestlohnAt } from './leistung-lib.mjs';
 import { classifyPoll } from './poll-classify.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +23,8 @@ const TAX_CONFIG = path.join(ROOT, 'config', 'tax-classification.json');
 const OVERRIDES_CONFIG = path.join(ROOT, 'config', 'poll-overrides.json');
 const DIP_DIR = path.join(RAW, 'dip');
 const INCOME_FILE = path.join(RAW, 'income', 'real-income-de.json');
+const WB_FILE = path.join(RAW, 'income', 'gdp-per-capita-wb.json');
+const CONTRIB_FILE = path.join(DIP_DIR, 'contributions.json');
 
 async function readJsonOr(file, fallback) {
   try {
@@ -111,10 +113,14 @@ function leistungSummary(ctx, members, compensation) {
   for (const m of members) {
     if (!m.leistung) continue;
     const key = m.faction || m.party;
-    const b = buckets.get(key) ?? { faction: key, n: 0, total: 0, law: 0 };
+    const b = buckets.get(key) ?? { faction: key, n: 0, total: 0, law: 0, contrib: 0, usa: 0, cn: 0, dec: 0 };
     b.n += 1;
     b.total += m.leistung.totalMonthly;
-    b.law += m.leistung.lawShare;
+    b.law += m.leistung.lawFactor;
+    b.contrib += m.leistung.contributionShare;
+    b.dec += m.leistung.comparison.DE?.totalMonthly ?? 0;
+    b.usa += m.leistung.comparison.USA?.totalMonthly ?? 0;
+    b.cn += m.leistung.comparison.CN?.totalMonthly ?? 0;
     buckets.set(key, b);
   }
   const factionStats = [...buckets.values()]
@@ -122,7 +128,11 @@ function leistungSummary(ctx, members, compensation) {
       faction: b.faction,
       count: b.n,
       avgTotalMonthly: b.total / b.n,
-      avgLawShare: b.law / b.n,
+      avgLawFactor: b.law / b.n,
+      avgContributionShare: b.contrib / b.n,
+      avgComparisonDe: b.dec / b.n,
+      avgComparisonUsa: b.usa / b.n,
+      avgComparisonCn: b.cn / b.n,
     }))
     .sort((a, b) => b.avgTotalMonthly - a.avgTotalMonthly);
   const all = members.filter((m) => m.leistung);
@@ -132,6 +142,38 @@ function leistungSummary(ctx, members, compensation) {
     asOf: ctx.asOf.toISOString().slice(0, 10),
     minimumWage: ctx.minimumWage,
     weights: cfg.weights,
+    contribution: {
+      typeWeights: cfg.contribution.typeWeights,
+      adoptedMultiplier: cfg.contribution.adoptedMultiplier,
+      oppositionAdoptedMultiplier: cfg.contribution.oppositionAdoptedMultiplier,
+      referencePoints: cfg.contribution.referencePoints,
+      windowYears: cfg.contribution.windowYears,
+      scale: cfg.contribution.scale,
+      scaleNote: cfg.contribution.scaleNote,
+      note: cfg.contribution.note,
+    },
+    outcome: cfg.outcome,
+    comparisonSeries: ctx.wb
+      ? {
+          indicator: ctx.wb.indicator,
+          title: ctx.wb.title,
+          source: ctx.wb.source,
+          sourceUrl: ctx.wb.sourceUrl,
+          licence: ctx.wb.licence,
+          fetchDate: ctx.wb.fetchDate,
+          worldBankLastUpdated: ctx.wb.worldBankLastUpdated,
+          countries: Object.fromEntries(
+            Object.entries(cfg.comparison.countries).map(([k, code]) => [
+              k,
+              {
+                name: ctx.wb.countries[code].name,
+                firstYear: ctx.wb.countries[code].firstYear,
+                lastYear: ctx.wb.countries[code].lastYear,
+              },
+            ]),
+          ),
+        }
+      : null,
     wealthParticipation: cfg.wealth.participation,
     longTerm: cfg.longTerm,
     pension: cfg.pension,
@@ -274,13 +316,13 @@ async function buildPeriod(
     let leistung = null;
     if (leistungCtx) {
       const l = computeLeistung({
-        records: leistungCtx.recordsByPolitician.get(pol.id) ?? [],
-        pollMeta: leistungCtx.pollMeta,
+        events: leistungCtx.events,
+        contributions: leistungCtx.contrib[String(pol.id)] ?? [],
         mandates: hist,
         legislatureMeta,
         asOf: leistungCtx.asOf,
         cfg: leistungCtx.cfg,
-        income: leistungCtx.income,
+        series: leistungCtx.series,
       });
       leistung = {
         baseMonthly: l.baseMonthly,
@@ -289,13 +331,19 @@ async function buildPeriod(
         wealthToYear: l.wealth.toYear,
         wealthGrowth: l.wealth.growth,
         wealthClamped: l.wealth.clampedToSeriesStart,
-        lawN: l.lawN,
-        lawYes: l.lawYes,
-        lawShare: l.lawShare,
-        taxN: l.taxN,
-        taxScore: l.taxScore,
+        lawPoints: l.outcome.lawPoints,
+        lawFactor: l.outcome.lawFactor,
+        taxScore: l.outcome.taxScore,
+        taxExposure: l.outcome.taxExposure,
+        contributionPoints: l.contribution.points,
+        contributionShare: l.contribution.share,
+        contributionN: l.contribution.n,
+        contributionCounts: l.contribution.counts,
+        contributionAdopted: l.contribution.adopted,
+        contributionOppositionAdopted: l.contribution.oppAdopted,
         bonusLaws: l.bonusLaws,
         bonusTaxes: l.bonusTaxes,
+        bonusContribution: l.bonusContribution,
         wealthBonus: l.wealthBonus,
         immediateMonthly: l.immediateMonthly,
         deferredMatured: l.deferredMatured,
@@ -305,23 +353,29 @@ async function buildPeriod(
         pensionRate: l.pension.rate,
         pensionFlatMonthly: l.pension.flatMonthly,
         pensionRevaluedMonthly: l.pension.revaluedMonthly,
+        comparison: l.comparison,
       };
       leistungDetail[slug] = {
         rows: l.pension.rows.map((r) => [
           r.year,
           Number(r.fraction.toFixed(4)),
-          r.lawN,
-          Number(r.lawShare.toFixed(4)),
+          r.lawsInYear,
+          Number(r.lawFactor.toFixed(4)),
           r.taxN,
           Number(r.taxScore.toFixed(4)),
           Number(r.core.toFixed(2)),
           Number(r.accrual.toFixed(2)),
           Number(r.factor.toFixed(4)),
           Number(r.revalued.toFixed(2)),
+          Number(r.contributionPoints.toFixed(2)),
         ]),
-        votes: (leistungCtx.recordsByPolitician.get(pol.id) ?? [])
-          .map((r) => [r.pollId, VOTE_CODE[r.vote] ?? 'x'])
-          .sort((a, b) => a[0] - b[0]),
+        contributions: (leistungCtx.contrib[String(pol.id)] ?? []).map((c) => [
+          c.id,
+          c.date,
+          c.type,
+          c.adopted ? 1 : 0,
+          c.opposition ? 1 : 0,
+        ]),
       };
     }
 
@@ -472,6 +526,43 @@ async function main() {
       asOf,
       minimumWage: mindestlohnAt(cfgL, asOf),
     };
+    const wb = await readJsonOr(WB_FILE, null);
+    const contrib = await readJsonOr(CONTRIB_FILE, {});
+    leistungCtx.contrib = contrib;
+    leistungCtx.wb = wb;
+    leistungCtx.series = { DE: incomeData };
+    if (wb) {
+      for (const [k, code] of Object.entries(cfgL.comparison.countries)) {
+        leistungCtx.series[`${k}_cmp`] = wb.countries[code];
+      }
+    }
+    // Ergebnis-Ereignisse: beschlossene Gesetze (dedupliziert nach DIP-Vorgang)
+    const seen = new Set();
+    leistungCtx.events = [];
+    for (const c of [...base.classified.values()].sort((a, b) => a.date.localeCompare(b.date))) {
+      if (!c.counted) continue;
+      const key = c.vorgangId ?? `poll-${c.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      leistungCtx.events.push({
+        id: c.id,
+        date: c.date,
+        taxDirection: c.taxDirection ?? null,
+      });
+    }
+    // Referenz für den eigenen Beitrag: Median der Beitragspunkte aller Personen mit Beitrag > 0
+    const pts = [];
+    for (const arr of Object.values(contrib)) {
+      const r = contributionPoints(arr, cfgL);
+      if (r.points > 0) pts.push(r.points);
+    }
+    pts.sort((a, b) => a - b);
+    const median = pts.length ? pts[Math.floor(pts.length / 2)] : 1;
+    cfgL.contribution.referencePoints = median;
+    const evYears = leistungCtx.events.map((e) => Number(e.date.slice(0, 4)));
+    cfgL.contribution.windowYears = evYears.length ? Math.max(...evYears) - Math.min(...evYears) + 1 : 1;
+    leistungCtx.contributionMedian = median;
+    console.log(`Eigener Beitrag: Referenz (Median) ${median} Punkte, ${pts.length} Personen mit Beitrag, ${leistungCtx.events.length} Ergebnis-Gesetze`);
     const polls = [...base.classified.values()]
       .filter((c) => c.kind === 'gesetz')
       .sort((a, b) => a.date.localeCompare(b.date))

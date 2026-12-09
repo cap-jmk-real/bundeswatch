@@ -10,6 +10,7 @@ export const ADOPTED_STATES = new Set([
   'Verabschiedet',
   'Im Vermittlungsverfahren',
   'Bundesrat hat Zustimmung versagt',
+  'Bundesrat hat Vermittlungsausschuss nicht angerufen',
   'Abgeschlossen',
 ]);
 
@@ -38,7 +39,8 @@ export function mindestlohnAt(cfg, asOf) {
 /** Wert der Einkommensreihe, Jahre außerhalb der Reihe werden auf den Rand gesetzt. */
 export function incomeAt(income, year) {
   const y = Math.min(Math.max(year, income.firstYear), income.lastYear);
-  return income.series[String(y)].index2008;
+  const row = income.series[String(y)];
+  return row.index2008 ?? row.value;
 }
 
 /** Realer Einkommenszuwachs der Bürger vom Eintrittsjahr bis zum letzten verfügbaren Jahr. */
@@ -92,161 +94,307 @@ export function yearFractions(mandates, legislatureMeta, asOf) {
   return out;
 }
 
-export function lawCredit(vote) {
-  return vote === 'yes' ? 1 : 0;
+/** Mandatsintervalle [startMs, endMs] eines Mitglieds, Ende höchstens Stichtag. */
+export function officeIntervals(mandates, legislatureMeta, asOf) {
+  const out = [];
+  for (const m of mandates) {
+    const meta = legislatureMeta.get(m.parliament_period?.id);
+    const startIso = m.start_date ?? meta?.start;
+    if (!startIso) continue;
+    let end = m.end_date ? new Date(m.end_date) : meta?.end ? new Date(meta.end) : asOf;
+    if (end > asOf) end = asOf;
+    const start = new Date(startIso);
+    if (end <= start) continue;
+    out.push([start.getTime(), end.getTime()]);
+  }
+  return out;
 }
 
-/** direction: +1 Steuerentlastung, -1 Steuererhöhung. Ja = +1, Nein = -1, sonst 0. */
-export function taxCredit(direction, vote) {
-  const v = vote === 'yes' ? 1 : vote === 'no' ? -1 : 0;
-  return direction * v;
+export function inOfficeOn(intervals, isoDate) {
+  const t = new Date(`${isoDate}T12:00:00Z`).getTime();
+  return intervals.some(([a, b]) => t >= a && t <= b);
 }
 
 /**
- * Berechnet das Leistungsgehalt eines Mitglieds.
- * records: [{ pollId, date: 'YYYY-MM-DD', vote }] aus allen ausgewerteten Wahlperioden
- * pollMeta: Map pollId -> { counted: bool (beschlossenes Gesetz), taxDirection: +1|-1|null }
+ * Anteil eines Kalenderjahres, der innerhalb eines Fensters [fromIso, toIso] liegt (0..1).
+ * Wird gebraucht, um Jahreswerte einer Reihe zeitanteilig zu gewichten.
+ */
+function overlapFractionOfYear(year, fromMs, toMs) {
+  const ys = Date.UTC(year, 0, 1);
+  const ye = Date.UTC(year + 1, 0, 1);
+  const a = Math.max(ys, fromMs);
+  const b = Math.min(ye, toMs);
+  return b > a ? (b - a) / (ye - ys) : 0;
+}
+
+/**
+ * Ergebnis-Teil eines Mitglieds: beschlossene Gesetze und Steuerbilanz im eigenen Amtszeitraum.
+ * events: [{ id, date, taxDirection: +1|-1|null }] beschlossene Gesetze (dedupliziert)
+ * Rückgabe: Faktor für Gesetze (Summe der Amtsanteile der Jahre, gewichtet mit Gesetzen je Jahr,
+ * geteilt durch Gesetze pro Bezugsjahr) und Steuerbilanz.
+ */
+export function outcomeForMember(events, fractions, cfg) {
+  const byYear = new Map();
+  for (const e of events) {
+    const y = Number(e.date.slice(0, 4));
+    const b = byYear.get(y) ?? { laws: 0, taxSum: 0, taxN: 0 };
+    b.laws += 1;
+    if (e.taxDirection) {
+      b.taxSum += e.taxDirection;
+      b.taxN += 1;
+    }
+    byYear.set(y, b);
+  }
+  const years = [...byYear.keys()].sort((a, b) => a - b);
+  const span = years.length ? years[years.length - 1] - years[0] + 1 : 1;
+  const totalLaws = events.length;
+  const perYear = totalLaws / span;
+  const ref = perYear * (cfg.outcome?.referenceYears ?? 4);
+  let lawPoints = 0;
+  let taxPoints = 0;
+  let taxExposure = 0;
+  const rows = [];
+  for (const y of years) {
+    const b = byYear.get(y);
+    const f = fractions.get(y) ?? 0;
+    lawPoints += f * b.laws;
+    taxPoints += f * b.taxSum;
+    taxExposure += f * b.taxN;
+    rows.push({ year: y, fraction: f, laws: b.laws, taxN: b.taxN, taxSum: b.taxSum });
+  }
+  return {
+    lawPoints,
+    lawFactor: ref > 0 ? lawPoints / ref : 0,
+    taxScore: taxExposure > 0 ? taxPoints / taxExposure : 0,
+    taxExposure,
+    lawsPerYear: perYear,
+    rows,
+  };
+}
+
+/**
+ * Beitragsanteil aus Punkten. Maßstab "log" (Standard): ln(1 + Punkte) ÷ ln(1 + Referenz), abnehmender
+ * Grenzertrag, damit Massenanträge das Gehalt nicht beliebig treiben. Maßstab "linear": Punkte ÷ Referenz.
+ * Bei Punkten gleich Referenz ist der Anteil in beiden Fällen 1.
+ */
+export function contributionShare(points, cfg) {
+  const ref = cfg.contribution.referencePoints;
+  if (!(ref > 0) || !(points > 0)) return 0;
+  return cfg.contribution.scale === 'linear' ? points / ref : Math.log1p(points) / Math.log1p(ref);
+}
+
+/**
+ * Eigener Beitrag: items [{ id, date, type, adopted, opposition }]
+ * Punkte = Typgewicht × (angenommen ? adoptedMultiplier : 1) × (Opposition und angenommen ? oppositionMultiplier : 1)
+ */
+export function contributionPoints(items, cfg) {
+  const tw = cfg.contribution.typeWeights;
+  let pts = 0;
+  const counts = { Gesetzentwurf: 0, Änderungsantrag: 0, Antrag: 0 };
+  let adopted = 0;
+  let oppAdopted = 0;
+  for (const it of items) {
+    let p = tw[it.type] ?? 1;
+    if (it.adopted) {
+      p *= cfg.contribution.adoptedMultiplier;
+      adopted += 1;
+    }
+    if (it.adopted && it.opposition) {
+      p *= cfg.contribution.oppositionAdoptedMultiplier / cfg.contribution.adoptedMultiplier;
+      oppAdopted += 1;
+    }
+    pts += p;
+    counts[it.type] = (counts[it.type] ?? 0) + 1;
+  }
+  return { points: pts, counts, adopted, oppAdopted, n: items.length };
+}
+
+/**
+ * Leistungsgehalt eines Mitglieds, neue Fassung (Zeitraum statt Stimmverhalten).
+ *
+ * events: beschlossene Gesetze [{ id, date, taxDirection }]
+ * contributions: eigene Initiativen [{ id, date, type, adopted, opposition }]
+ * series: { DE: eurostatReihe, USA: wb, CN: wb, DE_wb: wb } Reihen mit firstYear/lastYear/series
  */
 export function computeLeistung({
-  records,
-  pollMeta,
+  events,
+  contributions,
   mandates,
   legislatureMeta,
   asOf,
   cfg,
-  income,
+  series,
 }) {
   const ml = mindestlohnAt(cfg, asOf);
   const B = ml.monthlyEur;
-  const { laws: aL, taxes: aT } = cfg.weights;
+  const w = cfg.weights;
   const delta = cfg.longTerm.deferredShare;
   const matYears = cfg.longTerm.maturityYears;
   const asOfMs = asOf.getTime();
 
-  const lawRecs = [];
-  const taxRecs = [];
-  for (const r of records) {
-    const meta = pollMeta.get(r.pollId);
-    if (!meta?.counted) continue;
-    lawRecs.push({ ...r, year: Number(r.date.slice(0, 4)) });
-    if (meta.taxDirection) taxRecs.push({ ...r, year: Number(r.date.slice(0, 4)), dir: meta.taxDirection });
-  }
-
-  const nLaw = lawRecs.length;
-  const nTax = taxRecs.length;
-  const lawYes = lawRecs.reduce((s, r) => s + lawCredit(r.vote), 0);
-  const taxSum = taxRecs.reduce((s, r) => s + taxCredit(r.dir, r.vote), 0);
-  const lawShare = nLaw > 0 ? lawYes / nLaw : 0;
-  const taxScore = nTax > 0 ? taxSum / nTax : 0;
-
-  const L = B * aL * lawShare;
-  const T = B * aT * taxScore;
-
-  // Bürgerwohlstand seit Mandatsbeginn
   const fractions = yearFractions(mandates, legislatureMeta, asOf);
   const years = [...fractions.keys()].sort((a, b) => a - b);
   const entryYear = years.length ? years[0] : asOf.getUTCFullYear();
-  const wg = wealthGrowth(income, entryYear);
-  const W = B * cfg.wealth.participation * wg.growth;
+  const intervals = officeIntervals(mandates, legislatureMeta, asOf);
 
-  // Langzeitprämie: Anteil delta von Gesetzes- und Steuerbonus, je Abstimmung reifend
-  let deferredMatured = 0;
-  let deferredLocked = 0;
-  const perPoll = [];
-  for (const r of lawRecs) {
-    const share = (B * aL * lawCredit(r.vote)) / nLaw;
-    perPoll.push({ r, share, kind: 'law' });
-  }
-  for (const r of taxRecs) {
-    const share = (B * aT * taxCredit(r.dir, r.vote)) / nTax;
-    perPoll.push({ r, share, kind: 'tax' });
-  }
-  for (const { r, share } of perPoll) {
-    if (share === 0) continue;
-    const m = Math.min(
-      1,
-      yearsBetween(new Date(r.date).getTime(), asOfMs) / matYears,
-    );
-    const reval = revaluationFactor(income, r.year);
-    deferredMatured += delta * share * m * reval;
-    deferredLocked += delta * share * (1 - m);
-  }
+  const outcome = outcomeForMember(events, fractions, cfg);
+  const contrib = contributionPoints(contributions, cfg);
 
-  const immediate = B + (1 - delta) * (L + T) + W;
-  const total = immediate + deferredMatured;
+  // Normierung des Beitrags: wird außen gesetzt (reference), hier Anteil
+  const contribution = {
+    ...contrib,
+    share: contributionShare(contrib.points, cfg),
+  };
 
-  // Rente: jährlicher Erwerb während der Amtszeit, jährliche Fortschreibung
-  const byYear = new Map();
-  for (const r of lawRecs) {
-    const e = byYear.get(r.year) ?? { nL: 0, yes: 0, nT: 0, tsum: 0 };
-    e.nL += 1;
-    e.yes += lawCredit(r.vote);
-    byYear.set(r.year, e);
-  }
-  for (const r of taxRecs) {
-    const e = byYear.get(r.year) ?? { nL: 0, yes: 0, nT: 0, tsum: 0 };
-    e.nT += 1;
-    e.tsum += taxCredit(r.dir, r.vote);
-    byYear.set(r.year, e);
-  }
+  const income = series.DE;
+  const wealth = wealthGrowth(income, entryYear);
+
+  const L = B * w.outcomeLaws * outcome.lawFactor;
+  const T = B * w.outcomeTaxes * outcome.taxScore;
+  const C = B * w.contribution * contribution.share;
+
+  // Langzeitprämie: Anteil delta von Ergebnis- und Beitragsteil, je Ereignis reifend.
+  // Ergebnis-Ereignisse: beschlossene Gesetze im Amtszeitraum (zeitanteilig), Beiträge: eigene Initiativen.
+  const deferredFor = (inc) => {
+    let matured = 0;
+    let locked = 0;
+    const add = (dateIso, share) => {
+      if (share === 0) return;
+      const m = Math.min(1, yearsBetween(new Date(dateIso).getTime(), asOfMs) / matYears);
+      const reval = revaluationFactor(inc, Number(dateIso.slice(0, 4)));
+      matured += delta * share * m * reval;
+      locked += delta * share * (1 - m);
+    };
+    const ref = outcome.lawsPerYear * (cfg.outcome?.referenceYears ?? 4);
+    // Jedes Gesetz wird mit dem Amtsanteil seines Kalenderjahres gewichtet, genau wie im Sofortteil,
+    // damit Sofort- und Langzeitteil zusammen exakt Gesetze L und Steuern T ergeben.
+    for (const e of events) {
+      const y = Number(e.date.slice(0, 4));
+      const f = fractions.get(y) ?? 0;
+      if (f === 0) continue;
+      if (ref > 0) add(e.date, (B * w.outcomeLaws * f) / ref);
+      if (e.taxDirection && outcome.taxExposure > 0) {
+        add(e.date, (B * w.outcomeTaxes * e.taxDirection * f) / outcome.taxExposure);
+      }
+    }
+    if (contribution.points > 0) {
+      const tw = cfg.contribution.typeWeights;
+      for (const it of contributions) {
+        let p = tw[it.type] ?? 1;
+        if (it.adopted) p *= cfg.contribution.adoptedMultiplier;
+        if (it.adopted && it.opposition) p *= cfg.contribution.oppositionAdoptedMultiplier / cfg.contribution.adoptedMultiplier;
+        // Anteil der Initiative an C, proportional zu ihren Punkten
+        add(it.date, (B * w.contribution * contribution.share * p) / contribution.points);
+      }
+    }
+    return { matured, locked };
+  };
+
+  // Rente: jährlicher Erwerb
   const { ratePerYear, maxRate } = cfg.pension;
   const totalFraction = [...fractions.values()].reduce((s, v) => s + v, 0);
   const capScale =
-    totalFraction * ratePerYear > maxRate
-      ? maxRate / (totalFraction * ratePerYear)
-      : 1;
-  const rows = [];
-  let pensionFlat = 0;
-  let pensionRevalued = 0;
-  for (const y of years) {
-    const f = fractions.get(y);
-    const e = byYear.get(y);
-    const sL = e && e.nL > 0 ? e.yes / e.nL : 0;
-    const tY = e && e.nT > 0 ? e.tsum / e.nT : 0;
-    const core = B * (1 + aL * sL + aT * tY);
-    const accrual = ratePerYear * f * core * capScale;
-    const factor = revaluationFactor(income, y);
-    const revalued = accrual * factor;
-    pensionFlat += accrual;
-    pensionRevalued += revalued;
-    rows.push({
-      year: y,
-      fraction: f,
-      lawN: e?.nL ?? 0,
-      lawShare: sL,
-      taxN: e?.nT ?? 0,
-      taxScore: tY,
-      hasVoteData: Boolean(e && (e.nL > 0 || e.nT > 0)),
-      core,
-      accrual,
-      factor,
-      revalued,
-    });
+    totalFraction * ratePerYear > maxRate ? maxRate / (totalFraction * ratePerYear) : 1;
+
+  const pensionFor = (inc) => {
+    const rows = [];
+    let flat = 0;
+    let revalued = 0;
+    const oByYear = new Map(outcome.rows.map((r) => [r.year, r]));
+    const cByYear = new Map();
+    const tw = cfg.contribution.typeWeights;
+    for (const it of contributions) {
+      const y = Number(it.date.slice(0, 4));
+      let p = tw[it.type] ?? 1;
+      if (it.adopted) p *= cfg.contribution.adoptedMultiplier;
+      if (it.adopted && it.opposition) p *= cfg.contribution.oppositionAdoptedMultiplier / cfg.contribution.adoptedMultiplier;
+      cByYear.set(y, (cByYear.get(y) ?? 0) + p);
+    }
+    // Gleiche Referenz wie beim Gehalt: Gesetzesfaktor = Gesetze ÷ (Gesetze je Jahr × 4 Bezugsjahre).
+    // Für ein einzelnes Jahr wird das Jahr vier Jahre lang fortgeschrieben gedacht (4 × Gesetze des Jahres
+    // ÷ (Gesetze je Jahr × 4)), das ergibt Gesetze des Jahres ÷ Gesetze je Jahr. Der Jahresfaktor ist
+    // damit die Gehaltsformel auf ein Vier-Jahres-Fenster aus lauter gleichen Jahren angewendet.
+    const refYears = cfg.outcome?.referenceYears ?? 4;
+    const refWindow = outcome.lawsPerYear * refYears;
+    for (const y of years) {
+      const f = fractions.get(y);
+      const o = oByYear.get(y);
+      const lawY = o && refWindow > 0 ? (o.laws * refYears) / refWindow : 0;
+      const taxY = o && o.taxN > 0 ? o.taxSum / o.taxN : 0;
+      // Jahreswert wie ein Fenster aus lauter gleichen Jahren: Punkte des Jahres × Jahre des Referenzfensters
+      const cY = contributionShare((cByYear.get(y) ?? 0) * (cfg.contribution.windowYears ?? 1), cfg);
+      const core = B * (1 + w.outcomeLaws * lawY + w.outcomeTaxes * taxY + w.contribution * cY);
+      const accrual = ratePerYear * f * core * capScale;
+      const factor = revaluationFactor(inc, y);
+      flat += accrual;
+      revalued += accrual * factor;
+      rows.push({
+        year: y,
+        fraction: f,
+        lawsInYear: o?.laws ?? 0,
+        lawFactor: lawY,
+        taxN: o?.taxN ?? 0,
+        taxScore: taxY,
+        contributionPoints: cByYear.get(y) ?? 0,
+        core,
+        accrual,
+        factor,
+        revalued: accrual * factor,
+      });
+    }
+    return { rows, flat, revalued };
+  };
+
+  const deferred = deferredFor(income);
+  const pension = pensionFor(income);
+  const W = B * cfg.wealth.participation * wealth.growth;
+  const immediate = B + (1 - delta) * (L + T + C) + W;
+
+  // Vergleichsländer: gleiche Basis, gleiche Gesetzes-, Steuer- und Beitragsteile, anderer Wohlstand und Fortschreibung
+  const comparison = {};
+  for (const key of ['DE', 'USA', 'CN']) {
+    const inc = series[`${key}_cmp`] ?? series[key];
+    if (!inc) continue;
+    const wg = wealthGrowth(inc, entryYear);
+    const dfr = deferredFor(inc);
+    const pen = pensionFor(inc);
+    const Wc = B * cfg.wealth.participation * wg.growth;
+    const imm = B + (1 - delta) * (L + T + C) + Wc;
+    comparison[key] = {
+      wealthGrowth: wg.growth,
+      wealthFromYear: wg.fromYear,
+      wealthToYear: wg.toYear,
+      wealthBonus: Wc,
+      immediateMonthly: imm,
+      deferredMatured: dfr.matured,
+      deferredLocked: dfr.locked,
+      totalMonthly: imm + dfr.matured,
+      pensionRevaluedMonthly: pen.revalued,
+    };
   }
 
   return {
     minimumWage: ml,
     baseMonthly: B,
     entryYear,
-    wealth: wg,
-    lawN: nLaw,
-    lawYes,
-    lawShare,
-    taxN: nTax,
-    taxScore,
+    wealth,
+    outcome,
+    contribution,
     bonusLaws: L,
     bonusTaxes: T,
+    bonusContribution: C,
     wealthBonus: W,
     immediateMonthly: immediate,
-    deferredMatured,
-    deferredLocked,
-    totalMonthly: total,
+    deferredMatured: deferred.matured,
+    deferredLocked: deferred.locked,
+    totalMonthly: immediate + deferred.matured,
     pension: {
       yearsInOffice: totalFraction,
       rate: Math.min(totalFraction * ratePerYear, maxRate),
-      flatMonthly: pensionFlat,
-      revaluedMonthly: pensionRevalued,
-      rows,
+      flatMonthly: pension.flat,
+      revaluedMonthly: pension.revalued,
+      rows: pension.rows,
     },
+    comparison,
   };
 }

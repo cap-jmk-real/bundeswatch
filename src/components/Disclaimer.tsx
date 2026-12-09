@@ -5,7 +5,7 @@ type Props = {
 export function Disclaimer({ fetchDate }: Props) {
   return (
     <aside className="disclaimer" role="note">
-      <strong>Wichtiger Hinweis — hypothetische Satire, keine amtliche Bewertung</strong>
+      <strong>Wichtiger Hinweis: hypothetische Satire, keine amtliche Bewertung</strong>
       <p>
         Dieses Dashboard stellt <em>gedankliche</em> Rechnungen auf: Was wäre, wenn
         die Abgeordnetenentschädigung und die Altersentschädigung proportional zur

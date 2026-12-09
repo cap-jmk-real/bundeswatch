@@ -2,8 +2,14 @@
   "label": "Satire. Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.",
   "mindestlohn": {
     "hourlyEur": [
-      { "validFrom": "2026-01-01", "eur": 13.9 },
-      { "validFrom": "2027-01-01", "eur": 14.6 }
+      {
+        "validFrom": "2026-01-01",
+        "eur": 13.9
+      },
+      {
+        "validFrom": "2027-01-01",
+        "eur": 14.6
+      }
     ],
     "fullTimeHoursPerWeek": 40,
     "weeksPerYear": 52,
@@ -20,9 +26,10 @@
     ]
   },
   "weights": {
-    "laws": 0.6,
-    "taxes": 0.4,
-    "note": "Normative Setzung des Projekts, keine Messgröße. Bei lauter Ja-Stimmen zu beschlossenen Gesetzen ergibt sich ein Aufschlag von 60 % auf den Mindestlohn, bei vollständig steuerentlastender Bilanz weitere 40 %, bei vollständig steuererhöhender Bilanz minus 40 %."
+    "outcomeLaws": 0.3,
+    "outcomeTaxes": 0.2,
+    "contribution": 0.5,
+    "note": "Normative Setzung des Projekts, keine Messgröße, offen für Julians Prüfung. Ergebnis-Teil (Zeitraum): beschlossene Gesetze 0,3 und Steuerbilanz 0,2. Eigener Beitrag 0,5. Der Ergebnis-Teil hängt nicht vom Stimmverhalten ab und gilt für alle Mitglieder, die im jeweiligen Zeitraum im Bundestag saßen, anteilig nach Monaten im Amt."
   },
   "wealth": {
     "participation": 1.0,
@@ -48,5 +55,43 @@
   "compensationOfficial": {
     "validFrom": "2026-07-01",
     "note": "Die Entschädigung nach § 11 AbgG folgt dem Nominallohnindex und wird jedes Jahr zum 1. Juli angepasst. Aktueller Wert siehe config/compensation.json."
+  },
+  "outcome": {
+    "referenceYears": 4,
+    "note": "Bezugsgröße: durchschnittliche Zahl beschlossener Gesetze pro Jahr im erfassten Zeitraum (20. und 21. Wahlperiode). Ein volles Amtsjahr mit durchschnittlicher Gesetzgebung ergibt den Faktor 1. Der Faktor ist nicht gedeckelt."
+  },
+  "contribution": {
+    "typeWeights": {
+      "Gesetzentwurf": 3,
+      "Änderungsantrag": 2,
+      "Antrag": 1
+    },
+    "adoptedMultiplier": 2,
+    "oppositionAdoptedMultiplier": 3,
+    "scale": "log",
+    "scaleNote": "Beitragsanteil = ln(1 + Punkte) ÷ ln(1 + Median). Abnehmender Grenzertrag, weil das DIP bei Oppositionsanträgen die Unterzeichner einzeln führt und bei Anträgen der Regierungsfraktionen meist nur die Fraktion. Linear gerechnet (scale: linear) würden Oppositionsmitglieder durch Massenanträge ein Vielfaches des Median-Anteils erreichen.",
+    "oppositionBonusAppliesTo": "Initiativen von Oppositionsfraktionen, deren Vorgang angenommen oder verkündet wurde",
+    "note": "Persönlich mitunterzeichnete Initiativen (DIP-Aktivitäten) zählen für die Person. Regierungsvorlagen haben keine persönlichen Unterzeichner und zählen nicht als persönlicher Beitrag. Ob ein Änderungsantrag die Beschlussfassung geprägt hat, weist das DIP nicht zuverlässig aus, deshalb zählt nur der Vorgangsstatus."
+  },
+  "comparison": {
+    "series": "NY.GDP.PCAP.KD",
+    "countries": {
+      "DE": "DEU",
+      "USA": "USA",
+      "CN": "CHN"
+    },
+    "note": "Für den Vergleich Deutschland, USA, China wird für alle drei Länder dieselbe Weltbank-Reihe verwendet (BIP je Einwohner, konstante Preise 2015 US-Dollar). Sie misst Wirtschaftsleistung und nicht das verfügbare Einkommen der Haushalte. Die Hauptzahl für Deutschland nutzt weiter die Eurostat-Reihe tepsr_wc310. Beide Reihen weichen voneinander ab."
+  },
+  "governmentFactions": {
+    "20": [
+      "SPD",
+      "BÜNDNIS 90/DIE GRÜNEN",
+      "FDP"
+    ],
+    "21": [
+      "CDU/CSU",
+      "SPD"
+    ],
+    "note": "Regierungsfraktionen je Wahlperiode. Alle anderen Fraktionen und Gruppen gelten als Opposition."
   }
 }
