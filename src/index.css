@@ -200,7 +200,7 @@ h3 {
   margin-left: var(--s-2);
 }
 
-/* Notice (Satire, Hinweis) */
+/* Notice (Hinweis) */
 .notice {
   display: grid;
   grid-template-columns: auto 1fr;

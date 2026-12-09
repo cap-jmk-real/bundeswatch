@@ -2,13 +2,13 @@ import { useEffect } from 'react';
 import { Disclosure } from './Disclosure';
 
 export const SATIRE_TEXT =
-  'Satire. Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.';
+  'Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.';
 
-/** Satirehinweis am Seitenanfang der Leistungsgehalt-Ansichten: ein Satz, der Rest aufklappbar. */
+/** Hinweis am Seitenanfang der Leistungsgehalt-Ansichten: ein Satz, der Rest aufklappbar. */
 export function SatireBanner() {
   return (
-    <aside className="notice" role="note" aria-label="Satirehinweis">
-      <span className="pill">Satire</span>
+    <aside className="notice" role="note" aria-label="Hinweis">
+      <span className="pill">Hypothetisch</span>
       <p>
         <strong>{SATIRE_TEXT}</strong>
       </p>
@@ -23,11 +23,11 @@ export function SatireBanner() {
   );
 }
 
-/** Kleines Etikett für personenbezogene Kennzahlen, damit auch Ausschnitte als Satire erkennbar sind. */
-export function SatireTag({ short = false }: { short?: boolean }) {
+/** Kleines Etikett für personenbezogene Kennzahlen, damit auch Ausschnitte als Gedankenspiel erkennbar sind. */
+export function SatireTag(_props: { short?: boolean }) {
   return (
     <span className="satire-tag" title={SATIRE_TEXT} aria-label={SATIRE_TEXT}>
-      {short ? 'Satire' : 'Satire, hypothetisch'}
+      Hypothetisch
     </span>
   );
 }

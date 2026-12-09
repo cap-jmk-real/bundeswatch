@@ -282,7 +282,7 @@ export function DistributionSection({ members, periodId, periodLabel, official }
               mit Basis und Wohlstand.
             </li>
             <li>
-              Satire und Gedankenspiel, keine Bewertung realer Leistung. Gewichte und Multiplikatoren sind freie
+              Gedankenspiel, keine Bewertung realer Leistung. Gewichte und Multiplikatoren sind freie
               Setzungen.
             </li>
           </ul>

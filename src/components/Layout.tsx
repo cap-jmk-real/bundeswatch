@@ -9,7 +9,7 @@ export function Layout() {
             <h1 className="site-title">
               <Link to="/">Bundeswatch</Link>
             </h1>
-            <span className="pill">Satire</span>
+            <span className="pill">Hypothetisch</span>
           </div>
           <p className="site-tagline">
             Hypothetische Bundestagsbezüge nach Teilnahme an namentlichen Abstimmungen

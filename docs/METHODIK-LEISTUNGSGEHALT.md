@@ -1,6 +1,6 @@
-# Methodik: Leistungsgehalt (Satire)
+# Methodik: Leistungsgehalt
 
-**Satire. Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.**
+**Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.**
 
 Das Leistungsgehalt ist ein Gedankenspiel von Julian M. Kleber. Es fragt: Was wäre, wenn das Gehalt von Bundestagsabgeordneten beim Mindestlohn beginnt und danach nach Ergebnissen im eigenen Amtszeitraum, nach dem eigenen Beitrag und nach dem realen Einkommen der Bürger wächst? Es ist keine wissenschaftliche Methode, keine Bewertung realer Arbeit und hat keine rechtliche Wirkung. Die bisherige Anwesenheits-Ansicht bleibt unverändert.
 
@@ -111,7 +111,7 @@ Neben jedem Leistungsgehalt steht, was dasselbe Mitglied bekäme, wenn es dassel
 
 Reihe für alle drei Länder (Deutschland, USA, China): Weltbank, World Development Indicators, `NY.GDP.PCAP.KD` (BIP je Einwohner, konstante Preise 2015 US-Dollar), https://data.worldbank.org/indicator/NY.GDP.PCAP.KD, Lizenz CC BY 4.0. Abruf per `npm run fetch:income`, abgelegt in `data/raw/income/gdp-per-capita-wb.json` mit Quell-URL, Abrufdatum und Stand der Weltbank. Die Länderkennungen und die Reihe stehen in `config/leistungsgehalt.json` unter `comparison`.
 
-Reihenwechsel: Die Hauptzahl für Deutschland nutzt Eurostat `tepsr_wc310` (reales verfügbares Einkommen der Haushalte je Einwohner). Für China und die USA gibt es keine gleichwertige offene Haushaltsreihe, deshalb nutzt der Dreiländervergleich für alle drei Länder das BIP je Einwohner der Weltbank. Die Deutschland-Spalte im Vergleich weicht daher vom Hauptwert ab. Das BIP je Einwohner misst Wirtschaftsleistung und nicht, was bei den Haushalten ankommt. Die Vergleichsspalten bleiben Satire und sagen nichts über die Politik der Länder aus.
+Reihenwechsel: Die Hauptzahl für Deutschland nutzt Eurostat `tepsr_wc310` (reales verfügbares Einkommen der Haushalte je Einwohner). Für China und die USA gibt es keine gleichwertige offene Haushaltsreihe, deshalb nutzt der Dreiländervergleich für alle drei Länder das BIP je Einwohner der Weltbank. Die Deutschland-Spalte im Vergleich weicht daher vom Hauptwert ab. Das BIP je Einwohner misst Wirtschaftsleistung und nicht, was bei den Haushalten ankommt. Die Vergleichsspalten bleiben ein Gedankenspiel und sagen nichts über die Politik der Länder aus.
 
 ## Langfristige Belohnung (Langzeitprämie)
 
@@ -192,7 +192,7 @@ Die echte Entschädigung je Jahr kommt aus `config/compensation-history.json` (S
 
 ## Grenzen und Vorbehalte
 
-- Satire und Gedankenspiel, keine wissenschaftliche Methode.
+- Gedankenspiel, keine wissenschaftliche Methode.
 - Namentliche Abstimmungen dienen nur der Erfassung beschlossener Gesetze. Ausschüsse, Wahlkreisarbeit und Verhandlungen fehlen.
 - Regierungsentwürfe haben im DIP keine persönlichen Unterzeichner, der Beitragsteil benachteiligt deshalb Regierungsfraktionen.
 - Ob ein Änderungsantrag ein Gesetz geprägt hat, weist das DIP nicht zuverlässig aus.

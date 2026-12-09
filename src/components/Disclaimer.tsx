@@ -8,7 +8,7 @@ type Props = {
 export function Disclaimer({ fetchDate }: Props) {
   return (
     <aside className="notice" role="note">
-      <span className="pill">Satire</span>
+      <span className="pill">Hypothetisch</span>
       <p>
         <strong>Hypothetische Rechnung, keine amtliche Bewertung.</strong> In Wirklichkeit hängt die Entschädigung nicht
         von der Anwesenheit ab. Namentliche Abstimmungen sind nur ein unvollkommener Proxy dafür.

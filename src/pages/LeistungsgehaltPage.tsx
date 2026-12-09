@@ -54,7 +54,7 @@ export function LeistungsgehaltPage() {
   const [limit, setLimit] = useState(PAGE);
 
   usePageMeta(
-    'Leistungsgehalt (Satire) | Bundeswatch',
+    'Leistungsgehalt | Bundeswatch',
     `${SATIRE_TEXT} Wie hoch wäre das Gehalt von Bundestagsabgeordneten, wenn es beim Mindestlohn beginnt und nach beschlossenen Gesetzen, Steuern und dem realen Einkommen der Bürger wächst?`,
   );
 
