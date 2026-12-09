@@ -15,8 +15,8 @@ manifest = J('data', 'raw', 'manifest.json')
 hist = J('data', 'raw', 'historical-mandates.json')
 contrib_all = J('data', 'raw', 'dip', 'contributions.json')
 polls = J('public', 'data', 'leistung-polls.json')
-de = J('data', 'raw', 'income', 'real-income-de.json')
-wb = J('data', 'raw', 'income', 'gdp-per-capita-wb.json')
+kk = J('data', 'raw', 'kaufkraft', 'kaufkraft-raw.json')
+cn = J('data', 'manual', 'cn-nbs.json')
 site = J('public', 'data', 'period-161', 'site-data.json')
 periods = {p['id']: p for p in manifest['legislaturePeriods']}
 asof = datetime.fromisoformat(manifest['fetchDate']).replace(tzinfo=timezone.utc)
@@ -40,7 +40,7 @@ def ms(iso):
 def series_get(s, y):
     y = min(max(y, s['firstYear']), s['lastYear'])
     r = s['series'][str(y)]
-    return r.get('index2008', r.get('value'))
+    return r['value']
 
 # Ereignisse: beschlossene Gesetze, je DIP-Vorgang einmal
 events, seen = [], set()
@@ -166,16 +166,50 @@ def compute(pid, income_main, income_cmp):
     cmp_ = {k: run(income_cmp[k]) for k in income_cmp}
     return dict(law_f=law_f, tax_s=tax_s, cpts=cpts, cshare=cshare, main=main, cmp=cmp_)
 
-def inc_wb(code):
-    c = wb['countries'][code]
-    return {'firstYear': c['firstYear'], 'lastYear': c['lastYear'], 'series': c['series']}
+GROUPS = ('food', 'housing', 'transport')
+BASE, END = cfg['kaufkraft']['baseYear'], cfg['kaufkraft']['endYear']
+
+def felt_series(wage, prices, weights):
+    # Gefühlter Reallohn: Lohnindex geteilt durch gewichteten Alltagspreisindex (Basisjahr gleich 100)
+    wsum = sum(weights[g] for g in GROUPS)
+    ys = [y for y in range(BASE, END + 1) if all(str(y) in m for m in [wage, prices['total']] + [prices[g] for g in GROUPS])]
+    out = {}
+    for y in ys:
+        wi = wage[str(y)] / wage[str(BASE)]
+        pf = sum(weights[g] / wsum * prices[g][str(y)] / prices[g][str(BASE)] for g in GROUPS)
+        out[str(y)] = {'value': wi / pf * 100}
+    return {'firstYear': ys[0], 'lastYear': ys[-1], 'series': out}
+
+def oecd_series(code):
+    w = kk['weights']['values'][code]
+    yr = max(int(y) for y in w['food'] if all(y in w[g] for g in GROUPS))
+    prices = {k: kk['cpi']['values'][code][k] for k in ('total',) + GROUPS}
+    return felt_series(kk['wages']['values'][code], prices, {g: w[g][str(yr)] for g in GROUPS})
+
+def chain(yoy):
+    lv = {str(BASE): 100.0}
+    for y in range(BASE + 1, END + 1):
+        if str(y) not in yoy:
+            break
+        lv[str(y)] = lv[str(y - 1)] * yoy[str(y)]['value'] / 100
+    return lv
+
+def cn_series():
+    prices = {'total': chain(cn['cpiTotalYoY']['values'])}
+    for g in GROUPS:
+        prices[g] = chain(cn['cpiGroupsYoY'][g])
+    wage = {y: v['value'] for y, v in cn['wage']['values'].items()}
+    return felt_series(wage, prices, {g: cn['weights'][g] for g in GROUPS})
+
+de = oecd_series('DEU')
+cmp_series = {'DE': de, 'USA': oecd_series('USA'), 'CN': cn_series()}
 
 people = sys.argv[1:] or ['Katrin Zschau', 'Friedrich Merz', 'Alice Weidel']
 ok = True
 for name in people:
     m = next(m for m in site['members'] if m['name'] == name.split(':')[0])
     pid = int(m['slug'].rsplit('-', 1)[1])
-    r = compute(pid, de, {k: inc_wb(c) for k, c in cfg['comparison']['countries'].items()})
+    r = compute(pid, de, cmp_series)
     l = m['leistung']
     checks = [
         ('Gesetzesfaktor', r['law_f'], l['lawFactor']),

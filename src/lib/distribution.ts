@@ -15,7 +15,7 @@ export const DIST_COLORS: Record<DistCountry, string> = {
   CN: '#c41e3a',
 };
 
-/** Spalte des Leistungsgehalts gesamt in der Jahreszeile: 11 Deutschland (Eurostat), 13 USA, 14 China. */
+/** Spalte des Leistungsgehalts gesamt in der Jahreszeile: 11 Deutschland, 13 USA, 14 China. */
 const TOTAL_COL: Record<DistCountry, number> = { main: 11, USA: 13, CN: 14 };
 
 export type DistMember = {

@@ -31,7 +31,7 @@ describe('Bausteine des Leistungsgehalts', () => {
     }
   });
 
-  it('gilt auch für die Vergleichsspalten Deutschland (Weltbank), USA und China', () => {
+  it('gilt auch für die Vergleichsspalten Deutschland, USA und China', () => {
     for (const m of members.slice(0, 200)) {
       for (const v of ['DE', 'USA', 'CN'] as const) {
         const c = salaryComponents(m.leistung!, meta, v)!;
@@ -51,6 +51,13 @@ describe('Bausteine des Leistungsgehalts', () => {
     expect(cn.wealth).not.toBe(de.wealth);
   });
 
+  it('Deutschland als Vergleichsspalte und als Hauptzahl nutzen dieselbe Reihe und stimmen überein', () => {
+    for (const m of members.slice(0, 200)) {
+      expect(m.leistung!.comparison.DE!.totalMonthly).toBeCloseTo(m.leistung!.totalMonthly, 6);
+      expect(m.leistung!.comparison.DE!.wealthGrowth).toBeCloseTo(m.leistung!.wealthGrowth, 12);
+    }
+  });
+
   it('liefert null für ein fehlendes Vergleichsland', () => {
     const l = { ...merz.leistung!, comparison: {} };
     expect(salaryComponents(l, meta, 'USA')).toBeNull();
@@ -58,9 +65,9 @@ describe('Bausteine des Leistungsgehalts', () => {
 });
 
 describe('Balkenzeilen', () => {
-  it('Gehaltsbalken: vier Länderzeilen plus echte Entschädigung als letzte Zeile', () => {
+  it('Gehaltsbalken: drei Länderzeilen plus echte Entschädigung als letzte Zeile', () => {
     const rows = salaryBarRows(merz.leistung!, meta, merz.actualMonthlyPay);
-    expect(rows.map((r) => r.label)).toEqual(['Deutschland', 'Deutschland (Weltbank)', 'USA', 'China', 'Echte Entschädigung']);
+    expect(rows.map((r) => r.label)).toEqual(['Deutschland', 'USA', 'China', 'Echte Entschädigung']);
     const last = rows[rows.length - 1];
     expect(last.official).toBe(merz.actualMonthlyPay);
     expect(COMPONENT_KEYS.every((k) => last[k] === 0)).toBe(true);
@@ -69,7 +76,7 @@ describe('Balkenzeilen', () => {
 
   it('Rentenbalken enthalten Leistungsrente je Land, echte Altersentschädigung und Anwesenheits-Variante', () => {
     const rows = pensionBarRows(merz.leistung!, merz);
-    expect(rows.filter((r) => r.kind === 'leistung')).toHaveLength(4);
+    expect(rows.filter((r) => r.kind === 'leistung')).toHaveLength(3);
     expect(rows.find((r) => r.kind === 'real')!.value).toBe(merz.actualPensionMonthly);
     expect(rows.find((r) => r.kind === 'attendance')!.value).toBe(merz.hypotheticalPensionMonthly);
     expect(rows[0].value).toBe(merz.leistung!.pensionRevaluedMonthly);

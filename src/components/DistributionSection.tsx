@@ -269,9 +269,8 @@ export function DistributionSection({ members, periodId, periodLabel, official }
           </p>
           <ul>
             <li>
-              Die Deutschland-Werte nutzen die Eurostat-Reihe (reales verfügbares Einkommen der Haushalte je Einwohner).
-              Für USA und China und für die Deutschland-Spalte im Vergleich gilt die Weltbank-Reihe (BIP je Einwohner).
-              Die Startseite zeigt für Deutschland die Eurostat-Reihe.
+              Für alle drei Länder gilt dieselbe Rechnung: Wohlstand und Fortschreibung folgen dem gefühlten Reallohn
+              (Lohn geteilt durch einen Alltagspreisindex, siehe Methodik).
             </li>
             <li>
               Basis ist der heutige Mindestlohn für alle Jahre. Die echte Entschädigung ist nominal, die Reihen sind

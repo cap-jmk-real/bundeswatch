@@ -11,6 +11,10 @@ import {
 import { readVotesArchive } from './raw-io.mjs';
 import { computeLeistung, contributionPoints, mindestlohnAt, officialPayByYear } from './leistung-lib.mjs';
 import { classifyPoll } from './poll-classify.mjs';
+import { buildKaufkraft } from './kaufkraft-data.mjs';
+import { toIncomeSeries } from './kaufkraft-lib.mjs';
+
+const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -22,8 +26,8 @@ const LEISTUNG_CONFIG = path.join(ROOT, 'config', 'leistungsgehalt.json');
 const TAX_CONFIG = path.join(ROOT, 'config', 'tax-classification.json');
 const OVERRIDES_CONFIG = path.join(ROOT, 'config', 'poll-overrides.json');
 const DIP_DIR = path.join(RAW, 'dip');
-const INCOME_FILE = path.join(RAW, 'income', 'real-income-de.json');
-const WB_FILE = path.join(RAW, 'income', 'gdp-per-capita-wb.json');
+const KAUFKRAFT_FILE = path.join(RAW, 'kaufkraft', 'kaufkraft-raw.json');
+const CN_NBS_FILE = path.join(ROOT, 'data', 'manual', 'cn-nbs.json');
 const CONTRIB_FILE = path.join(DIP_DIR, 'contributions.json');
 
 async function readJsonOr(file, fallback) {
@@ -107,6 +111,46 @@ function referenceDateForPeriod(periodId, legislatureMeta) {
   return new Date();
 }
 
+/** Kaufkraft-Block für die Oberfläche: Reihen je Land, Quellen, Lücken und Interpolationen. */
+function kaufkraftSummary(ctx) {
+  const { cfg, kaufkraft } = ctx;
+  const kc = cfg.kaufkraft;
+  const countries = {};
+  for (const [key, c] of Object.entries(kaufkraft.countries)) {
+    countries[key] = {
+      name: c.name,
+      currency: c.currency,
+      firstYear: c.firstYear,
+      lastYear: c.lastYear,
+      weightsYear: c.weightsYear,
+      weights: c.weights,
+      wageNote: c.wageNote,
+      interpolated: c.interpolated,
+      rows: c.rows.map((r) => ({
+        year: r.year,
+        wage: r.wage,
+        wageIndex: r.wageIndex,
+        priceOfficial: r.priceOfficial,
+        priceFelt: r.priceFelt,
+        realOfficial: r.realOfficial,
+        realFelt: r.realFelt,
+        wagePpp: r.wagePpp,
+        interpolated: r.interpolated,
+      })),
+    };
+  }
+  return {
+    baseYear: kc.baseYear,
+    endYear: kc.endYear,
+    groups: kc.groups,
+    note: kc.note,
+    interpolationNote: kc.interpolation.note,
+    fetchDate: kaufkraft.fetchDate,
+    sources: kaufkraft.sources,
+    countries,
+  };
+}
+
 function leistungSummary(ctx, members, compensation) {
   const { cfg, income, classified } = ctx;
   const buckets = new Map();
@@ -153,43 +197,18 @@ function leistungSummary(ctx, members, compensation) {
       note: cfg.contribution.note,
     },
     outcome: cfg.outcome,
-    comparisonSeries: ctx.wb
-      ? {
-          indicator: ctx.wb.indicator,
-          title: ctx.wb.title,
-          source: ctx.wb.source,
-          sourceUrl: ctx.wb.sourceUrl,
-          licence: ctx.wb.licence,
-          fetchDate: ctx.wb.fetchDate,
-          worldBankLastUpdated: ctx.wb.worldBankLastUpdated,
-          countries: Object.fromEntries(
-            Object.entries(cfg.comparison.countries).map(([k, code]) => [
-              k,
-              {
-                name: ctx.wb.countries[code].name,
-                firstYear: ctx.wb.countries[code].firstYear,
-                lastYear: ctx.wb.countries[code].lastYear,
-              },
-            ]),
-          ),
-        }
-      : null,
     wealthParticipation: cfg.wealth.participation,
     longTerm: cfg.longTerm,
     pension: cfg.pension,
     income: {
-      title: income.title,
-      indicator: income.indicator,
-      source: income.source,
-      doi: income.doi,
-      licence: income.licence,
-      eurostatUpdated: income.eurostatUpdated,
-      fetchDate: income.fetchDate,
+      title: 'Gefühlter Reallohn Deutschland (Index, Basisjahr gleich 100)',
+      baseYear: cfg.kaufkraft.baseYear,
+      fetchDate: ctx.kaufkraft.fetchDate,
       firstYear: income.firstYear,
       lastYear: income.lastYear,
-      lastIndex: income.series[String(income.lastYear)].index2008,
-      lastProvisional: income.series[String(income.lastYear)].provisional,
+      lastIndex: income.series[String(income.lastYear)].value,
     },
+    kaufkraft: kaufkraftSummary(ctx),
     officialHistory: ctx.officialHistory
       ? { note: ctx.officialHistory.note, sources: ctx.officialHistory.sources }
       : null,
@@ -534,20 +553,44 @@ async function main() {
     (manifest.legislaturePeriods ?? []).map((p) => [p.id, p]),
   );
 
-  const incomeData = await readJsonOr(INCOME_FILE, null);
+  const kaufkraftRaw = await readJsonOr(KAUFKRAFT_FILE, null);
+  const cnNbs = await readJsonOr(CN_NBS_FILE, null);
   const cfgL = await readJsonOr(LEISTUNG_CONFIG, null);
   let leistungCtx = null;
-  if (incomeData && cfgL) {
+  if (kaufkraftRaw && cnNbs && cfgL) {
     const base = await buildLeistungContext(periodsCfg);
     const asOf = new Date(`${manifest.fetchDate}T00:00:00Z`);
     leistungCtx = {
       ...base,
       cfg: cfgL,
-      income: incomeData,
       asOf,
       minimumWage: mindestlohnAt(cfgL, asOf),
     };
-    const wb = await readJsonOr(WB_FILE, null);
+    const kk = buildKaufkraft({ raw: kaufkraftRaw, cn: cnNbs, cfg: cfgL });
+    // Eine Reihe für Hauptzahl und Vergleichsspalte Deutschland: Reihenwechsel ausgeschlossen
+    const incomeDe = toIncomeSeries(kk.DE, 'realFelt');
+    leistungCtx.income = incomeDe;
+    leistungCtx.kaufkraft = {
+      countries: kk,
+      fetchDate: kaufkraftRaw.fetchDate,
+      sources: {
+        wages: pick(kaufkraftRaw.wages, ['title', 'source', 'sourceUrl', 'licence']),
+        cpi: pick(kaufkraftRaw.cpi, ['title', 'source', 'sourceUrl', 'licence']),
+        weights: pick(kaufkraftRaw.weights, ['title', 'source', 'sourceUrl', 'licence']),
+        ppp: pick(kaufkraftRaw.ppp, ['title', 'source', 'sourceUrl', 'licence']),
+        china: {
+          source: cnNbs.source,
+          sourceUrl: cnNbs.sourceIndexUrl,
+          retrieved: cnNbs.retrieved,
+          note: cnNbs.cpiGroupsYoY.note,
+          wageTitle: cnNbs.wage.title,
+          wageNote: cnNbs.wage.note,
+          weightsNote: cnNbs.weights.note,
+          tables: ['4-11 (Ausgabe 2016)', '4-9 (Ausgabe 2025)', '5-1 (Ausgabe 2025)', '5-3 (Ausgaben 2014 bis 2025)', '6-21 (Ausgabe 2025)'],
+          gaps: cnNbs.gaps,
+        },
+      },
+    };
     const contrib = await readJsonOr(CONTRIB_FILE, {});
     leistungCtx.contrib = contrib;
     const history = await readJsonOr(path.join(ROOT, 'config', 'compensation-history.json'), null);
@@ -555,13 +598,12 @@ async function main() {
       ? officialPayByYear(history.steps, 2001, asOf.getUTCFullYear())
       : null;
     leistungCtx.officialHistory = history;
-    leistungCtx.wb = wb;
-    leistungCtx.series = { DE: incomeData };
-    if (wb) {
-      for (const [k, code] of Object.entries(cfgL.comparison.countries)) {
-        leistungCtx.series[`${k}_cmp`] = wb.countries[code];
-      }
-    }
+    leistungCtx.series = {
+      DE: incomeDe,
+      DE_cmp: incomeDe,
+      USA_cmp: toIncomeSeries(kk.USA, 'realFelt'),
+      CN_cmp: toIncomeSeries(kk.CN, 'realFelt'),
+    };
     // Ergebnis-Ereignisse: beschlossene Gesetze (dedupliziert nach DIP-Vorgang)
     const seen = new Set();
     leistungCtx.events = [];

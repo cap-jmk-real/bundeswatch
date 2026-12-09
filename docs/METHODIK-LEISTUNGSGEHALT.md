@@ -20,7 +20,7 @@ Beitragsanteil   = ln(1 + eigene Punkte) ÷ ln(1 + Median der Punkte aller Mitgl
 L  = B × 0,3 × Gesetzesfaktor
 T  = B × 0,2 × Steuerbilanz
 C  = B × 0,5 × Beitragsanteil
-W  = B × 1,0 × (reales Einkommen im letzten Datenjahr ÷ reales Einkommen im Eintrittsjahr − 1)
+W  = B × 1,0 × (gefühlter Reallohn im letzten Datenjahr ÷ gefühlter Reallohn im Eintrittsjahr − 1)
 
 Leistungsgehalt sofort = B + 0,5 × (L + T + C) + W
 Langzeitprämie D       = Σ je Ereignis: 0,5 × Anteil an L, T oder C × Reife × Fortschreibung
@@ -95,23 +95,22 @@ Bekannte Lücken:
 - Ob ein angenommener Änderungsantrag ein Gesetz tatsächlich geprägt hat, weist das DIP nicht zuverlässig aus. Gezählt wird nur der Vorgangsstatus.
 - Fraktionsübergreifende Gruppenanträge werden nicht als Opposition gewertet, wenn eine Regierungsfraktion beteiligt ist.
 
-## Wohlstand der Bürger
+## Wohlstand der Bürger: gefühlter Reallohn
 
-Reihe: Reales verfügbares Einkommen der privaten Haushalte je Einwohner, Deutschland, Index 2008 gleich 100. Eurostat, Tabelle `tepsr_wc310` (DOI 10.2908/TEPSR_WC310), 2005 bis 2025, die Jahre ab 2023 sind vorläufig. Die Zahlen stammen aus den Sektorkonten der Volkswirtschaftlichen Gesamtrechnungen, in Deutschland vom Statistischen Bundesamt geliefert. Abruf per `npm run fetch:income` ohne Zugangsschlüssel, abgelegt als `data/raw/income/real-income-de.json` und `.csv`. Lizenz: Eurostat, Beschluss 2011/833/EU (CC BY 4.0).
+Der Wohlstandsanteil folgt dem Reallohn nach Alltagspreisen. Die ganze Rechnung mit Quellen, Lücken und Grenzen steht in [KAUFKRAFT-METHODIK.md](KAUFKRAFT-METHODIK.md). Kurz:
 
-Das GENESIS-API von Destatis verlangt ein Benutzerkonto und wird deshalb nicht genutzt. Der Reallohnindex (GENESIS 62361-0020) wäre eine Alternative, er misst aber nur Arbeitnehmerverdienste und nicht das Einkommen aller Haushalte.
+- Reihe je Land: Durchschnittslohn geteilt durch einen Alltagspreisindex aus Lebensmitteln, Wohnen samt Energie und Verkehr, Basisjahr 2013 gleich 100, bis 2024 (letztes Jahr für alle drei Länder).
+- Der amtliche Reallohn (Lohn geteilt durch den Gesamtindex) wird daneben gezeigt, damit die Lücke zwischen amtlicher und gefühlter Inflation sichtbar ist.
+- Deutschland und USA: OECD (Löhne, Preise), ILOSTAT (Gewichte), Weltbank (Kaufkraftparität). China: Statistisches Jahrbuch des Nationalen Statistikamts, von Hand übernommen in `data/manual/cn-nbs.json`.
+- Für die Hauptzahl und die Vergleichsspalte Deutschland gilt dieselbe Reihe. Einen Reihenwechsel gibt es nicht mehr.
 
-Der Zuwachs läuft vom Jahr des ersten Einzugs in den Bundestag bis zum letzten verfügbaren Datenjahr (2025). Das Eintrittsjahr kommt aus den Mandatsdaten von abgeordnetenwatch (`start_date` oder Beginn der Wahlperiode). Beginnt die Reihe später als der Einzug, wird auf 2005 gesetzt und auf der Seite vermerkt.
+Der Zuwachs läuft vom Jahr des ersten Einzugs in den Bundestag bis 2024. Das Eintrittsjahr kommt aus den Mandatsdaten von abgeordnetenwatch (`start_date` oder Beginn der Wahlperiode). Liegt der Einzug vor 2013, wird auf 2013 gesetzt und auf der Seite vermerkt.
 
-`W = B × Beteiligungsquote × Zuwachs`. Die Quote ist 1,0: Steigt das reale Einkommen um 5 %, steigt die Basis um 5 %, sinkt es, sinkt die Basis. Alle Mitglieder mit gleichem Eintrittsjahr bekommen denselben Wert. Das ist ein gemeinsamer Ergebnisfaktor, der mit der Amtsdauer wächst und keine persönliche Leistung.
+`W = B × Beteiligungsquote × Zuwachs`. Die Quote ist 1,0: Steigt der gefühlte Reallohn um 5 %, steigt die Basis um 5 %, sinkt er, sinkt die Basis. Alle Mitglieder mit gleichem Eintrittsjahr bekommen denselben Wert. Das ist ein gemeinsamer Ergebnisfaktor, der mit der Amtsdauer wächst und keine persönliche Leistung.
 
 ## Vergleich: USA und China
 
-Neben jedem Leistungsgehalt steht, was dasselbe Mitglied bekäme, wenn es dasselbe in den USA oder in China getan hätte. Basis B und die Teile L, T und C bleiben gleich. Nur der Wohlstandsanteil W und die Fortschreibung von Langzeitprämie und Rente nutzen den realen Zuwachs je Einwohner des jeweiligen Landes seit dem Eintrittsjahr des Mitglieds, also im eigenen Amtszeitraum.
-
-Reihe für alle drei Länder (Deutschland, USA, China): Weltbank, World Development Indicators, `NY.GDP.PCAP.KD` (BIP je Einwohner, konstante Preise 2015 US-Dollar), https://data.worldbank.org/indicator/NY.GDP.PCAP.KD, Lizenz CC BY 4.0. Abruf per `npm run fetch:income`, abgelegt in `data/raw/income/gdp-per-capita-wb.json` mit Quell-URL, Abrufdatum und Stand der Weltbank. Die Länderkennungen und die Reihe stehen in `config/leistungsgehalt.json` unter `comparison`.
-
-Reihenwechsel: Die Hauptzahl für Deutschland nutzt Eurostat `tepsr_wc310` (reales verfügbares Einkommen der Haushalte je Einwohner). Für China und die USA gibt es keine gleichwertige offene Haushaltsreihe, deshalb nutzt der Dreiländervergleich für alle drei Länder das BIP je Einwohner der Weltbank. Die Deutschland-Spalte im Vergleich weicht daher vom Hauptwert ab. Das BIP je Einwohner misst Wirtschaftsleistung und nicht, was bei den Haushalten ankommt. Die Vergleichsspalten bleiben ein Gedankenspiel und sagen nichts über die Politik der Länder aus.
+Neben jedem Leistungsgehalt steht, was dasselbe Mitglied bekäme, wenn es dasselbe in den USA oder in China getan hätte. Basis B und die Teile L, T und C bleiben gleich. Nur der Wohlstandsanteil W und die Fortschreibung von Langzeitprämie und Rente nutzen den gefühlten Reallohn des jeweiligen Landes seit dem Eintrittsjahr des Mitglieds. Die Länderkennungen und Einstellungen stehen in `config/leistungsgehalt.json` unter `kaufkraft`. Die Vergleichsspalten bleiben ein Gedankenspiel und sagen nichts über die Politik der Länder aus.
 
 ## Langfristige Belohnung (Langzeitprämie)
 
@@ -182,7 +181,7 @@ Regierung gegen Opposition (Mitglieder gewichtet) in der 21. Wahlperiode: Mit de
 
 Auf der Mitgliederseite und der Übersicht gibt es Balken-, Torten- und Zeitreihendiagramme (Recharts, Animationen aus, Beschriftungen nur außerhalb der Diagramme). Alle Werte stammen aus den berechneten Daten, es gibt keine Beispieldaten. Die Aufbereitung steht in `src/lib/leistungCharts.ts` und `scripts/leistung-lib.mjs` (`buildTimeline`, `officialPayByYear`) und ist getestet.
 
-- Balken je Mitglied: Bausteine (Basis, Gesetze, Steuern, Beitrag, Wohlstand, gereifte Langzeitprämie) für Deutschland, Deutschland (Weltbank), USA und China neben der echten Entschädigung. Dazu die Rente (Leistungsrente je Land, echte Altersentschädigung, Anwesenheits-Variante).
+- Balken je Mitglied: Bausteine (Basis, Gesetze, Steuern, Beitrag, Wohlstand, gereifte Langzeitprämie) für Deutschland, USA und China neben der echten Entschädigung. Dazu die Rente (Leistungsrente je Land, echte Altersentschädigung, Anwesenheits-Variante).
 - Torte je Mitglied: Anteile der positiven Bausteine am Gesamt. Negative Bausteine stehen in der Tabelle neben der Torte.
 - Zeitreihe je Mitglied: Für jedes Kalenderjahr im Amt wird das Leistungsgehalt rückblickend zum Jahresende berechnet (im Stichtagsjahr zum Datenstand). Nur Gesetze und Initiativen bis zu diesem Stichtag zählen, die Einkommensreihen enden im Stichtagsjahr, und die Langzeitprämie ist der bis dahin gereifte Teil. Der Stapel zeigt Basis, sofort angerechnete Gesetze, Steuern und Beitrag, Wohlstand und gereifte Langzeitprämie und ergibt zusammen das Gesamt des Jahres. Dazu kommen die echte Entschädigung im Jahresdurchschnitt und in einer zweiten Zeitreihe die Rentenentwicklung (Anspruch zum Jahresende gegen die echte Altersentschädigung nach § 20 AbgG mit der Entschädigung des Jahres). In Jahren ohne Mandat bleiben Gehaltswerte leer, die Rente läuft weiter. Nach dem Ausscheiden reift die Langzeitprämie weiter, deshalb kann das rückblickende Gesamt eines früheren Jahres unter dem heutigen Gesamtwert liegen.
 - Startseite: Verteilung des hypothetischen Leistungsgehalts über alle Mitglieder der gewählten Wahlperiode. Der Ist-Zustand ist ein Histogramm mit gemeinsamen Klassen (500 €, auf dem Handy 1.000 €) für Deutschland, USA und China nebeneinander, mit der echten Entschädigung als gestrichelter Linie und Kennzahlen je Land (Median, kleinster und größter Wert, Anteil unter und über der echten Entschädigung). Die Zeitreihe zeigt je Kalenderjahr Median und Band vom 10. bis zum 90. Perzentil für Deutschland, USA und China, gezählt werden nur Mitglieder, die in diesem Jahr im Amt waren, gegen die echte Entschädigung. Die Aufbereitung steht in `src/lib/distribution.ts` (Quantile mit linearer Interpolation) und ist getestet.
@@ -197,8 +196,8 @@ Die echte Entschädigung je Jahr kommt aus `config/compensation-history.json` (S
 - Regierungsentwürfe haben im DIP keine persönlichen Unterzeichner, der Beitragsteil benachteiligt deshalb Regierungsfraktionen.
 - Ob ein Änderungsantrag ein Gesetz geprägt hat, weist das DIP nicht zuverlässig aus.
 - Die Namenszuordnung der DIP-Aktivitäten kann bei abweichender Schreibung fehlschlagen, die Liste steht im Repository.
-- Stimmen vor der 20. Wahlperiode fehlen, die Einkommensreihe beginnt 2005 und endet 2025.
-- Der Wohlstandsanteil ist ein Gemeinschaftsergebnis und hängt von vielem ab, nicht von einzelnen Abgeordneten. Die Vergleichsreihe für USA und China (Weltbank, BIP je Einwohner) ist eine andere Größe als die Hauptreihe für Deutschland (Eurostat, verfügbares Haushaltseinkommen).
+- Stimmen vor der 20. Wahlperiode fehlen, die Kaufkraft-Reihe beginnt 2013 und endet 2024.
+- Der Wohlstandsanteil ist ein Gemeinschaftsergebnis und hängt von vielem ab, nicht von einzelnen Abgeordneten. Die Lohnbegriffe der drei Länder sind nicht gleich (siehe KAUFKRAFT-METHODIK.md), Wachstumsraten sind vergleichbarer als Niveaus.
 - Die Gewichte (0,3 und 0,2 und 0,5, Multiplikatoren ×2 und ×3, Aufschub 50 %, Reife 5 Jahre) sind frei gesetzt. Andere Gewichte ergeben andere Zahlen.
 - Die Steuerwirkung wird nicht nach Höhe gewichtet. Es gibt nur fünf eingeordnete Steuergesetze, der Steuerwert ist daher grob.
 - Mandatsdaten stammen von abgeordnetenwatch.de und können von amtlichen Angaben abweichen (zum Beispiel beginnt Friedrich Merz dort 1993).
@@ -211,7 +210,7 @@ export DIP_API_KEY=<öffentlicher Schlüssel von dip.bundestag.de/über-dip/hilf
 npm run fetch:dip      # Drucksachen und Vorgänge, inkrementell
 python3 scripts/fetch-initiatives.py   # Aktivitäten und alle Vorgänge (Initiativen)
 node scripts/build-contributions.mjs
-npm run fetch:income   # Eurostat tepsr_wc310 und Weltbank NY.GDP.PCAP.KD
+npm run fetch:kaufkraft   # OECD, ILOSTAT, Weltbank (China: data/manual/cn-nbs.json)
 npm run build:data
 npm test
 ```

@@ -29,14 +29,14 @@ export type Variant = 'main' | Country;
 
 const COUNTRY_LABEL: Record<Variant, string> = {
   main: 'Deutschland',
-  DE: 'Deutschland (Weltbank)',
+  DE: 'Deutschland',
   USA: 'USA',
   CN: 'China',
 };
 
 /**
- * Zerlegt das Gesamt-Leistungsgehalt eines Mitglieds in seine Bausteine. 'main' ist die Hauptrechnung mit der
- * Eurostat-Reihe, DE, USA und CN sind die Vergleichsspalten (Weltbank-Reihe). Gesetze, Steuern und Beitrag sind
+ * Zerlegt das Gesamt-Leistungsgehalt eines Mitglieds in seine Bausteine. 'main' ist die Hauptrechnung für Deutschland,
+ * DE (dieselbe Reihe), USA und CN sind die Vergleichsspalten (gefühlter Reallohn je Land). Gesetze, Steuern und Beitrag sind
  * der sofort angerechnete Teil, die Langzeitprämie ist der gereifte Teil. Die Summe der Bausteine ergibt immer das Gesamt.
  */
 export function salaryComponents(l: Leistung, meta: LeistungMeta, variant: Variant = 'main'): Components | null {
@@ -66,7 +66,7 @@ export type SalaryBarRow = {
 export function salaryBarRows(l: Leistung, meta: LeistungMeta, actualMonthlyPay: number): SalaryBarRow[] {
   const zero = { base: 0, laws: 0, taxes: 0, contribution: 0, wealth: 0, deferred: 0 };
   const rows: SalaryBarRow[] = [];
-  for (const v of ['main', 'DE', 'USA', 'CN'] as Variant[]) {
+  for (const v of ['main', 'USA', 'CN'] as Variant[]) {
     const c = salaryComponents(l, meta, v);
     if (!c) continue;
     rows.push({ label: COUNTRY_LABEL[v], official: 0, ...c });
@@ -80,11 +80,11 @@ export type PensionBarRow = { label: string; value: number; kind: 'leistung' | '
 /** Balken zur Rente: Leistungsrente je Land neben echter Altersentschädigung und Anwesenheits-Variante. */
 export function pensionBarRows(l: Leistung, m: Pick<Member, 'actualPensionMonthly' | 'hypotheticalPensionMonthly'>): PensionBarRow[] {
   const rows: PensionBarRow[] = [{ label: 'Leistungsrente Deutschland', value: l.pensionRevaluedMonthly, kind: 'leistung' }];
-  for (const v of ['DE', 'USA', 'CN'] as Country[]) {
+  for (const v of ['USA', 'CN'] as Country[]) {
     const c = l.comparison[v];
     if (c) {
       rows.push({
-        label: v === 'DE' ? 'Leistungsrente Deutschland (Weltbank)' : `Leistungsrente ${COUNTRY_LABEL[v]}`,
+        label: `Leistungsrente ${COUNTRY_LABEL[v]}`,
         value: c.pensionRevaluedMonthly,
         kind: 'leistung',
       });

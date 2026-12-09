@@ -16,7 +16,7 @@
     "test:watch": "vitest",
     "lint": "tsc -b --noEmit",
     "fetch:dip": "node scripts/fetch-dip.mjs",
-    "fetch:income": "node scripts/fetch-income.mjs && node scripts/fetch-worldbank.mjs"
+    "fetch:kaufkraft": "node scripts/fetch-kaufkraft.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

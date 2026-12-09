@@ -33,18 +33,18 @@
   },
   "wealth": {
     "participation": 1.0,
-    "note": "Beteiligungsquote am realen Einkommenszuwachs der Bürger seit Mandatsbeginn. 1,0 heißt: Steigt das reale Einkommen um x %, steigt die Basis um x %, sinkt es, sinkt die Basis um x %."
+    "note": "Beteiligungsquote am gefühlten Reallohn der Bürger seit Mandatsbeginn. 1,0 heißt: Steigt der Reallohn nach Alltagspreisen um x %, steigt die Basis um x %, sinkt er, sinkt die Basis um x %. Es gilt dieselbe Reihe für die Hauptzahl und die Vergleichsspalte Deutschland."
   },
   "longTerm": {
     "deferredShare": 0.5,
     "maturityYears": 5,
-    "note": "Die Hälfte des Gesetzes- und Steuerbonus (oder -malus) wird nicht sofort angerechnet, sondern als Langzeitprämie geführt. Jede einzelne Abstimmung reift linear über 5 Jahre. Der gereifte Teil wird mit der realen Einkommensentwicklung der Bürger seit der Abstimmung fortgeschrieben."
+    "note": "Die Hälfte des Gesetzes- und Steuerbonus (oder -malus) wird nicht sofort angerechnet, sondern als Langzeitprämie geführt. Jede einzelne Abstimmung reift linear über 5 Jahre. Der gereifte Teil wird mit dem gefühlten Reallohn der Bürger seit der Abstimmung fortgeschrieben."
   },
   "pension": {
     "ratePerYear": 0.025,
     "maxRate": 0.65,
     "legalReference": "§ 20 AbgG: 2,5 % je Mitgliedsjahr, höchstens 65 %",
-    "note": "Hypothetische Leistungsrente: Jedes Mandatsjahr erwirbt 2,5 % des Leistungsgehalt-Kerns dieses Jahres (Mindestlohn mit Gesetzes- und Steueraufschlag der Abstimmungen des Jahres). Der erworbene Anspruch wird jährlich mit der realen Einkommensentwicklung der Bürger fortgeschrieben, während und nach der Amtszeit, nach oben und nach unten.",
+    "note": "Hypothetische Leistungsrente: Jedes Mandatsjahr erwirbt 2,5 % des Leistungsgehalt-Kerns dieses Jahres (Mindestlohn mit Gesetzes- und Steueraufschlag der Abstimmungen des Jahres). Der erworbene Anspruch wird jährlich mit dem gefühlten Reallohn der Bürger fortgeschrieben, während und nach der Amtszeit, nach oben und nach unten.",
     "sources": [
       {
         "title": "Abgeordnetengesetz § 20 (Altersentschädigung)",
@@ -73,15 +73,6 @@
     "oppositionBonusAppliesTo": "Initiativen von Oppositionsfraktionen, deren Vorgang angenommen oder verkündet wurde",
     "note": "Persönlich mitunterzeichnete Initiativen (DIP-Aktivitäten) zählen für die Person. Regierungsvorlagen haben keine persönlichen Unterzeichner und zählen nicht als persönlicher Beitrag. Ob ein Änderungsantrag die Beschlussfassung geprägt hat, weist das DIP nicht zuverlässig aus, deshalb zählt nur der Vorgangsstatus."
   },
-  "comparison": {
-    "series": "NY.GDP.PCAP.KD",
-    "countries": {
-      "DE": "DEU",
-      "USA": "USA",
-      "CN": "CHN"
-    },
-    "note": "Für den Vergleich Deutschland, USA, China wird für alle drei Länder dieselbe Weltbank-Reihe verwendet (BIP je Einwohner, konstante Preise 2015 US-Dollar). Sie misst Wirtschaftsleistung und nicht das verfügbare Einkommen der Haushalte. Die Hauptzahl für Deutschland nutzt weiter die Eurostat-Reihe tepsr_wc310. Beide Reihen weichen voneinander ab."
-  },
   "governmentFactions": {
     "20": [
       "SPD",
@@ -93,5 +84,33 @@
       "SPD"
     ],
     "note": "Regierungsfraktionen je Wahlperiode. Alle anderen Fraktionen und Gruppen gelten als Opposition."
+  },
+  "kaufkraft": {
+    "baseYear": 2013,
+    "endYear": 2024,
+    "groups": {
+      "food": "Lebensmittel",
+      "housing": "Wohnen samt Energie",
+      "transport": "Verkehr"
+    },
+    "countries": {
+      "DE": {
+        "code": "DEU",
+        "name": "Deutschland"
+      },
+      "USA": {
+        "code": "USA",
+        "name": "USA"
+      },
+      "CN": {
+        "code": "CHN",
+        "name": "China"
+      }
+    },
+    "note": "Gefühlter Reallohn gleich Durchschnittslohn geteilt durch einen Alltagspreisindex aus Lebensmitteln, Wohnen samt Energie und Verkehr. Die Gewichte sind die amtlichen Warenkorbanteile des Landes (China: Anteile an den Konsumausgaben der Haushalte), auf 100 Prozent der drei Gruppen hochgerechnet. Amtlicher Reallohn gleich Durchschnittslohn geteilt durch den amtlichen Gesamtpreisindex. Beide Reihen haben das Basisjahr 2013 gleich 100 und enden im letzten Jahr, das für alle drei Länder vorliegt.",
+    "interpolation": {
+      "method": "geometrisch",
+      "note": "Innere Lücken einer Reihe werden mit konstanter Jahresrate zwischen dem letzten früheren und dem nächsten späteren echten Wert gefüllt, (später ÷ früher) hoch 1 ÷ n. Gefüllte Werte sind in den Daten und in der Anzeige als interpoliert markiert. Lücken am Anfang oder Ende bleiben leer, es wird nicht extrapoliert."
+    }
   }
 }

@@ -292,10 +292,8 @@ export function LeistungSection({ member, meta, periodId }: Props) {
       <Disclosure label="Wie gerechnet?">
         <p>
         Gleiche Basis, gleiche Gesetzes-, Steuer- und Beitragsanteile. Nur der Wohlstandsanteil und die
-        Fortschreibung der Langzeitprämie und der Rente folgen der Entwicklung des realen Einkommens je
-        Einwohner im jeweiligen Land, gemessen mit derselben Weltbank-Reihe (BIP je Einwohner, konstante
-        Preise) für Deutschland, USA und China. Die Spalte Deutschland hier nutzt diese Weltbank-Reihe,
-        die Hauptzahl oben die Eurostat-Reihe. Deshalb weichen beide Deutschland-Werte leicht ab.
+        Fortschreibung der Langzeitprämie und der Rente folgen dem gefühlten Reallohn des jeweiligen Landes,
+        jeweils nach derselben Rechnung. Für Deutschland gilt dieselbe Reihe wie bei der Hauptzahl.
       </p>
       </Disclosure>
 

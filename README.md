@@ -21,11 +21,11 @@ Hypothetisches Dashboard von **Julian M. Kleber**: Es zeigt, wie die monatliche 
 
 ## Leistungsgehalt
 
-Zusätzlich gibt es das Modul **Leistungsgehalt** unter `/leistungsgehalt`: Mindestlohn als Basis, dazu beschlossene Gesetze und Steuerbilanz im eigenen Amtszeitraum (unabhängig vom Stimmverhalten), ein eigener Beitrag aus mitinitiierten Vorschlägen (Regierung und Opposition gleich), reales Bürgereinkommen, eine Langzeitprämie und eine mitwachsende Leistungsrente, jeweils mit Vergleichsspalten für USA und China. Formel, Quellen und Grenzen: [docs/METHODIK-LEISTUNGSGEHALT.md](docs/METHODIK-LEISTUNGSGEHALT.md). Alle Ansichten tragen den Hinweis „Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.“ Auf der Startseite zeigt ein eigener Abschnitt die Verteilung des hypothetischen Leistungsgehalts über alle Mitglieder (Histogramm im Ist-Zustand und Zeitreihe mit Median und P10 bis P90 Band) für Deutschland, USA und China, jeweils gegen die echte Entschädigung.
+Zusätzlich gibt es das Modul **Leistungsgehalt** unter `/leistungsgehalt`: Mindestlohn als Basis, dazu beschlossene Gesetze und Steuerbilanz im eigenen Amtszeitraum (unabhängig vom Stimmverhalten), ein eigener Beitrag aus mitinitiierten Vorschlägen (Regierung und Opposition gleich), gefühlter Reallohn der Bürger (Kaufkraft, [docs/KAUFKRAFT-METHODIK.md](docs/KAUFKRAFT-METHODIK.md)), eine Langzeitprämie und eine mitwachsende Leistungsrente, jeweils mit Vergleichsspalten für USA und China. Formel, Quellen und Grenzen: [docs/METHODIK-LEISTUNGSGEHALT.md](docs/METHODIK-LEISTUNGSGEHALT.md). Alle Ansichten tragen den Hinweis „Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.“ Auf der Startseite zeigt ein eigener Abschnitt die Verteilung des hypothetischen Leistungsgehalts über alle Mitglieder (Histogramm im Ist-Zustand und Zeitreihe mit Median und P10 bis P90 Band) für Deutschland, USA und China, jeweils gegen die echte Entschädigung.
 
 ```bash
 npm run fetch:dip      # DIP-Drucksachen (braucht DIP_API_KEY, öffentlicher Schlüssel des Bundestags)
-npm run fetch:income   # Eurostat tepsr_wc310, reales Einkommen je Einwohner
+npm run fetch:kaufkraft   # OECD, ILOSTAT, Weltbank, Basis für den gefühlten Reallohn (China: data/manual/cn-nbs.json)
 ```
 
 ## Daten pipeline

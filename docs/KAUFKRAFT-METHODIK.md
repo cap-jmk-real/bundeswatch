@@ -1,92 +1,79 @@
-# Kaufkraft-Index für das Leistungsgehalt: Datenplan und Methode
+# Kaufkraft-Index für das Leistungsgehalt: Methode, Quellen und Grenzen
 
-Stand 09.12.2026. Status: Plan und Vorprüfung der Datenlage. Noch nicht im Code umgesetzt, weil für China Schlüsselreihen fehlen (siehe Lücken). Das Leistungsgehalt bleibt Satire. Der Index ersetzt nur die Wohlstandskomponente.
-
-## Ziel
-
-Gemessen wird, was ein Lohn wirklich kauft. Die amtliche Inflation (Verbraucherpreisindex insgesamt) unterschätzt oft, was Haushalte spüren, weil Miete, Energie, Lebensmittel und Verkehr im Alltag mehr Gewicht haben als im Gesamtindex. Der Kaufkraft-Index macht diese Lücke sichtbar.
+Stand 09.12.2026. Der Index ersetzt die Wohlstandskomponente des Leistungsgehalts. Er misst, was ein Durchschnittslohn kauft. Die Oberfläche zeigt ihn im Abschnitt Kaufkraft der Seite Leistungsgehalt.
 
 ## Methode in einfachen Worten
 
-1. Nimm den Durchschnittslohn eines Landes (nominal, je Jahr).
-2. Teile ihn durch den amtlichen Gesamtpreisindex. Ergebnis: amtlicher Reallohn.
-3. Bilde einen zweiten Preisindex nur aus den Alltagsgütern Lebensmittel, Wohnen samt Energie und Verkehr. Die Gewichte dieser drei Gruppen stammen aus dem amtlichen Warenkorb des jeweiligen Landes und werden auf 100 Prozent hochgerechnet. Es werden keine eigenen Gewichte erfunden.
-4. Teile denselben Lohn durch diesen Alltagsindex. Ergebnis: gefühlter Reallohn (Kaufkraft-Reallohn).
+1. Nimm den nominalen Durchschnittslohn eines Landes je Jahr.
+2. Teile ihn durch den amtlichen Gesamtindex der Verbraucherpreise. Ergebnis: amtlicher Reallohn.
+3. Bilde einen Alltagspreisindex nur aus Lebensmitteln, Wohnen samt Energie und Verkehr. Die Gewichte sind die amtlichen Warenkorbanteile des Landes, auf diese drei Gruppen auf 100 Prozent hochgerechnet. Es gibt keine selbst gesetzten Gewichte.
+4. Teile denselben Lohn durch den Alltagsindex. Ergebnis: gefühlter Reallohn.
 5. Die Differenz beider Reihen ist die Lücke zwischen amtlicher und gefühlter Inflation.
-6. Für den Ländervergleich (Deutschland, USA, China) wird zusätzlich in Kaufkraftparitäten umgerechnet, damit Euro, Dollar und Yuan vergleichbar werden. Der Vergleich der Veränderung je Land braucht das nicht, denn Indizes mit gleichem Basisjahr sind schon vergleichbar.
-
-Zweite Kennzahl, anschaulicher: Arbeitsstunden für den Referenz-Warenkorb. Sie ergibt sich aus dem Preis des Alltagskorbs geteilt durch den Stundenlohn. Dafür werden Mietniveaus in Euro je Quadratmeter benötigt, nicht nur Mietindizes (siehe Lücken).
+6. Zur Anschauung wird der Lohn mit der Kaufkraftparität für private Konsumausgaben in internationale Dollar umgerechnet. Die Leistungsgehalt-Rechnung nutzt nur die Indizes.
 
 ## Formel
 
-Für Land c, Jahr t, Basisjahr b:
+Für Land c, Jahr t, Basisjahr b gleich 2013:
 
-- Lohnindex: L(t) = Lohn(c,t) ÷ Lohn(c,b)
-- Gesamtpreisindex: P_amtlich(t) = CPI_gesamt(c,t) ÷ CPI_gesamt(c,b)
-- Alltagspreisindex: P_alltag(t) = Σ g_k · CPI_k(c,t) ÷ CPI_k(c,b) mit k aus {Lebensmittel, Wohnen und Energie, Verkehr} und g_k = Gewicht_k ÷ Σ Gewicht
-- Amtlicher Reallohn: R_amtlich(t) = L(t) ÷ P_amtlich(t)
-- Gefühlter Reallohn: R_alltag(t) = L(t) ÷ P_alltag(t)
-- Lücke: R_alltag(t) ÷ R_amtlich(t) − 1
+- Lohnindex: L(t) = Lohn(t) ÷ Lohn(b) × 100
+- Amtlicher Preisindex: P_amtlich(t) = CPI_gesamt(t) ÷ CPI_gesamt(b) × 100
+- Alltagspreisindex: P_alltag(t) = Σ g_k × CPI_k(t) ÷ CPI_k(b) × 100, mit k aus Lebensmittel, Wohnen samt Energie, Verkehr und g_k = Gewicht_k ÷ Σ Gewicht
+- Amtlicher Reallohn: R_amtlich(t) = L(t) ÷ P_amtlich(t) × 100
+- Gefühlter Reallohn: R_alltag(t) = L(t) ÷ P_alltag(t) × 100
+- Lohn in Kaufkraftparität: Lohn(t) ÷ PPP(t), je Monat durch 12
 
-Der Wohlstandsfaktor im Leistungsgehalt würde dann R_alltag verwenden, die Beteiligungsquote bleibt 1,0.
+Im Leistungsgehalt ist der Wohlstandszuwachs R_alltag(Endjahr) ÷ R_alltag(Eintrittsjahr) − 1, mit Beteiligungsquote 1,0. Dieselbe Reihe schreibt Langzeitprämie und Rente fort. Eintrittsjahre vor 2013 werden auf 2013 gesetzt. Die Reihe endet 2024, dem letzten Jahr, das für alle drei Länder vorliegt. Für die Hauptzahl Deutschland und die Vergleichsspalte Deutschland gilt dieselbe Reihe, einen Reihenwechsel gibt es nicht.
 
-## Quellen und Abdeckung (am 09.12.2026 abgerufen)
+## Quellen und Abdeckung (abgerufen am 09.12.2026)
 
-| Baustein | Quelle | Deutschland | USA | China |
-|---|---|---|---|---|
-| Durchschnittslohn nominal (Vollzeitäquivalent) | OECD Average annual wages, DSD_EARNINGS@AV_AN_WAGE, https://sdmx.oecd.org/public/rest/data/OECD.ELS.SAE,DSD_EARNINGS@AV_AN_WAGE/DEU+USA...... | 2012 bis 2025 | 2012 bis 2025 | nicht enthalten |
-| Durchschnittslohn nominal, Ersatz für China | ILOSTAT DF_EAR_EMTA_SEX_CUR_NB, https://sdmx.ilo.org/rest/data/ILO,DF_EAR_EMTA_SEX_CUR_NB | Reihenbruch 2019 auf 2020 | nur ab 2016 | 2000 bis 2022, Meldungen der Unternehmen, nicht standardisierter Sektor |
-| Nettolohn nach Steuern | Eurostat earn_nt_net (alleinstehend, 100 Prozent Durchschnittsverdienst) | 2000 bis 2025 | über OECD Taxing Wages möglich, noch nicht abgerufen | nicht gefunden |
-| Preisindex gesamt | OECD DSD_PRICES@DF_PRICES_ALL, Ausgabe _T | 2005 bis 2025 | 2005 bis 2024 | 2005 bis 2025 |
-| Preisindex Lebensmittel (CP01) | OECD, gleiche Quelle | ja | ja | ja |
-| Preisindex Wohnen samt Energie (CP04), Verkehr (CP07) | OECD, gleiche Quelle | 2005 bis 2025 | 2010 bis 2024 | nicht enthalten |
-| Warenkorbgewichte je Gruppe | ILOSTAT DF_CPI_NWGT_COI_RT | 2013 bis 2025 | 2013 bis 2023 | nicht enthalten |
-| Mietindex | OECD Analytical house prices, DF_HOUSE_PRICES, Maß RPI | 2010 bis 2026 | 2010 bis 2024 | nicht enthalten (nur Hauspreise HPI und RHP) |
-| Kaufkraftparität privater Konsum | Weltbank PA.NUS.PRVT.PP, https://data.worldbank.org/indicator/PA.NUS.PRVT.PP | 2013 bis 2025 | 2013 bis 2025 | 2013 bis 2025 |
-
-Das Fenster mit belastbarer Datenlage für Deutschland und USA ist 2013 bis 2024. Frühere Mitglieder-Eintrittsjahre wie 1993 bleiben auf den Beginn der Reihe begrenzt, wie bisher im Modul.
-
-## Vorläufige Zahlen (Probe, keine Veröffentlichung)
-
-Veränderung 2013 bis 2024, Lohn nominal durch Preise, in Prozent:
-
-| Land | Nominallohn | Gesamtpreise | Alltagspreise | Reallohn amtlich | Reallohn Alltag |
-|---|---|---|---|---|---|
-| Deutschland | +42,1 | +27,6 | +30,3 | +11,3 | +9,0 |
-| USA | +49,4 | +34,7 | +37,8 | +11,0 | +8,4 |
-
-Zeitraum 2013 bis 2022 (damit China mit ILOSTAT mitgerechnet werden kann):
-
-| Land | Reallohn amtlich | Reallohn Alltag |
+| Baustein | Deutschland und USA | China |
 |---|---|---|
-| Deutschland | +7,8 | +5,0 |
-| USA | +9,9 | +7,5 |
-| China | +68,1 (nur Gesamtpreise) | nicht berechenbar |
+| Durchschnittslohn nominal | OECD, Average annual wages, DSD_EARNINGS@AV_AN_WAGE, 2012 bis 2025, Vollzeitäquivalent, brutto | China Statistical Yearbook, städtische nicht private Einheiten, 2013 bis 2024 (Tabelle 4-11 der Ausgabe 2016 für 2013 und 2014, Tabelle 4-9 der Ausgabe 2025 ab 2015) |
+| Gesamtpreisindex | OECD, DSD_PRICES@DF_PRICES_ALL, Jahresindex, DE 2012 bis 2025, USA 2012 bis 2024 | Jahrbuch Tabelle 5-1 (Ausgabe 2025), Vorjahr gleich 100, zu einer Kette gesetzt |
+| Gruppenindizes (Lebensmittel CP01, Wohnen samt Energie CP04, Verkehr CP07) | OECD, gleiche Quelle | Jahrbuch Tabelle 5-3 der Ausgaben 2014 bis 2025, Gruppen Lebensmittel, Wohnen, Verkehr und Kommunikation, Spalte Gesamtchina |
+| Gewichte | ILOSTAT DF_CPI_NWGT_COI_RT, jüngstes Jahr mit allen drei Gruppen (DE 2025, USA 2023) | Ersatz, siehe unten (Konsumausgaben 2024, Tabelle 6-21 der Ausgabe 2025) |
+| Kaufkraftparität | Weltbank PA.NUS.PRVT.PP, 2012 bis 2025 | gleiche Quelle |
 
-Hinweise zur Probe: Die Gewichte sind die amtlichen Gewichte des letzten verfügbaren Jahres (Deutschland 2025, USA 2023) und werden für die ganze Reihe festgehalten. Eine Kettung mit Jahresgewichten ist im Umsetzungsschritt vorgesehen. Die Chinazahl nutzt Unternehmensmeldungen der ILO und ist nur eine grobe Orientierung. Lebensmittelpreise stiegen in Deutschland 2013 bis 2024 um 47,8 Prozent, Gesamtpreise um 27,6 Prozent.
+Der Abruf für Deutschland und USA läuft mit `npm run fetch:kaufkraft` und landet in `data/raw/kaufkraft/kaufkraft-raw.json` mit Quell-URL, Lizenz und Abrufdatum. China liegt als Handübernahme in `data/manual/cn-nbs.json`. Jeder Wert trägt Ausgabe, Tabelle, Adresse (https://www.stats.gov.cn/sj/ndsj/), Abrufdatum und die Art des Lesens. Die Tabellen sind Bilder, die Werte wurden doppelt gelesen (Texterkennung und Sichtprüfung). Die Kopfzeile der Gesamtindizes stimmt in allen Jahren mit Tabelle 5-1 überein. Die Tabelle 5-3 der Ausgabe 2014 gibt es zusätzlich als Excel, daraus stammen die 2013-Werte mit voller Genauigkeit.
 
-## Lücken
+## Ersatzgewichte für China
 
-1. China, Preise nach Gruppen: OECD, IMF und ILOSTAT liefern für China nur den Gesamtindex und bei der OECD zusätzlich Lebensmittel. Wohnen, Energie und Verkehr fehlen. Das Nationale Statistikamt (data.stats.gov.cn) veröffentlicht acht Gruppen, antwortete von dieser Maschine aber mit HTTP 403.
-2. China, Miete: Kein offener Mietindex gefunden, nur Hauspreise.
-3. China, Lohn: ILOSTAT endet 2022 und beruht auf Unternehmensmeldungen. Der städtische Durchschnittslohn des Nationalen Statistikamts liegt bis 2024 vor, ist aber derzeit nicht abrufbar. Nettolöhne nach Steuern gibt es für China nicht offen als Reihe.
-4. Deutschland: Eine Lohnreihe der ILO hat einen Reihenbruch 2019 auf 2020. Deshalb wird die OECD-Reihe verwendet.
-5. USA: Preisgruppen und Gewichte enden 2024 beziehungsweise 2023. Das letzte Jahr wird dann fortgeschrieben oder der Index endet früher.
-6. Mietniveaus in Euro je Quadratmeter für die Stundenkennzahl liegen offen nur als Index vor, nicht als Niveau. Ohne Niveau bleibt die Stundenkennzahl auf den Index beschränkt.
-7. Median statt Durchschnitt: Offene Medianlohnreihen für alle drei Länder in gleicher Abgrenzung wurden nicht gefunden. Es wird der Durchschnittslohn genutzt und das offen so benannt.
+Das Jahrbuch veröffentlicht keine Warenkorbgewichte der Verbraucherpreise. Ersatz sind die Anteile an den durchschnittlichen Konsumausgaben je Einwohner 2024 (Haushaltsbefragung, Tabelle 6-21): Lebensmittel mit Tabak und Alkohol 8.411 Yuan, Wohnen 6.263 Yuan, Verkehr und Kommunikation 3.976 Yuan. Daraus ergeben sich nach Hochrechnung auf die drei Gruppen 45,1 Prozent, 33,6 Prozent und 21,3 Prozent. Der Preisindex für Lebensmittel (Zeile Lebensmittel) umfasst Tabak und Alkohol nicht, das Gewicht schon. Das ist eine Näherung.
 
-## Optionen für China
+## Gliederungsbruch 2016 in den chinesischen Preisgruppen
 
-- A. Nur Gesamtpreise und Lebensmittel für China zeigen und den Alltagsindex für China als nicht verfügbar kennzeichnen. Schnell umsetzbar, ehrlich, aber ohne den Kern des Vergleichs.
-- B. Die acht NBS-Gruppen und den städtischen Durchschnittslohn einmalig aus den veröffentlichten Jahrbuchtabellen abtippen, mit Quellenseite je Wert. Das ist offen und belegbar, verlangt aber Handarbeit oder einen Abruf aus einem Netz, das die Seite zulässt.
-- C. China im Kaufkraftvergleich weglassen und nur Deutschland und USA mit dem Alltagsindex rechnen, China bleibt beim amtlichen Reallohn bis 2022 mit klarem Hinweis.
+Die Gruppen wurden mit der Ausgabe 2017 (Daten 2016) neu gegliedert, die Gruppe Lebensmittel heißt seitdem Lebensmittel, Tabak und Alkohol. Es werden Zeilen genutzt, die in beiden Gliederungen gleich heißen: Lebensmittel, Wohnen und Verkehr (und Kommunikation). Ein Bruch bleibt trotzdem möglich, vor allem bei Wohnen.
 
-Empfehlung: B, wenn Julian die manuelle Erfassung freigibt, bis dahin C mit Hinweis.
+## Unterschiedliche Lohnbegriffe
 
-## Umsetzungsplan, sobald die Lücken geklärt sind
+- Deutschland und USA: Durchschnittslohn der OECD, Vollzeitäquivalent, brutto, aus den Volkswirtschaftlichen Gesamtrechnungen.
+- China: Durchschnittslohn der Beschäftigten in städtischen nicht privaten Einheiten. Private Betriebe, ländliche und informelle Arbeit sind nicht enthalten. Die Tabelle 4-11 (Ausgabe 2016) heißt noch städtische Einheiten, der Wert 2015 ist in beiden Ausgaben gleich (62.029).
 
-1. scripts/fetch-kaufkraft.mjs holt Löhne, Preisgruppen, Gewichte, Mietindex und Kaufkraftparität und schreibt data/raw/kaufkraft/*.json mit Quelle, Lizenz und Abrufdatum.
-2. config/leistungsgehalt.json bekommt einen Block kaufkraft mit Gruppen, Basisjahr und Reihenkennungen.
-3. scripts/leistung-lib.mjs nutzt R_alltag als Einkommensindex für Wohlstand, Nachwertung und Rente. Der amtliche Reallohn bleibt als Vergleichsreihe sichtbar.
-4. Tests prüfen die Formel an Handrechnungen und die Abdeckung der Jahre.
-5. Methodik-Seite, docs/METHODIK-LEISTUNGSGEHALT.md und README nennen Quelle, Jahre und Grenzen.
+Die Niveaus der Löhne und der Kaufkraftparität sind deshalb nicht streng vergleichbar. Wachstumsraten und Indizes sind besser vergleichbar. Nettolöhne nach Steuern liegen für China nicht offen vor und werden nicht genutzt. Median statt Durchschnitt ist nicht möglich, weil offene Medianreihen in gleicher Abgrenzung für alle drei Länder fehlen.
+
+## Lücken füllen (Interpolation)
+
+Innere Lücken einer Reihe werden mit konstanter Jahresrate zwischen dem letzten früheren und dem nächsten späteren echten Wert gefüllt: Wert(t) = früher × (später ÷ früher) hoch (t − Jahr früher) ÷ n, mit n gleich dem Abstand der beiden echten Jahre. Es gilt für alle Reihen, auch für China und die Gruppenindizes. Lücken am Anfang oder am Ende bleiben leer, es wird nicht extrapoliert. Fehlt eine Vorjahresrate bei China, endet die Kette an dieser Stelle.
+
+Jeder gefüllte Wert ist markiert: in den Daten (`interpolated` mit Methode, beiden Ankerwerten, Ankerjahren und Jahresrate), im Diagramm als hohler Punkt, in der Jahrestabelle als kursive Zeile mit Kreis und im Tooltip. Aktuell wurde kein Wert interpoliert. Die Daten für 2013 bis 2024 sind in allen drei Ländern vollständig.
+
+## Ergebnis 2013 bis 2024
+
+| Land | Reallohn amtlich | Reallohn gefühlt | Lohn je Monat in Kaufkraftparität 2024 |
+|---|---|---|---|
+| Deutschland | +11,3 % | +9,0 % | 6.233 Int.-$ |
+| USA | +11,0 % | +8,4 % | 6.946 Int.-$ |
+| China | +102,1 % | +101,7 % | 2.913 Int.-$ |
+
+In Deutschland stiegen Lebensmittelpreise 2013 bis 2024 um 47,8 Prozent, die Gesamtpreise um 27,6 Prozent. In China liegt der Alltagsindex nahe am Gesamtindex, die Lücke ist klein. Der chinesische Zuwachs ist hoch, weil der Durchschnittslohn dort von niedrigem Niveau aus schnell wuchs.
+
+## Prüfung
+
+- `scripts/kaufkraft-lib.test.mjs` prüft Interpolation, Kettung, Handrechnung und die echten Daten (Abdeckung, keine Lücken in China, Kettung der Jahresraten).
+- `scripts/verify-leistung.py` rechnet die Reihen und das Leistungsgehalt unabhängig vom JavaScript-Kern nach.
+
+## Offene Grenzen
+
+- Die Gewichte sind je Land ein fester Satz des jüngsten Jahres, nicht jährlich gekettet.
+- Mieten stecken nur in der Gruppe Wohnen. Ein getrennter Mietindex für China fehlt.
+- Die USA enden bei den Preisgruppen 2024.

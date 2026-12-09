@@ -1,0 +1,565 @@
+{
+ "_comment": "Handübernahme aus dem China Statistical Yearbook des Nationalen Statistikamts (NBS). Kein Wert ist erfunden oder interpoliert. Tabellen liegen als Bilder vor (Ausgabe 2014 zusätzlich als Excel), Werte wurden zweifach gelesen (Texterkennung und Sichtprüfung).",
+ "source": "National Bureau of Statistics of China, China Statistical Yearbook",
+ "sourceIndexUrl": "https://www.stats.gov.cn/sj/ndsj/",
+ "retrieved": "2026-12-09",
+ "currency": "CNY",
+ "wage": {
+  "title": "Durchschnittlicher Jahreslohn der Beschäftigten in städtischen nicht privaten Einheiten, Yuan nominal",
+  "unit": "CNY je Jahr",
+  "note": "Ausgabe 2016 Tabelle 4-11 heißt \"städtische Einheiten\", Ausgabe 2025 Tabelle 4-9 \"städtische nicht private Einheiten\". Der Überlappungswert 2015 ist identisch (62029). Private Einheiten sind nicht enthalten.",
+  "values": {
+   "2013": {
+    "value": 51483,
+    "edition": 2016,
+    "table": "4-11",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2016/html/0411CH.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2014": {
+    "value": 56360,
+    "edition": 2016,
+    "table": "4-11",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2016/html/0411CH.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2015": {
+    "value": 62029,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2016": {
+    "value": 67569,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2017": {
+    "value": 74318,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2018": {
+    "value": 82413,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2019": {
+    "value": 90501,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2020": {
+    "value": 97379,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2021": {
+    "value": 106837,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2022": {
+    "value": 114029,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2023": {
+    "value": 120698,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2024": {
+    "value": 124110,
+    "edition": 2025,
+    "table": "4-9",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C04-09.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   }
+  }
+ },
+ "cpiTotalYoY": {
+  "title": "Verbraucherpreisindex gesamt, Vorjahr = 100",
+  "values": {
+   "2013": {
+    "value": 102.6,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2014": {
+    "value": 102.0,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2015": {
+    "value": 101.4,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2016": {
+    "value": 102.0,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2017": {
+    "value": 101.6,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2018": {
+    "value": 102.1,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2019": {
+    "value": 102.9,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2020": {
+    "value": 102.5,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2021": {
+    "value": 100.9,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2022": {
+    "value": 102.0,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2023": {
+    "value": 100.2,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   },
+   "2024": {
+    "value": 100.2,
+    "edition": 2025,
+    "table": "5-1",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-01.jpg",
+    "retrieved": "2026-12-09",
+    "readBy": "visual check"
+   }
+  }
+ },
+ "cpiGroupsYoY": {
+  "title": "Preisindex nach Gruppen, Vorjahr = 100, Spalte Gesamtchina (Spalte \"全国\")",
+  "note": "Die Gruppen wurden 2016 neu gegliedert (Ausgabe 2017). Die Zeilen \"食品\" (Lebensmittel), \"居住\" (Wohnen samt Miete, Wasser, Strom, Brennstoffe) und \"交通和通信\" beziehungsweise \"交通通信\" (Verkehr und Kommunikation) tragen in beiden Gliederungen denselben Namen. Es bleibt ein Gliederungsbruch, den die Methodik nennt.",
+  "food": {
+   "2013": {
+    "value": 104.66970226,
+    "edition": 2014,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2014/zk/html/Z0503C.xls",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "xls"
+   },
+   "2014": {
+    "value": 103.1,
+    "edition": 2015,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2015/html/CH0503.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2015": {
+    "value": 102.3,
+    "edition": 2016,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2016/html/0503CH.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2016": {
+    "value": 104.6,
+    "edition": 2017,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2017/html/CH0503.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2017": {
+    "value": 98.6,
+    "edition": 2018,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2018/html/CH0503.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2018": {
+    "value": 101.8,
+    "edition": 2019,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2019/html/C0503.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2019": {
+    "value": 109.2,
+    "edition": 2020,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2020/html/C0503.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2020": {
+    "value": 110.6,
+    "edition": 2021,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2021/html/C05-03.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2021": {
+    "value": 98.6,
+    "edition": 2022,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2022/html/C05-03.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2022": {
+    "value": 102.8,
+    "edition": 2023,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2023/html/C05-03.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2023": {
+    "value": 99.7,
+    "edition": 2024,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2024/html/C05-03.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2024": {
+    "value": 99.4,
+    "edition": 2025,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-03.jpg",
+    "row": "食品",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   }
+  },
+  "housing": {
+   "2013": {
+    "value": 102.79915528,
+    "edition": 2014,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2014/zk/html/Z0503C.xls",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "xls"
+   },
+   "2014": {
+    "value": 102.0,
+    "edition": 2015,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2015/html/CH0503.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2015": {
+    "value": 100.7,
+    "edition": 2016,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2016/html/0503CH.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2016": {
+    "value": 101.6,
+    "edition": 2017,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2017/html/CH0503.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2017": {
+    "value": 102.6,
+    "edition": 2018,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2018/html/CH0503.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2018": {
+    "value": 102.4,
+    "edition": 2019,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2019/html/C0503.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2019": {
+    "value": 101.4,
+    "edition": 2020,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2020/html/C0503.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2020": {
+    "value": 99.6,
+    "edition": 2021,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2021/html/C05-03.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2021": {
+    "value": 100.8,
+    "edition": 2022,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2022/html/C05-03.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2022": {
+    "value": 100.7,
+    "edition": 2023,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2023/html/C05-03.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2023": {
+    "value": 100.0,
+    "edition": 2024,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2024/html/C05-03.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2024": {
+    "value": 100.1,
+    "edition": 2025,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-03.jpg",
+    "row": "居住",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   }
+  },
+  "transport": {
+   "2013": {
+    "value": 99.60524049,
+    "edition": 2014,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2014/zk/html/Z0503C.xls",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "xls"
+   },
+   "2014": {
+    "value": 99.9,
+    "edition": 2015,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2015/html/CH0503.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2015": {
+    "value": 98.3,
+    "edition": 2016,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2016/html/0503CH.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2016": {
+    "value": 98.7,
+    "edition": 2017,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2017/html/CH0503.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2017": {
+    "value": 101.1,
+    "edition": 2018,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2018/html/CH0503.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2018": {
+    "value": 101.7,
+    "edition": 2019,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2019/html/C0503.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2019": {
+    "value": 98.3,
+    "edition": 2020,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2020/html/C0503.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2020": {
+    "value": 96.5,
+    "edition": 2021,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2021/html/C05-03.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2021": {
+    "value": 104.1,
+    "edition": 2022,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2022/html/C05-03.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2022": {
+    "value": 105.2,
+    "edition": 2023,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2023/html/C05-03.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2023": {
+    "value": 97.7,
+    "edition": 2024,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2024/html/C05-03.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   },
+   "2024": {
+    "value": 98.1,
+    "edition": 2025,
+    "table": "5-3",
+    "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C05-03.jpg",
+    "row": "交通和通信 / 交通通信",
+    "retrieved": "2026-12-09",
+    "readBy": "OCR plus visual check"
+   }
+  }
+ },
+ "weights": {
+  "title": "Gewichte: durchschnittliche jährliche Konsumausgaben je Einwohner nach Gruppen, 2024, Yuan",
+  "note": "NBS veröffentlicht keine offiziellen Warenkorbgewichte im Jahrbuch. Ersatz sind die Anteile der Konsumausgaben der Haushalte (Haushaltsbefragung), Gruppe Lebensmittel mit Tabak und Alkohol. Die Anteile werden für drei Gruppen auf 100 Prozent hochgerechnet.",
+  "year": 2024,
+  "edition": 2025,
+  "table": "6-21",
+  "url": "https://www.stats.gov.cn/sj/ndsj/2025/html/C06-21.jpg",
+  "retrieved": "2026-12-09",
+  "readBy": "visual check",
+  "total": 28227,
+  "food": 8411,
+  "clothing": 1521,
+  "housing": 6263,
+  "householdGoods": 1547,
+  "transport": 3976,
+  "education": 3189,
+  "health": 2547,
+  "other": 773
+ },
+ "gaps": []
+}
