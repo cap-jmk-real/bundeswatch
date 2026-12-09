@@ -282,9 +282,9 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
         <>
           <Frame
             title="Leistungsgehalt über die Jahre neben der echten Entschädigung"
-            note="Monatsbeträge je Kalenderjahr, nur Jahre im Amt. Gerechnet mit dem Kern des jeweiligen Jahres, dem heutigen Mindestlohn als Basis und dem Bürgereinkommen bis zu diesem Jahr. Die Langzeitprämie ist der in dem Jahr angelegte, noch nicht gereifte Teil. Die Linie ist die echte Entschädigung nominal im Jahresdurchschnitt, sie fehlt vor 2001."
+            note="Monatsbeträge je Kalenderjahr, nur Jahre im Amt. Gerechnet mit dem Kern des jeweiligen Jahres, dem heutigen Mindestlohn als Basis und dem Bürgereinkommen bis zu diesem Jahr. Jedes Jahr wird das Leistungsgehalt rückblickend zum Jahresende berechnet, die Langzeitprämie ist der bis dahin gereifte Teil. Die Linie ist die echte Entschädigung nominal im Jahresdurchschnitt, sie fehlt vor 2001."
             height={narrow ? 320 : 360}
-            legend={[...componentLegend.slice(0, 5), { key: 'deferred', label: 'Langzeitprämie (angelegt)', color: COMPONENT_COLORS.deferred }, { key: 'official', label: 'Echte Entschädigung (Linie)', color: OFFICIAL }]}
+            legend={[...componentLegend.slice(0, 5), { key: 'deferred', label: 'Langzeitprämie (gereift)', color: COMPONENT_COLORS.deferred }, { key: 'official', label: 'Echte Entschädigung (Linie)', color: OFFICIAL }]}
           >
             <ComposedChart data={points} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
               <CartesianGrid stroke={GRID} strokeDasharray="3 3" />
@@ -292,7 +292,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
               <YAxis tick={AXIS} tickFormatter={eurTick} width={narrow ? 48 : 60} />
               <Tooltip formatter={eurTooltip} labelFormatter={(y) => `Jahr ${y}`} />
               {COMPONENT_KEYS.map((k) => (
-                <Bar key={k} dataKey={k} name={k === 'deferred' ? 'Langzeitprämie (angelegt)' : COMPONENT_LABELS[k]} stackId="t" fill={COMPONENT_COLORS[k]} isAnimationActive={false} />
+                <Bar key={k} dataKey={k} name={k === 'deferred' ? 'Langzeitprämie (gereift)' : COMPONENT_LABELS[k]} stackId="t" fill={COMPONENT_COLORS[k]} isAnimationActive={false} />
               ))}
               <Line dataKey="official" name="Echte Entschädigung" type="stepAfter" stroke={OFFICIAL} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
             </ComposedChart>

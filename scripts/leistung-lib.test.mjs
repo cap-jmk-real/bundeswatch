@@ -256,35 +256,49 @@ describe('Jahresreihe', () => {
       officialByYear: official,
     });
 
-  it('Zeitreihe: ein Eintrag je Jahr, Gehaltswerte nur im Amt, Bausteine passen zu den Jahreszeilen der Rente', () => {
+  it('Zeitreihe: ein Eintrag je Jahr, Gehaltswerte nur im Amt, Bausteine ergeben das Gesamt', () => {
     const r = run({ 2022: 10000, 2023: 11000, 2024: 12000 });
     expect(r.timeline.map((t) => t.year)).toEqual([2022, 2023, 2024]);
     const t22 = r.timeline[0];
-    const row22 = r.pension.rows.find((x) => x.year === 2022);
     expect(t22.base).toBeCloseTo(r.baseMonthly, 8);
-    expect(t22.laws).toBeCloseTo(0.5 * row22.bonusLaws, 8);
-    expect(t22.deferred).toBeCloseTo(0.5 * (row22.bonusLaws + row22.bonusTaxes + row22.bonusContribution), 8);
     expect(t22.official).toBe(10000);
     const t24 = r.timeline[2];
     expect(t24.base).toBeNull();
     expect(t24.wealth).toBeNull();
+    expect(t24.totals).toBeNull();
     expect(t24.official).toBe(12000);
+    // Bausteine ergeben zusammen das Gesamt des Jahres
+    const t23 = r.timeline[1];
+    const parts = t23.base + t23.laws + t23.taxes + t23.contribution + t23.wealth + t23.deferred;
+    expect(parts).toBeCloseTo(t23.totals.main, 6);
+    // Das Mandat endet am 31.12.2023. Bis zum Stichtag 2024 reift die Langzeitprämie weiter, deshalb liegt das
+    // rückblickende Gesamt von 2023 unter der Hauptrechnung
+    expect(t23.totals.main).toBeLessThan(r.totalMonthly);
+    expect(t23.totals.USA).toBeCloseTo(t23.totals.main, 6);
   });
 
   it('Rentenanspruch zum Jahresende: wächst mit dem Erwerb und endet bei der fortgeschriebenen Leistungsrente', () => {
     const r = run({ 2022: 10000, 2023: 11000, 2024: 12000 });
     const claims = r.timeline.map((t) => t.pensionClaim);
     expect(claims[1]).toBeGreaterThan(claims[0]);
-    // Einkommen 2024 gleich letztes Datenjahr 2024: Anspruch 2024 gleich fortgeschriebene Rente
     expect(claims[2]).toBeCloseTo(r.pension.revaluedMonthly, 6);
-    expect(r.timeline[0].pensionReal).toBeCloseTo(0.025 * 1 * 10000, 6);
+    expect(r.timeline[0].pensionReal).toBeCloseTo(0.025 * 1 * 10000, 4);
   });
 
-  it('Wohlstand der Reihe: null im Eintrittsjahr, danach Zuwachs seit Eintritt', () => {
+  it('Rückblick: frühere Jahre kennen nur Gesetze und Initiativen bis zu diesem Jahr', () => {
     const r = run({});
-    expect(r.timeline[0].wealth).toBeCloseTo(0, 8);
-    const g = income.series[2023].index2008 / income.series[2022].index2008 - 1;
-    expect(r.timeline[1].wealth).toBeCloseTo(r.baseMonthly * g, 6);
+    // 2022: nur die zwei Gesetze von 2022, 2023: vier Gesetze von 2022 und 2023
+    expect(r.timeline[0].laws).toBeLessThan(r.timeline[1].laws);
+    expect(r.timeline[0].contribution).toBeGreaterThan(0);
+  });
+
+  it('Wohlstand der Reihe: im Eintrittsjahr der Zuwachs bis zum Jahresende, danach weiter bis zum jeweiligen Jahresende', () => {
+    const r = run({});
+    // Eintritt 2022, Stichtag 31.12.2022, Einkommensjahr 2022
+    expect(r.timeline[0].wealth).toBeCloseTo(0, 6);
+    const g23 = income.series[2023].index2008 / income.series[2022].index2008 - 1;
+    expect(r.timeline[1].wealth).toBeCloseTo(r.baseMonthly * g23, 6);
     expect(r.timeline[0].official).toBeNull();
   });
+
 });

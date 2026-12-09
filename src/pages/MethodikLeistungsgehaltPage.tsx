@@ -211,8 +211,9 @@ export function MethodikLeistungsgehaltPage() {
         <h3>Diagramme</h3>
         <p>
           Die Balken-, Torten- und Zeitreihendiagramme zeigen nur berechnete Werte aus diesen Daten. In der Zeitreihe
-          wird je Jahr im Amt mit dem Kern des Jahres gerechnet (wie bei der Rente), mit dem heutigen Mindestlohn als
-          Basis und dem Bürgereinkommen bis zu diesem Jahr. Die Linie der echten Entschädigung ist nominal und der
+          wird für jedes Jahr im Amt das Leistungsgehalt rückblickend zum Jahresende berechnet, mit dem heutigen
+          Mindestlohn als Basis und dem Bürgereinkommen bis zu diesem Jahr. Nur Gesetze und Initiativen bis zu diesem
+          Zeitpunkt zählen. Die Linie der echten Entschädigung ist nominal und der
           Jahresdurchschnitt der jeweils gültigen Stufen, vor 2001 fehlt sie. Beide Größen sind deshalb nicht
           inflationsbereinigt gegeneinander gestellt. Quellen der Entschädigungsstufen:
         </p>
@@ -225,6 +226,16 @@ export function MethodikLeistungsgehaltPage() {
             </li>
           ))}
         </ul>
+
+        <h3>Verteilung auf der Startseite</h3>
+        <p>
+          Die Startseite zeigt die Verteilung des hypothetischen Leistungsgehalts über alle Mitglieder der gewählten
+          Wahlperiode. Der Ist-Zustand ist ein Histogramm in Euro-Klassen für Deutschland, USA und China nebeneinander,
+          mit der echten Entschädigung als gestrichelter Linie. Dazu kommen je Land Median, kleinster und größter Wert
+          und der Anteil unter und über der echten Entschädigung. Die Zeitreihe zeigt je Kalenderjahr den Median und das
+          Band vom 10. bis zum 90. Perzentil für die drei Länder, gezählt werden nur Mitglieder, die in diesem Jahr im Amt
+          waren. Die Jahreswerte sind rückblickend zum Jahresende berechnet.
+        </p>
 
         <h3>Grenzen und Vorbehalte</h3>
         <ul>

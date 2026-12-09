@@ -459,3 +459,40 @@ table.data-table tbody tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Verteilung auf der Startseite */
+.dist-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.dist-dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem 0.75rem;
+  margin: 0.5rem 0 0.6rem;
+  font-size: 0.9rem;
+}
+
+.dist-dl dt {
+  color: var(--ink-muted);
+}
+
+.dist-dl dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.chart-axis-note {
+  font-size: 0.82rem;
+}
+
+@media (max-width: 760px) {
+  .dist-stats {
+    grid-template-columns: 1fr;
+  }
+}

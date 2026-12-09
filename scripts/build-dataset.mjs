@@ -385,6 +385,10 @@ async function buildPeriod(
           t.deferred == null ? null : Math.round(t.deferred * 100) / 100,
           Math.round(t.pensionClaim * 100) / 100,
           t.pensionReal == null ? null : Math.round(t.pensionReal * 100) / 100,
+          t.totals ? Math.round(t.totals.main * 100) / 100 : null,
+          t.totals?.DE == null ? null : Math.round(t.totals.DE * 100) / 100,
+          t.totals?.USA == null ? null : Math.round(t.totals.USA * 100) / 100,
+          t.totals?.CN == null ? null : Math.round(t.totals.CN * 100) / 100,
         ]),
         contributions: (leistungCtx.contrib[String(pol.id)] ?? []).map((c) => [
           c.id,
