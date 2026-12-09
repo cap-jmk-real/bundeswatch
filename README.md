@@ -1,6 +1,6 @@
 # Bundeswatch
 
-Hypothetisches Satire-Dashboard von **Julian M. Kleber**: Es zeigt, wie die monatliche Abgeordnetenentschädigung und die Altersentschädigung aussehen *könnten*, wenn sie an der Teilnahme an **namentlichen Bundestagsabstimmungen** ausgerichtet wären. In Wirklichkeit gilt das nicht — siehe den Disclaimer auf der Website.
+Hypothetisches Dashboard von **Julian M. Kleber**: Es zeigt, wie die monatliche Abgeordnetenentschädigung und die Altersentschädigung aussehen *könnten*, wenn sie an der Teilnahme an **namentlichen Bundestagsabstimmungen** ausgerichtet wären. In Wirklichkeit gilt das nicht — siehe den Disclaimer auf der Website.
 
 **Live (geplant):** [bundeswatch.d3bu7.com](https://bundeswatch.d3bu7.com)
 
@@ -19,9 +19,9 @@ Hypothetisches Satire-Dashboard von **Julian M. Kleber**: Es zeigt, wie die mona
 | Abgeordnetenentschädigung (§ 11 AbgG) | 11.833,47 €/Monat | 01.07.2025 | [BT-Drs. 21/440](https://www.bundestag.de/dokumente/textarchiv/2025/kw24-de-abgeordnetenentschaedigung-1086824) |
 | Kostenpauschale (nur Info) | 5.467,27 €/Monat | 01.07.2025 | [mitmischen.de](https://www.mitmischen.de/wissen/lexikon/a/abgeordnetenentschaedigung) |
 
-## Leistungsgehalt (Satire)
+## Leistungsgehalt
 
-Zusätzlich gibt es das Satire-Modul **Leistungsgehalt** unter `/leistungsgehalt`: Mindestlohn als Basis, dazu beschlossene Gesetze und Steuerbilanz im eigenen Amtszeitraum (unabhängig vom Stimmverhalten), ein eigener Beitrag aus mitinitiierten Vorschlägen (Regierung und Opposition gleich), reales Bürgereinkommen, eine Langzeitprämie und eine mitwachsende Leistungsrente, jeweils mit Vergleichsspalten für USA und China. Formel, Quellen und Grenzen: [docs/METHODIK-LEISTUNGSGEHALT.md](docs/METHODIK-LEISTUNGSGEHALT.md). Alle Ansichten tragen den Hinweis „Satire. Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.“ Auf der Startseite zeigt ein eigener Abschnitt die Verteilung des hypothetischen Leistungsgehalts über alle Mitglieder (Histogramm im Ist-Zustand und Zeitreihe mit Median und P10 bis P90 Band) für Deutschland, USA und China, jeweils gegen die echte Entschädigung.
+Zusätzlich gibt es das Modul **Leistungsgehalt** unter `/leistungsgehalt`: Mindestlohn als Basis, dazu beschlossene Gesetze und Steuerbilanz im eigenen Amtszeitraum (unabhängig vom Stimmverhalten), ein eigener Beitrag aus mitinitiierten Vorschlägen (Regierung und Opposition gleich), reales Bürgereinkommen, eine Langzeitprämie und eine mitwachsende Leistungsrente, jeweils mit Vergleichsspalten für USA und China. Formel, Quellen und Grenzen: [docs/METHODIK-LEISTUNGSGEHALT.md](docs/METHODIK-LEISTUNGSGEHALT.md). Alle Ansichten tragen den Hinweis „Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.“ Auf der Startseite zeigt ein eigener Abschnitt die Verteilung des hypothetischen Leistungsgehalts über alle Mitglieder (Histogramm im Ist-Zustand und Zeitreihe mit Median und P10 bis P90 Band) für Deutschland, USA und China, jeweils gegen die echte Entschädigung.
 
 ```bash
 npm run fetch:dip      # DIP-Drucksachen (braucht DIP_API_KEY, öffentlicher Schlüssel des Bundestags)

@@ -1,7 +1,7 @@
 /**
- * Rechenkern des Satire-Moduls "Leistungsgehalt". Reine Funktionen, keine Dateizugriffe.
+ * Rechenkern des Moduls "Leistungsgehalt". Reine Funktionen, keine Dateizugriffe.
  * Formel und Parameter: docs/METHODIK-LEISTUNGSGEHALT.md und config/leistungsgehalt.json.
- * Alles hypothetisch, Satire, keine Bewertung realer Leistung.
+ * Alles hypothetisch, keine Bewertung realer Leistung.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;

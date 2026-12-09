@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Legt für die Leistungsgehalt-Seiten eigene index.html mit passenden Meta- und OG-Angaben an,
- * damit Vorschauen (Messenger, Suchmaschinen) ohne JavaScript den Satirehinweis zeigen.
+ * damit Vorschauen (Messenger, Suchmaschinen) ohne JavaScript den Hinweis zeigen.
  * nginx liefert sie über try_files $uri/ aus, die SPA übernimmt danach das Routing.
  */
 import fs from 'node:fs/promises';
@@ -9,18 +9,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
-const SATIRE = 'Satire. Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.';
+const HINWEIS = 'Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.';
 
 const pages = [
   {
     dir: 'leistungsgehalt',
-    title: 'Leistungsgehalt (Satire) | Bundeswatch',
-    description: `${SATIRE} Wie hoch wäre das Gehalt von Bundestagsabgeordneten, wenn es beim Mindestlohn beginnt und nach beschlossenen Gesetzen, Steuern und dem realen Einkommen der Bürger wächst?`,
+    title: 'Leistungsgehalt | Bundeswatch',
+    description: `${HINWEIS} Wie hoch wäre das Gehalt von Bundestagsabgeordneten, wenn es beim Mindestlohn beginnt und nach beschlossenen Gesetzen, Steuern und dem realen Einkommen der Bürger wächst?`,
   },
   {
     dir: 'leistungsgehalt/methodik',
-    title: 'Methodik Leistungsgehalt (Satire) | Bundeswatch',
-    description: `${SATIRE} Offene Formel, Quellen und Grenzen des Leistungsgehalt-Gedankenspiels.`,
+    title: 'Methodik Leistungsgehalt | Bundeswatch',
+    description: `${HINWEIS} Offene Formel, Quellen und Grenzen des Leistungsgehalt-Gedankenspiels.`,
   },
 ];
 

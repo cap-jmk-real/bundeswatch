@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Hypothetisches Satire-Dashboard zur Anwesenheit im Bundestag (Proxy: namentliche Abstimmungen)",
+  "description": "Hypothetisches Dashboard zur Anwesenheit im Bundestag (Proxy: namentliche Abstimmungen)",
   "scripts": {
     "fetch:data": "node scripts/fetch-data.mjs",
     "build:data": "node scripts/build-dataset.mjs",

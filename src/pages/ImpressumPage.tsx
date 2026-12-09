@@ -12,7 +12,7 @@ export function ImpressumPage() {
         <strong>TODO:</strong> Verantwortliche Person für den Inhalt nach § 18 Abs. 2 MStV.
       </p>
       <p className="muted">
-        Projekt: Bundeswatch, Julian M. Kleber. Satire-Dashboard, keine amtliche Seite des Deutschen Bundestages.
+        Projekt: Bundeswatch, Julian M. Kleber. Hypothetisches Dashboard, keine amtliche Seite des Deutschen Bundestages.
       </p>
     </section>
   );
