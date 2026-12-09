@@ -9,6 +9,8 @@ import {
   totalMembershipYears,
 } from './membership-lib.mjs';
 import { readVotesArchive } from './raw-io.mjs';
+import { computeLeistung, mindestlohnAt } from './leistung-lib.mjs';
+import { classifyPoll } from './poll-classify.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -16,6 +18,64 @@ const RAW = path.join(ROOT, 'data', 'raw');
 const OUT_PUBLIC = path.join(ROOT, 'public', 'data');
 const CONFIG = path.join(ROOT, 'config', 'compensation.json');
 const PERIODS_CONFIG = path.join(ROOT, 'config', 'periods.json');
+const LEISTUNG_CONFIG = path.join(ROOT, 'config', 'leistungsgehalt.json');
+const TAX_CONFIG = path.join(ROOT, 'config', 'tax-classification.json');
+const OVERRIDES_CONFIG = path.join(ROOT, 'config', 'poll-overrides.json');
+const DIP_DIR = path.join(RAW, 'dip');
+const INCOME_FILE = path.join(RAW, 'income', 'real-income-de.json');
+
+async function readJsonOr(file, fallback) {
+  try {
+    return JSON.parse(await fs.readFile(file, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+const VOTE_CODE = { yes: 'j', no: 'n', abstain: 'e', no_show: 'x' };
+
+/** Sammelt Einordnung aller Abstimmungen und die Stimmen je Politiker über alle Wahlperioden. */
+async function buildLeistungContext(periodsCfg) {
+  const dip = {
+    drucksachen: await readJsonOr(path.join(DIP_DIR, 'drucksachen.json'), {}),
+    vorgaenge: await readJsonOr(path.join(DIP_DIR, 'vorgaenge.json'), {}),
+  };
+  const overrides = await readJsonOr(OVERRIDES_CONFIG, { polls: {} });
+  const taxMap = await readJsonOr(TAX_CONFIG, { polls: {} });
+  const classified = new Map();
+  const recordsByPolitician = new Map();
+
+  for (const p of periodsCfg.periods) {
+    const dir = path.join(RAW, `period-${p.id}`);
+    const polls = JSON.parse(await fs.readFile(path.join(dir, 'polls.json'), 'utf8'));
+    const details = JSON.parse(await fs.readFile(path.join(dir, 'mandate-details.json'), 'utf8'));
+    const votes = await readVotesArchive(dir);
+    const dateByPoll = new Map();
+    for (const poll of polls) {
+      classified.set(poll.id, classifyPoll(poll, dip, overrides, taxMap));
+      dateByPoll.set(poll.id, poll.field_poll_date);
+    }
+    for (const v of votes) {
+      const meta = classified.get(v.poll?.id);
+      if (!meta?.counted) continue;
+      const polId = details[String(v.mandate?.id)]?.politicianId;
+      if (!polId) continue;
+      let arr = recordsByPolitician.get(polId);
+      if (!arr) {
+        arr = [];
+        recordsByPolitician.set(polId, arr);
+      }
+      arr.push({ pollId: v.poll.id, date: dateByPoll.get(v.poll.id), vote: v.vote });
+    }
+  }
+  const pollMeta = new Map(
+    [...classified.values()].map((c) => [
+      c.id,
+      { counted: c.counted, taxDirection: c.taxDirection },
+    ]),
+  );
+  return { classified, pollMeta, recordsByPolitician };
+}
 
 function isPresent(vote) {
   return vote === 'yes' || vote === 'no' || vote === 'abstain';
@@ -45,6 +105,65 @@ function referenceDateForPeriod(periodId, legislatureMeta) {
   return new Date();
 }
 
+function leistungSummary(ctx, members, compensation) {
+  const { cfg, income, classified } = ctx;
+  const buckets = new Map();
+  for (const m of members) {
+    if (!m.leistung) continue;
+    const key = m.faction || m.party;
+    const b = buckets.get(key) ?? { faction: key, n: 0, total: 0, law: 0 };
+    b.n += 1;
+    b.total += m.leistung.totalMonthly;
+    b.law += m.leistung.lawShare;
+    buckets.set(key, b);
+  }
+  const factionStats = [...buckets.values()]
+    .map((b) => ({
+      faction: b.faction,
+      count: b.n,
+      avgTotalMonthly: b.total / b.n,
+      avgLawShare: b.law / b.n,
+    }))
+    .sort((a, b) => b.avgTotalMonthly - a.avgTotalMonthly);
+  const all = members.filter((m) => m.leistung);
+  const avgTotal = all.reduce((s, m) => s + m.leistung.totalMonthly, 0) / (all.length || 1);
+  return {
+    label: cfg.label,
+    asOf: ctx.asOf.toISOString().slice(0, 10),
+    minimumWage: ctx.minimumWage,
+    weights: cfg.weights,
+    wealthParticipation: cfg.wealth.participation,
+    longTerm: cfg.longTerm,
+    pension: cfg.pension,
+    income: {
+      title: income.title,
+      indicator: income.indicator,
+      source: income.source,
+      doi: income.doi,
+      licence: income.licence,
+      eurostatUpdated: income.eurostatUpdated,
+      fetchDate: income.fetchDate,
+      firstYear: income.firstYear,
+      lastYear: income.lastYear,
+      lastIndex: income.series[String(income.lastYear)].index2008,
+      lastProvisional: income.series[String(income.lastYear)].provisional,
+    },
+    mindestlohnSources: cfg.mindestlohn.sources,
+    mindestlohnNote: cfg.mindestlohn.note,
+    officialPay: {
+      monthlyEur: compensation.abgeordnetenentschaedigungMonthlyEur,
+      validFrom: compensation.validFrom,
+      sources: compensation.sources,
+    },
+    polls: {
+      lawsCounted: [...classified.values()].filter((c) => c.counted).length,
+      taxCounted: [...classified.values()].filter((c) => c.taxDirection).length,
+    },
+    avgTotalMonthly: avgTotal,
+    factionStats,
+  };
+}
+
 async function buildPeriod(
   periodId,
   periodMeta,
@@ -52,6 +171,7 @@ async function buildPeriod(
   legislatureMeta,
   compensation,
   manifest,
+  leistungCtx,
 ) {
   const dir = path.join(RAW, `period-${periodId}`);
   const polls = JSON.parse(
@@ -110,6 +230,7 @@ async function buildPeriod(
 
   const members = [];
   const timelines = {};
+  const leistungDetail = {};
   const entsch = compensation.abgeordnetenentschaedigungMonthlyEur;
   const { ratePerYear, maxRate } = compensation.pension;
 
@@ -150,6 +271,60 @@ async function buildPeriod(
       a.date.localeCompare(b.date),
     );
 
+    let leistung = null;
+    if (leistungCtx) {
+      const l = computeLeistung({
+        records: leistungCtx.recordsByPolitician.get(pol.id) ?? [],
+        pollMeta: leistungCtx.pollMeta,
+        mandates: hist,
+        legislatureMeta,
+        asOf: leistungCtx.asOf,
+        cfg: leistungCtx.cfg,
+        income: leistungCtx.income,
+      });
+      leistung = {
+        baseMonthly: l.baseMonthly,
+        entryYear: l.entryYear,
+        wealthFromYear: l.wealth.fromYear,
+        wealthToYear: l.wealth.toYear,
+        wealthGrowth: l.wealth.growth,
+        wealthClamped: l.wealth.clampedToSeriesStart,
+        lawN: l.lawN,
+        lawYes: l.lawYes,
+        lawShare: l.lawShare,
+        taxN: l.taxN,
+        taxScore: l.taxScore,
+        bonusLaws: l.bonusLaws,
+        bonusTaxes: l.bonusTaxes,
+        wealthBonus: l.wealthBonus,
+        immediateMonthly: l.immediateMonthly,
+        deferredMatured: l.deferredMatured,
+        deferredLocked: l.deferredLocked,
+        totalMonthly: l.totalMonthly,
+        pensionYears: l.pension.yearsInOffice,
+        pensionRate: l.pension.rate,
+        pensionFlatMonthly: l.pension.flatMonthly,
+        pensionRevaluedMonthly: l.pension.revaluedMonthly,
+      };
+      leistungDetail[slug] = {
+        rows: l.pension.rows.map((r) => [
+          r.year,
+          Number(r.fraction.toFixed(4)),
+          r.lawN,
+          Number(r.lawShare.toFixed(4)),
+          r.taxN,
+          Number(r.taxScore.toFixed(4)),
+          Number(r.core.toFixed(2)),
+          Number(r.accrual.toFixed(2)),
+          Number(r.factor.toFixed(4)),
+          Number(r.revalued.toFixed(2)),
+        ]),
+        votes: (leistungCtx.recordsByPolitician.get(pol.id) ?? [])
+          .map((r) => [r.pollId, VOTE_CODE[r.vote] ?? 'x'])
+          .sort((a, b) => a[0] - b[0]),
+      };
+    }
+
     members.push({
       id: pol.id,
       mandateId: mid,
@@ -170,6 +345,7 @@ async function buildPeriod(
       actualPensionMonthly: entsch * fullPensionRate,
       hypotheticalPensionMonthly: entsch * hypoPensionRate,
       profileUrl: pol.abgeordnetenwatch_url,
+      leistung,
     });
     timelines[slug] = timeline;
   }
@@ -232,6 +408,7 @@ async function buildPeriod(
       },
       sources: compensation.sources,
     },
+    leistung: leistungCtx ? leistungSummary(leistungCtx, members, compensation) : null,
     overview: {
       avgAttendance,
       totalHypotheticalMonthlySavings: totalSavings,
@@ -251,6 +428,12 @@ async function buildPeriod(
     path.join(outDir, 'timelines.json'),
     JSON.stringify(timelines),
   );
+  if (leistungCtx) {
+    await fs.writeFile(
+      path.join(outDir, 'leistung-detail.json'),
+      JSON.stringify(leistungDetail),
+    );
+  }
 
   return {
     periodId,
@@ -276,6 +459,59 @@ async function main() {
     (manifest.legislaturePeriods ?? []).map((p) => [p.id, p]),
   );
 
+  const incomeData = await readJsonOr(INCOME_FILE, null);
+  const cfgL = await readJsonOr(LEISTUNG_CONFIG, null);
+  let leistungCtx = null;
+  if (incomeData && cfgL) {
+    const base = await buildLeistungContext(periodsCfg);
+    const asOf = new Date(`${manifest.fetchDate}T00:00:00Z`);
+    leistungCtx = {
+      ...base,
+      cfg: cfgL,
+      income: incomeData,
+      asOf,
+      minimumWage: mindestlohnAt(cfgL, asOf),
+    };
+    const polls = [...base.classified.values()]
+      .filter((c) => c.kind === 'gesetz')
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((c) => ({
+        id: c.id,
+        date: c.date,
+        label: c.label,
+        accepted: c.accepted,
+        adopted: c.adopted,
+        counted: c.counted,
+        reason: c.reason,
+        vorgangTitel: c.vorgangTitel,
+        beratungsstand: c.beratungsstand,
+        inkrafttreten: c.inkrafttreten,
+        dipUrl: c.dipUrl,
+        url: c.url,
+        tax: c.tax
+          ? {
+              direction: c.tax.direction,
+              steuerart: c.tax.steuerart,
+              fullYearEffectMioEur: c.tax.fullYearEffectMioEur,
+              drucksache: c.tax.drucksache,
+              source: c.tax.source,
+              note: c.tax.note,
+            }
+          : null,
+      }));
+    await fs.mkdir(OUT_PUBLIC, { recursive: true });
+    await fs.writeFile(
+      path.join(OUT_PUBLIC, 'leistung-polls.json'),
+      JSON.stringify(polls),
+    );
+    const notLaw = [...base.classified.values()].filter((c) => c.kind !== 'gesetz').length;
+    console.log(
+      `Leistungsgehalt: ${polls.length} Gesetzesabstimmungen, ${polls.filter((x) => x.counted).length} beschlossen und gezählt, ${polls.filter((x) => x.tax).length} steuerlich eingeordnet, ${notLaw} Nicht-Gesetze`,
+    );
+  } else {
+    console.warn('Leistungsgehalt übersprungen: Einkommensreihe oder Konfiguration fehlt.');
+  }
+
   const built = [];
   for (const p of periodsCfg.periods) {
     built.push(
@@ -286,6 +522,7 @@ async function main() {
         legislatureMeta,
         compensation,
         manifest,
+        leistungCtx,
       ),
     );
   }

@@ -1,0 +1,17 @@
+{
+  "note": "Manuelle Korrekturen der automatischen Einordnung (scripts/poll-classify.mjs). Jeder Eintrag braucht eine Begründung.",
+  "polls": {
+    "4645": {
+      "kind": "gesetz",
+      "vorgangId": "285555",
+      "vorgangTitel": "Gesetz zur Änderung des Grundgesetzes (Artikel 87a)",
+      "beratungsstand": "Verkündet",
+      "reason": "In der abgeordnetenwatch-Beschreibung sind keine Drucksachen verlinkt. Der Vorgang wurde im DIP über den Titel gefunden und ist verkündet.",
+      "url": "https://dip.bundestag.de/vorgang/-/285555"
+    },
+    "4864": {
+      "exclude": true,
+      "reason": "Einigungsvorschlag zum Bürgergeld-Gesetz. Das Gesetz zählt bereits über die Abstimmung 4826, sonst würde es doppelt gezählt."
+    }
+  }
+}

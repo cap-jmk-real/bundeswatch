@@ -1,0 +1,52 @@
+{
+  "label": "Satire. Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.",
+  "mindestlohn": {
+    "hourlyEur": [
+      { "validFrom": "2026-01-01", "eur": 13.9 },
+      { "validFrom": "2027-01-01", "eur": 14.6 }
+    ],
+    "fullTimeHoursPerWeek": 40,
+    "weeksPerYear": 52,
+    "note": "Vollzeitäquivalent: 40 Wochenstunden × 52 Wochen ÷ 12 Monate = 173,33 Stunden je Monat. Derselbe Faktor (130/3 Stunden für 10 Wochenstunden, mal 4) liegt der Geringfügigkeitsgrenze nach § 8 Abs. 1a SGB IV zugrunde.",
+    "sources": [
+      {
+        "title": "MiLoV5, Fünfte Mindestlohnanpassungsverordnung (BGBl. 2025 I Nr. 268): 13,90 € ab 01.01.2026, 14,60 € ab 01.01.2027",
+        "url": "https://www.gesetze-im-internet.de/milov5/BJNR10C0A0025.html"
+      },
+      {
+        "title": "BMAS, Der gesetzliche Mindestlohn: ein Überblick",
+        "url": "https://www.bmas.de/DE/Arbeit/Arbeitsrecht/Mindestlohn/Informationen-zum-Mindestlohn/informationen-zum-mindestlohn-deutsch.html"
+      }
+    ]
+  },
+  "weights": {
+    "laws": 0.6,
+    "taxes": 0.4,
+    "note": "Normative Setzung des Projekts, keine Messgröße. Bei lauter Ja-Stimmen zu beschlossenen Gesetzen ergibt sich ein Aufschlag von 60 % auf den Mindestlohn, bei vollständig steuerentlastender Bilanz weitere 40 %, bei vollständig steuererhöhender Bilanz minus 40 %."
+  },
+  "wealth": {
+    "participation": 1.0,
+    "note": "Beteiligungsquote am realen Einkommenszuwachs der Bürger seit Mandatsbeginn. 1,0 heißt: Steigt das reale Einkommen um x %, steigt die Basis um x %, sinkt es, sinkt die Basis um x %."
+  },
+  "longTerm": {
+    "deferredShare": 0.5,
+    "maturityYears": 5,
+    "note": "Die Hälfte des Gesetzes- und Steuerbonus (oder -malus) wird nicht sofort angerechnet, sondern als Langzeitprämie geführt. Jede einzelne Abstimmung reift linear über 5 Jahre. Der gereifte Teil wird mit der realen Einkommensentwicklung der Bürger seit der Abstimmung fortgeschrieben."
+  },
+  "pension": {
+    "ratePerYear": 0.025,
+    "maxRate": 0.65,
+    "legalReference": "§ 20 AbgG: 2,5 % je Mitgliedsjahr, höchstens 65 %",
+    "note": "Hypothetische Leistungsrente: Jedes Mandatsjahr erwirbt 2,5 % des Leistungsgehalt-Kerns dieses Jahres (Mindestlohn mit Gesetzes- und Steueraufschlag der Abstimmungen des Jahres). Der erworbene Anspruch wird jährlich mit der realen Einkommensentwicklung der Bürger fortgeschrieben, während und nach der Amtszeit, nach oben und nach unten.",
+    "sources": [
+      {
+        "title": "Abgeordnetengesetz § 20 (Altersentschädigung)",
+        "url": "https://www.gesetze-im-internet.de/abgg/__20.html"
+      }
+    ]
+  },
+  "compensationOfficial": {
+    "validFrom": "2026-07-01",
+    "note": "Die Entschädigung nach § 11 AbgG folgt dem Nominallohnindex und wird jedes Jahr zum 1. Juli angepasst. Aktueller Wert siehe config/compensation.json."
+  }
+}
