@@ -1,5 +1,5 @@
 {
-  "fetchDate": "2026-12-08",
+  "fetchDate": "2026-12-09",
   "apiBase": "https://api.abgeordnetenwatch.de/api/v2",
   "licence": "CC0 1.0",
   "defaultPeriodId": 161,
@@ -7,11 +7,10 @@
     "132": {
       "periodId": 132,
       "wahlperiode": 20,
-      "label": "20. Wahlperiode (2021–2025)",
       "polls": 162,
       "votes": 119868,
       "mandates": 733,
-      "apiPollTotal": 162
+      "cached": true
     },
     "161": {
       "periodId": 161,
