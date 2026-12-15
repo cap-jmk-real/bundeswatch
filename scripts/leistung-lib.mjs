@@ -291,8 +291,11 @@ export function computeLeistung({
   series,
   officialByYear,
   realWage = null,
+  realWageByCountry = null,
   withTimeline = true,
 }) {
+  // Reallohn-Regel je Land: Deutschland nutzt Destatis, USA die BLS-Reihe, China die NBS-Reihe.
+  const rwFor = (key) => (realWageByCountry && realWageByCountry[key]) || realWage;
   const ml = mindestlohnAt(cfg, asOf);
   const B = ml.monthlyEur;
   const asOfYear = asOf.getUTCFullYear();
@@ -368,7 +371,7 @@ export function computeLeistung({
   const capScale =
     totalFraction * ratePerYear > maxRate ? maxRate / (totalFraction * ratePerYear) : 1;
 
-  const pensionFor = (inc) => {
+  const pensionFor = (inc, rw = realWage) => {
     const rows = [];
     let flat = 0;
     let revalued = 0;
@@ -396,7 +399,7 @@ export function computeLeistung({
       // Jahreswert wie ein Fenster aus lauter gleichen Jahren: Punkte des Jahres × Jahre des Referenzfensters
       const cY = contributionShare((cByYear.get(y) ?? 0) * (cfg.contribution.windowYears ?? 1), cfg);
       // Reallohn-Regel je Jahr: in Jahren mit steigendem Reallohn ist die Basis des Kerns die echte Entschädigung
-      const ruleY = realWageRuleForYear(y, realWage, officialByYear, B);
+      const ruleY = realWageRuleForYear(y, rw, officialByYear, B);
       const core = ruleY.base + B * (w.outcomeLaws * lawY + w.outcomeTaxes * taxY + w.contribution * cY);
       const accrual = ratePerYear * f * core * capScale;
       const factor = revaluationFactor(inc, y);
@@ -437,10 +440,14 @@ export function computeLeistung({
     if (!inc) continue;
     const wg = wealthGrowth(inc, entryYear);
     const dfr = deferredFor(inc);
-    const pen = pensionFor(inc);
+    const rwC = rwFor(key);
+    const ruleC = realWageRuleForYear(asOfYear, rwC, officialByYear, B);
+    const pen = pensionFor(inc, rwC);
     const Wc = B * cfg.wealth.participation * wg.growth;
-    const imm = base + (1 - delta) * (L + T + C) + Wc;
+    const imm = ruleC.base + (1 - delta) * (L + T + C) + Wc;
     comparison[key] = {
+      baseMonthly: ruleC.base,
+      realWageRule: ruleC,
       wealthGrowth: wg.growth,
       wealthFromYear: wg.fromYear,
       wealthToYear: wg.toYear,
@@ -463,6 +470,7 @@ export function computeLeistung({
     series,
     officialByYear,
     realWage,
+    realWageByCountry,
   })
     : [];
 
@@ -577,6 +585,14 @@ export function buildTimeline(args) {
         cpiPct: r.realWageRule.cpiPct,
       },
       mindestlohn: r.mindestlohnMonthly,
+      countries: inOffice
+        ? Object.fromEntries(
+            ['USA', 'CN'].map((k) => {
+              const rc = r.comparison[k]?.realWageRule;
+              return [k, rc ? { status: rc.status, realPct: rc.realPct, provisional: rc.provisional === true, base: rc.base } : null];
+            }),
+          )
+        : null,
     });
   }
   return out;

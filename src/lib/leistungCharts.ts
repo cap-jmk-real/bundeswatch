@@ -46,7 +46,8 @@ export function salaryComponents(l: Leistung, meta: LeistungMeta, variant: Varia
   const wealth = cmp ? cmp.wealthBonus : l.wealthBonus;
   const deferred = cmp ? cmp.deferredMatured : l.deferredMatured;
   const c = {
-    base: l.baseMonthly,
+    // Basis nach der Reallohn-Regel des jeweiligen Landes
+    base: cmp ? (cmp.baseMonthly ?? l.baseMonthly) : l.baseMonthly,
     laws: keep * l.bonusLaws,
     taxes: keep * l.bonusTaxes,
     contribution: keep * l.bonusContribution,

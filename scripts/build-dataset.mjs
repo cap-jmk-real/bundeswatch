@@ -223,6 +223,14 @@ function leistungSummary(ctx, members, compensation) {
           retrieved: ctx.realWage.retrieved,
         }
       : null,
+    realWageCountries: ctx.realWageByCountry
+      ? Object.fromEntries(
+          ['USA', 'CN'].map((k) => {
+            const c = ctx.realWageByCountry[k];
+            return [k, c ? { title: c.title, why: c.why, years: c.years, gaps: c.gaps, sources: c.sources, retrieved: c.retrieved } : null];
+          }),
+        )
+      : null,
     mindestlohnSources: cfg.mindestlohn.sources,
     mindestlohnNote: cfg.mindestlohn.note,
     officialPay: {
@@ -358,6 +366,7 @@ async function buildPeriod(
         series: leistungCtx.series,
         officialByYear: leistungCtx.officialByYear,
         realWage: leistungCtx.realWage,
+        realWageByCountry: leistungCtx.realWageByCountry,
       });
       leistung = {
         baseMonthly: l.baseMonthly,
@@ -429,6 +438,8 @@ async function buildPeriod(
           t.realWage.realPct,
           t.realWage.provisional ? 1 : 0,
           t.realWage.quarters ? t.realWage.quarters.map((q) => q.realPct) : null,
+          t.countries?.USA ? [t.countries.USA.status, t.countries.USA.realPct, t.countries.USA.provisional ? 1 : 0, Math.round(t.countries.USA.base * 100) / 100] : null,
+          t.countries?.CN ? [t.countries.CN.status, t.countries.CN.realPct, t.countries.CN.provisional ? 1 : 0, Math.round(t.countries.CN.base * 100) / 100] : null,
         ]),
         contributions: (leistungCtx.contrib[String(pol.id)] ?? []).map((c) => [
           c.id,
@@ -616,6 +627,9 @@ async function main() {
     leistungCtx.contrib = contrib;
     const realWage = await readJsonOr(path.join(ROOT, 'data', 'manual', 'destatis-reallohn.json'), null);
     leistungCtx.realWage = realWage;
+    const realWageUSA = await readJsonOr(path.join(ROOT, 'data', 'manual', 'us-bls-reallohn.json'), null);
+    const realWageCN = await readJsonOr(path.join(ROOT, 'data', 'manual', 'cn-nbs-reallohn.json'), null);
+    leistungCtx.realWageByCountry = { DE: realWage, USA: realWageUSA, CN: realWageCN };
     const history = await readJsonOr(path.join(ROOT, 'config', 'compensation-history.json'), null);
     leistungCtx.officialByYear = history
       ? officialPayByYear(history.steps, 2001, asOf.getUTCFullYear())
