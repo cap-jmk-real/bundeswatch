@@ -7,6 +7,7 @@ import { MemberCharts } from './LeistungCharts';
 import { Disclosure } from './Disclosure';
 import { SatireTag } from './Satire';
 import { Stat } from './Stat';
+import { explainCurrent, realWageYearRows, STATUS_LABEL } from '../lib/realWageRule';
 
 type Props = {
   member: Member;
@@ -42,7 +43,8 @@ export function LeistungSection({ member, meta, periodId }: Props) {
           Leistungsgehalt <SatireTag />
         </h2>
         <p>
-          Gedankenspiel: Mindestlohn als Basis, dazu Gesetze und Steuerbilanz im Amtszeitraum, eigener Beitrag und
+          Gedankenspiel: In Jahren mit steigenden Reallöhnen der Bürger ist die Basis die volle Entschädigung, sonst der
+          Mindestlohn. Dazu kommen Gesetze und Steuerbilanz im Amtszeitraum, eigener Beitrag und und Steuerbilanz im Amtszeitraum, eigener Beitrag und
           das reale Einkommen der Bürger seit {l.entryYear}.{' '}
           <Link to="/leistungsgehalt/methodik">Formel und Quellen</Link>
         </p>
@@ -79,6 +81,12 @@ export function LeistungSection({ member, meta, periodId }: Props) {
 
       <MemberCharts member={member} meta={meta} detail={detail} />
 
+      {explainCurrent(member.name, l) && (
+        <p className="rule-explain" data-testid="rule-explain">
+          <strong>Warum dieser Betrag?</strong> {explainCurrent(member.name, l)}
+        </p>
+      )}
+
       <h3>Zusammensetzung pro Monat</h3>
       <div className="table-wrap">
         <table className="data-table table-prose">
@@ -91,7 +99,16 @@ export function LeistungSection({ member, meta, periodId }: Props) {
           <tbody>
             <tr>
               <td>
-                Basis Mindestlohn
+                {l.realWageRule?.full ? 'Basis: volle Abgeordnetenentschädigung' : 'Basis Mindestlohn'}
+                {l.realWageRule?.full && (
+                  <details className="cell-more">
+                    <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
+                    <p>
+                      Reallohn-Regel: In Jahren mit steigenden Reallöhnen ist die Basis die echte Entschädigung des Jahres
+                      im Jahresdurchschnitt{l.realWageRule.provisional ? ', vorläufig (Q1 bis Q3 2026, Destatis)' : ''}.
+                    </p>
+                  </details>
+                )}
                 <details className="cell-more">
                   <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
                   <p>
@@ -253,6 +270,57 @@ export function LeistungSection({ member, meta, periodId }: Props) {
         </table>
       </div>
       </Disclosure>
+
+      {detail && (
+        <Disclosure wide label="Reallohn-Regel Jahr für Jahr">
+          <p>
+            In jedem Jahr, in dem die Reallöhne der Bürger steigen (Destatis-Reallohnindex über 0 %), ist die Basis die
+            volle Abgeordnetenentschädigung dieses Jahres, dazu kommen die Boni. In Jahren ohne Reallohnsteigerung gilt das
+            bisherige Modell mit dem Mindestlohn. Vor 2008 gibt es keinen Destatis-Wert, diese Jahre bleiben beim
+            bisherigen Modell und sind als Datenlücke markiert. 2026 ist vorläufig (Q1 bis Q3 2026, Destatis).
+          </p>
+          <p className="scroll-hint">Zum Lesen aller Spalten seitlich wischen.</p>
+          <div className="table-wrap">
+            <table className="data-table compact" data-testid="rule-years">
+              <thead>
+                <tr>
+                  <th scope="col">Jahr</th>
+                  <th scope="col">Reallohnindex</th>
+                  <th scope="col">Regel</th>
+                  <th scope="col" className="num">Basis</th>
+                  <th scope="col" className="num">Leistungsgehalt</th>
+                </tr>
+              </thead>
+              <tbody>
+                {realWageYearRows(member.name, detail)
+                  .filter((r) => r.status !== 'gap-office')
+                  .map((r) => (
+                    <tr key={r.year}>
+                      <td>{r.year}</td>
+                      <td className="num">
+                        {r.provisional && r.quarters
+                          ? `${r.quarters.map((q) => q.toLocaleString('de-DE', { minimumFractionDigits: 1, signDisplay: 'exceptZero' })).join(' / ')} % vorläufig`
+                          : r.realPct == null
+                            ? 'keine Daten'
+                            : `${r.realPct.toLocaleString('de-DE', { minimumFractionDigits: 1, signDisplay: 'exceptZero' })} %`}
+                      </td>
+                      <td>{STATUS_LABEL[r.status]}</td>
+                      <td className="num">{r.base == null ? '' : formatEur(r.base)}</td>
+                      <td className="num">{r.total == null ? '' : formatEur(r.total)}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="rule-explanations" data-testid="rule-explanations">
+            {realWageYearRows(member.name, detail)
+              .filter((r) => r.status !== 'gap-office')
+              .map((r) => (
+                <li key={r.year}>{r.explanation}</li>
+              ))}
+          </ul>
+        </Disclosure>
+      )}
 
       <h3>Mit dem Wohlstand der USA oder Chinas</h3>
       <div className="table-wrap">

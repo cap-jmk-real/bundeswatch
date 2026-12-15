@@ -188,7 +188,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
         <Disclosure label="Verlauf über die Jahre" wide>
           <Frame
             title="Leistungsgehalt über die Jahre neben der echten Entschädigung"
-            note="Monatsbeträge je Kalenderjahr, nur Jahre im Amt. Gerechnet mit dem Kern des jeweiligen Jahres, dem heutigen Mindestlohn als Basis und dem Bürgereinkommen bis zu diesem Jahr. Jedes Jahr wird das Leistungsgehalt rückblickend zum Jahresende berechnet, die Langzeitprämie ist der bis dahin gereifte Teil. Die Linie ist die echte Entschädigung nominal im Jahresdurchschnitt, sie fehlt vor 2001."
+            note="Monatsbeträge je Kalenderjahr, nur Jahre im Amt. Gerechnet mit dem Kern des jeweiligen Jahres, der Basis nach der Reallohn-Regel (volle Entschädigung in Jahren mit steigenden Reallöhnen, sonst Mindestlohn) und dem Bürgereinkommen bis zu diesem Jahr. Jedes Jahr wird das Leistungsgehalt rückblickend zum Jahresende berechnet, die Langzeitprämie ist der bis dahin gereifte Teil. Die Linie ist die echte Entschädigung nominal im Jahresdurchschnitt, sie fehlt vor 2001."
             height={narrow ? 320 : 360}
             legend={[...componentLegend.slice(0, 5), { key: 'deferred', label: 'Langzeitprämie (gereift)', color: COMPONENT_COLORS.deferred }, { key: 'official', label: 'Echte Entschädigung (Linie)', color: OFFICIAL }]}
           >

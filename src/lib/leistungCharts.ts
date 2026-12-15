@@ -5,7 +5,7 @@ export const COMPONENT_KEYS = ['base', 'laws', 'taxes', 'contribution', 'wealth'
 export type ComponentKey = (typeof COMPONENT_KEYS)[number];
 
 export const COMPONENT_LABELS: Record<ComponentKey, string> = {
-  base: 'Basis Mindestlohn',
+  base: 'Basis (Mindestlohn oder volle Entschädigung)',
   laws: 'Gesetze im Zeitraum',
   taxes: 'Steuerbilanz im Zeitraum',
   contribution: 'Eigener Beitrag',
