@@ -36,7 +36,7 @@ Seit dem 15.12.2026 (Wunsch von Julian M. Kleber) gilt eine Regel je Kalenderjah
 
 - Steigen die Reallöhne der Bürger in einem Jahr, das heißt, die Veränderung des Destatis-Reallohnindex gegenüber dem Vorjahr ist größer als 0 %, dann ist die Basis dieses Jahres die volle Abgeordnetenentschädigung dieses Jahres (Jahresdurchschnitt der gültigen Stufen). Dazu kommen die Boni unverändert: Gesetze, Steuerbilanz, eigener Beitrag, Wohlstand der Bürger und die gereifte Langzeitprämie. Die Boni bleiben Anteile des Mindestlohns B.
 - In Jahren ohne Reallohnsteigerung, auch bei genau 0,0 %, gilt das bisherige Modell mit dem Mindestlohn als Basis.
-- Die Regel wird für jedes Jahr der Amtszeit einzeln angewendet. Die Leistungsrente nutzt für jedes Jahr dieselbe Basis im Kern dieses Jahres. Der Ländervergleich mit den USA und China nutzt dieselbe Basis, nur Wohlstand und Fortschreibung folgen dem jeweiligen Land.
+- Die Regel wird für jedes Jahr der Amtszeit einzeln angewendet. Die Leistungsrente nutzt für jedes Jahr dieselbe Basis im Kern dieses Jahres. Der Ländervergleich mit den USA und China nutzt dieselbe Regel mit den Daten des jeweiligen Landes, nur Wohlstand und Fortschreibung folgen dem jeweiligen Land.
 
 ```
 Basis(Jahr) = echte Entschädigung(Jahr),  wenn Reallohnindex(Jahr) > 0
@@ -82,6 +82,46 @@ Quellen (Handübernahme in `data/manual/destatis-reallohn.json`, abgerufen am 15
 - Abgeordnetenentschädigung je Jahr: `config/compensation-history.json` mit den dort genannten Quellen (Bundestag, Datenhandbuch Kapitel 17.2).
 
 Tests zur Regel: `scripts/realwage-rule.test.mjs`, Fragen in Alltagssprache wie „Was verdient X im Jahr 2022 und warum?“: `src/lib/realWageRule.test.ts`.
+
+### Ländervergleich: eigene Reallohn-Regel für USA und China
+
+Seit dieser Änderung nutzt jede Vergleichsspalte die reale Lohnveränderung ihres eigenen Landes. Ist sie in einem Jahr größer als 0 %, ist die Basis die volle Abgeordnetenentschädigung dieses Jahres plus Boni, sonst gilt das Mindestlohn-Modell. Die volle Entschädigung ist auch im Vergleich die deutsche Abgeordnetenentschädigung. Wohlstand W und die Fortschreibung von Langzeitprämie und Rente folgen wie bisher dem gefühlten Reallohn des Landes.
+
+- USA: realer durchschnittlicher Stundenverdienst aller Beschäftigten, privatwirtschaftlich (BLS, CES0500000013), bereits mit dem CPI-U preisbereinigt. Der Jahreswert ist der Mittelwert der zwölf Monatswerte, die Veränderung vergleicht ihn mit dem Vorjahr. Gewählt, weil es die amtliche reale Verdienstreihe des BLS ist und die Wochenverdienste zusätzlich die Arbeitszeit enthalten. Daten: `data/manual/us-bls-reallohn.json`.
+- China: reale Veränderung des Durchschnittslohns der Beschäftigten in städtischen nicht privaten Einheiten (NBS, 城镇非私营单位就业人员年平均工资). Wo das NBS die reale Veränderung selbst veröffentlicht (2019, 2020, 2021, 2022, 2023, 2025), gilt dieser Wert. Für 2014 bis 2018 und 2024 wird sie aus amtlichem Nominallohn und amtlichem VPI berechnet und so gekennzeichnet. Daten: `data/manual/cn-nbs-reallohn.json`.
+
+Lücken: USA 2025 (Oktober 2025 fehlt wegen der Haushaltssperre, kein Jahresdurchschnitt). China vor 2014 und 2026. USA vor 2008 wird nicht gebraucht, die Reihe beginnt 2007. Lücken bleiben beim Mindestlohn-Modell. 2026 USA ist vorläufig (Januar bis November 2026 ohne Oktober, BLS), Veränderung −0,01 %, also keine Steigerung.
+
+| Jahr | USA real | China real | Basis USA | Basis China |
+|---|---|---|---|---|
+| 2008 | −0,6 % | keine Daten | Mindestlohn | Mindestlohn |
+| 2009 | +3,1 % | keine Daten | volle Entschädigung | Mindestlohn |
+| 2010 | +0,2 % | keine Daten | volle Entschädigung | Mindestlohn |
+| 2011 | −1,1 % | keine Daten | Mindestlohn | Mindestlohn |
+| 2012 | −0,2 % | keine Daten | Mindestlohn | Mindestlohn |
+| 2013 | +0,7 % | keine Daten | volle Entschädigung | Mindestlohn |
+| 2014 | +0,4 % | +7,33 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2015 | +2,1 % | +8,54 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2016 | +1,3 % | +6,80 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2017 | +0,4 % | +8,26 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2018 | +0,6 % | +8,61 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2019 | +1,5 % | +6,8 % | volle Entschädigung | volle Entschädigung |
+| 2020 | +3,6 % | +5,2 % | volle Entschädigung | volle Entschädigung |
+| 2021 | −0,4 % | +8,6 % | Mindestlohn | volle Entschädigung |
+| 2022 | −2,5 % | +4,6 % | Mindestlohn | volle Entschädigung |
+| 2023 | +0,4 % | +5,5 % | volle Entschädigung | volle Entschädigung |
+| 2024 | +1,0 % | +2,62 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2025 | keine Daten (Oktober fehlt) | +4,2 % | Mindestlohn | volle Entschädigung |
+| 2026 | −0,01 % (vorläufig) | keine Daten | Mindestlohn | Mindestlohn |
+
+Quellen, abgerufen am 15.12.2026:
+
+- BLS Public Data API v2, Serie CES0500000013: https://api.bls.gov/publicAPI/v2/timeseries/data/CES0500000013
+- BLS, Real Earnings: https://www.bls.gov/news.release/realer.toc.htm
+- NBS, 2025年城镇单位就业人员年平均工资情况: https://www.stats.gov.cn/sj/zxfb/202605/t20260515_1963707.html
+- NBS, 2024年城镇单位就业人员年平均工资情况: https://www.stats.gov.cn/zwfwck/sjfb/202505/t20250516_1959826.html
+- NBS, Löhne 2023, 2022, 2021, 2020, 2019: siehe `data/manual/cn-nbs-reallohn.json`
+- NBS, China Statistical Yearbook: https://www.stats.gov.cn/sj/ndsj/
 
 ## Basis: Mindestlohn
 

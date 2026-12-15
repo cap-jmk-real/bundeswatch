@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { SatireBanner, SatireTag, usePageMeta, SATIRE_TEXT } from '../components/Satire';
 import { usePeriod } from '../data/PeriodContext';
 import { formatDateDE, formatEur, formatPercent } from '../lib/format';
+import { FormulaBlock } from '../components/FormulaBlock';
 
 export function MethodikLeistungsgehaltPage() {
   const { siteData, loading } = usePeriod();
@@ -40,6 +41,7 @@ export function MethodikLeistungsgehaltPage() {
         </p>
 
         <h3>Die Formel</h3>
+        <FormulaBlock meta={m} />
         <div className="formula">
           Basis B = Mindestlohn je Stunde × 40 Wochenstunden × 52 ÷ 12
           <br />
@@ -82,8 +84,9 @@ export function MethodikLeistungsgehaltPage() {
         </div>
         <p>
           Die Regel gilt für jedes Jahr deiner Amtszeit einzeln. Die Leistungsrente übernimmt für jedes Jahr dieselbe
-          Basis im Kern dieses Jahres. Der Ländervergleich mit den USA und China nutzt dieselbe Basis, nur Wohlstand und
-          Fortschreibung folgen dem jeweiligen Land. Vor 2008 veröffentlicht Destatis keine Veränderung des
+          Basis im Kern dieses Jahres. Der Ländervergleich mit den USA und China nutzt dieselbe Regel, aber mit der
+          eigenen realen Lohnveränderung des jeweiligen Landes. Wohlstand und Fortschreibung folgen wie bisher dem
+          jeweiligen Land. Vor 2008 veröffentlicht Destatis keine Veränderung des
           Reallohnindex, diese Jahre sind eine Datenlücke und bleiben beim bisherigen Modell. Für 2026 gibt es noch
           keinen Jahreswert. Vorläufig gelten die Quartale Q1 bis Q3 2026 mit +1,8 %, +1,5 % und +1,3 %, alle über
           0 %, deshalb greift die Regel 2026, gekennzeichnet als vorläufig (Q1 bis Q3 2026, Destatis).
@@ -146,6 +149,40 @@ export function MethodikLeistungsgehaltPage() {
               ))}
             </ul>
           </>
+        )}
+
+        <h3>Ländervergleich: eigene Reallohn-Regel für USA und China</h3>
+        <p>
+          Für die Vergleichsspalten USA und China gilt die Reallohn-Regel mit den Daten des jeweiligen Landes. Ist die
+          reale Lohnveränderung dort in einem Jahr größer als 0 %, ist die Basis die volle Entschädigung plus Boni, sonst
+          gilt das Mindestlohn-Modell. Die volle Entschädigung ist auch im Vergleich die deutsche
+          Abgeordnetenentschädigung, weil es um das Gedankenspiel für den Bundestag geht.
+        </p>
+        <ul>
+          <li>
+            USA: realer durchschnittlicher Stundenverdienst aller Beschäftigten (BLS, CES0500000013), schon mit dem CPI-U
+            preisbereinigt. Jahreswert ist der Mittelwert der Monatswerte. Für 2025 fehlt der Oktoberwert wegen der
+            Haushaltssperre, dieses Jahr ist eine Datenlücke. 2026 ist vorläufig (Januar bis November 2026 ohne Oktober,
+            BLS).
+          </li>
+          <li>
+            China: reale Veränderung des Durchschnittslohns in städtischen nicht privaten Einheiten (NBS). Wo das NBS den
+            realen Wert selbst veröffentlicht, gilt dieser. Sonst wird er aus amtlichem Nominallohn und amtlichem VPI
+            berechnet und so gekennzeichnet. Vor 2014 und für 2026 gibt es keinen Wert, diese Jahre sind Datenlücken.
+          </li>
+        </ul>
+        {m.realWageCountries && (
+          <ul>
+            {(['USA', 'CN'] as const).flatMap((k) =>
+              (m.realWageCountries?.[k]?.sources ?? []).map((s) => (
+                <li key={s.url}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer">
+                    {k === 'USA' ? 'USA' : 'China'}: {s.title}
+                  </a>
+                </li>
+              )),
+            )}
+          </ul>
         )}
 
         <h3>Mindestlohn als Basis im bisherigen Modell</h3>

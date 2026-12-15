@@ -1051,3 +1051,12 @@ details.cell-more[open] > summary .cell-more-ico {
   margin: 0;
   font-size: var(--fs-xs);
 }
+
+.formula-block .formula div { margin: 0.15rem 0; }
+.formula-legend { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0.75rem 0; }
+.formula-legend dt { font-weight: 600; white-space: nowrap; }
+.formula-legend dd { margin: 0; }
+@media (max-width: 640px) {
+  .formula-legend { grid-template-columns: 1fr; gap: 0.1rem; }
+  .formula-legend dd { margin-bottom: 0.4rem; }
+}

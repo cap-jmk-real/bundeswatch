@@ -123,3 +123,79 @@ export function answerSalaryQuestion(question: string, name: string, l: Leistung
   if (!row) return `Für ${name} gibt es für ${year} keinen Eintrag, das liegt außerhalb der Amtszeit.`;
   return row.explanation;
 }
+
+export type Country = 'DE' | 'USA' | 'CN';
+export const COUNTRY_NAME: Record<Country, string> = { DE: 'Deutschland', USA: 'USA', CN: 'China' };
+export const COUNTRY_SOURCE: Record<Country, string> = {
+  DE: 'Destatis',
+  USA: 'BLS, realer Stundenverdienst',
+  CN: 'NBS, reale Lohnentwicklung städtischer nicht privater Einheiten',
+};
+
+/** Länderangabe einer Jahreszeile: Status, Veränderung in %, vorläufig (1), Basis */
+export type CountryYearRule = [RealWageStatus, number | null, 0 | 1, number];
+
+const pct2 = (v: number) =>
+  `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} %`;
+
+function countryChangeText(country: Country, year: number, realPct: number | null, provisional: boolean): string {
+  const src = COUNTRY_SOURCE[country];
+  if (country === 'DE') {
+    if (provisional) return `${PROVISIONAL_LABEL}: alle drei Quartale über 0 %`;
+    if (realPct == null) return `für ${year} gibt es keinen Destatis-Wert (Datenlücke, Reihe beginnt 2008)`;
+    return `Reallohnindex ${pct2(realPct)} gegenüber dem Vorjahr (${src})`;
+  }
+  if (provisional) {
+    return `vorläufig (Januar bis November 2026 ohne Oktober, BLS): ${realPct == null ? '' : pct2(realPct)} gegenüber denselben Monaten des Vorjahres`;
+  }
+  if (realPct == null) {
+    if (country === 'USA' && year === 2025) return `für 2025 fehlt der Oktoberwert in der BLS-Reihe (Datenlücke)`;
+    return `für ${year} gibt es keinen amtlichen Wert für ${COUNTRY_NAME[country]} (Datenlücke)`;
+  }
+  return `reale Lohnveränderung ${pct2(realPct)} gegenüber dem Vorjahr (${src})`;
+}
+
+function ruleSentence(country: Country, year: number, status: RealWageStatus, base: number | null, bonuses: number | null, total: number | null, change: string): string {
+  const land = COUNTRY_NAME[country];
+  const prefix = country === 'DE' ? `${year}` : `${year} im Vergleich ${land}`;
+  const b = bonuses == null ? 'die Boni' : `die Boni von zusammen ${formatEur(bonuses)}`;
+  const t = total == null ? '' : ` Ergebnis: ${formatEur(total)} im Monat.`;
+  if (status === 'rise') return `${prefix}: Die Reallöhne sind gestiegen, ${change}. Deshalb gilt die volle Abgeordnetenentschädigung von ${formatEur(base ?? 0)} plus ${b}.${t}`;
+  if (status === 'no-rise') return `${prefix}: Die Reallöhne sind nicht gestiegen, ${change}. Deshalb gilt das bisherige Modell mit dem Mindestlohn von ${formatEur(base ?? 0)} als Basis plus ${b}.${t}`;
+  if (status === 'gap-official') return `${prefix}: Die Reallöhne sind gestiegen, ${change}, aber die Entschädigung fehlt (Datenlücke). Deshalb gilt das bisherige Modell.${t}`;
+  return `${prefix}: Die Reallohn-Regel lässt sich nicht prüfen, ${change}. Deshalb bleibt es beim bisherigen Modell mit dem Mindestlohn von ${formatEur(base ?? 0)} als Basis plus ${b}.${t}`;
+}
+
+/** Erklärung der aktuellen Ländervergleiche (Stichtagsjahr). */
+export function explainCountryCurrent(l: Leistung, country: 'USA' | 'CN'): string | null {
+  const c = l.comparison[country];
+  const r = c?.realWageRule;
+  if (!c || !r) return null;
+  const base = c.baseMonthly ?? r.base;
+  return ruleSentence(country, r.year, r.status, base, c.totalMonthly - base, c.totalMonthly, countryChangeText(country, r.year, r.realPct, r.provisional === true));
+}
+
+/** Erklärung eines Ländervergleichs für ein Jahr aus der Zeitreihe. */
+export function explainCountryYear(detail: Pick<LeistungDetail, 'timeline'>, country: 'USA' | 'CN', year: number): string | null {
+  const t = detail.timeline.find((x) => x[0] === year);
+  if (!t) return null;
+  if (!(t[1] > 0) || t[3] === null) return `${year} war dieses Mitglied nicht im Bundestag.`;
+  const c = (country === 'USA' ? t[19] : t[20]) as CountryYearRule | null | undefined;
+  if (!c) return null;
+  const total = country === 'USA' ? t[13] : t[14];
+  return ruleSentence(country, year, c[0], c[3], total == null ? null : total - c[3], total, countryChangeText(country, year, c[1], c[2] === 1));
+}
+
+/**
+ * Antwort auf Fragen in Alltagssprache wie
+ * "Was würde Merz nach chinesischer Reallohn-Regel 2024 bekommen und warum?".
+ * Erkennt das Land an Wörtern wie USA, Amerika, China, chinesisch.
+ */
+export function answerCountryQuestion(question: string, name: string, l: Leistung, detail: Pick<LeistungDetail, 'timeline'>): string {
+  const q = question.toLowerCase();
+  const country: Country = /china|chinesisch/.test(q) ? 'CN' : /usa|amerika|amerikanisch|\bus[- ]regel/.test(q) ? 'USA' : 'DE';
+  if (country === 'DE') return answerSalaryQuestion(question, name, l, detail);
+  const m = question.match(/\b(19|20)\d{2}\b/);
+  const text = m ? explainCountryYear(detail, country, Number(m[0])) : explainCountryCurrent(l, country);
+  return `${name}, ${text ?? 'keine Daten'}`;
+}

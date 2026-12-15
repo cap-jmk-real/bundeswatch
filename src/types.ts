@@ -74,6 +74,8 @@ export type ComparisonResult = {
   deferredLocked: number;
   totalMonthly: number;
   pensionRevaluedMonthly: number;
+  baseMonthly?: number;
+  realWageRule?: import('./lib/realWageRule').RealWageRule;
 };
 
 export type LeistungMeta = {
@@ -131,6 +133,14 @@ export type LeistungMeta = {
     sources: { id: string; title: string; url: string }[];
     retrieved: string;
   } | null;
+  realWageCountries?: Partial<Record<'USA' | 'CN', {
+    title: string;
+    why: string;
+    years: Record<string, { realPct: number | null; provisional?: boolean; label?: string; kind?: string; nominalPct?: number | null; cpiPct?: number | null }>;
+    gaps: Record<string, string | number>;
+    sources: { title: string; url: string }[];
+    retrieved: string;
+  } | null>>;
   mindestlohnSources: { title: string; url: string }[];
   mindestlohnNote: string;
   officialPay: {
@@ -214,6 +224,8 @@ export type TimelineRow = [
   (number | null)?,
   (0 | 1)?,
   (number[] | null)?,
+  ([RealWageStatus, number | null, 0 | 1, number] | null)?,
+  ([RealWageStatus, number | null, 0 | 1, number] | null)?,
 ];
 export type RealWageStatus = 'rise' | 'no-rise' | 'gap-data' | 'gap-official' | 'gap-office';
 /** Indizes: 0 Jahr, 1 Amtsanteil, 2 echte Entschädigung (Jahresdurchschnitt), 3 Basis, 4 Gesetze, 5 Steuern,

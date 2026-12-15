@@ -7,6 +7,7 @@ import { MemberCharts } from './LeistungCharts';
 import { Disclosure } from './Disclosure';
 import { SatireTag } from './Satire';
 import { Stat } from './Stat';
+import { FormulaBlock } from './FormulaBlock';
 import { explainCurrent, realWageYearRows, STATUS_LABEL } from '../lib/realWageRule';
 
 type Props = {
@@ -86,6 +87,9 @@ export function LeistungSection({ member, meta, periodId }: Props) {
           <strong>Warum dieser Betrag?</strong> {explainCurrent(member.name, l)}
         </p>
       )}
+
+      <h3>Die Formel</h3>
+      <FormulaBlock meta={meta} member={l} name={member.name} />
 
       <h3>Zusammensetzung pro Monat</h3>
       <div className="table-wrap">
@@ -359,7 +363,9 @@ export function LeistungSection({ member, meta, periodId }: Props) {
       </div>
       <Disclosure label="Wie gerechnet?">
         <p>
-        Gleiche Basis, gleiche Gesetzes-, Steuer- und Beitragsanteile. Nur der Wohlstandsanteil und die
+        Gleiche Gesetzes-, Steuer- und Beitragsanteile. Die Basis folgt der Reallohn-Regel des jeweiligen Landes:
+        USA mit dem realen Stundenverdienst des BLS, China mit der realen Lohnentwicklung nach NBS. Dazu kommen der
+        Wohlstandsanteil und die
         Fortschreibung der Langzeitprämie und der Rente folgen dem gefühlten Reallohn des jeweiligen Landes,
         jeweils nach derselben Rechnung. Für Deutschland gilt dieselbe Reihe wie bei der Hauptzahl.
       </p>
