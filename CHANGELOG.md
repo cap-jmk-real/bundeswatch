@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unveröffentlicht] Reallohn-Regel im Leistungsgehalt (15.12.2026)
+## Reallohn-Regel im Leistungsgehalt (15.12.2026, live)
 
 - In jedem Jahr, in dem die Reallöhne der Bürger steigen (Destatis-Reallohnindex gegenüber dem Vorjahr über 0 %), ist die Basis des Leistungsgehalts die volle Abgeordnetenentschädigung dieses Jahres. Dazu kommen die Boni unverändert. In Jahren ohne Reallohnsteigerung gilt das bisherige Modell mit dem Mindestlohn.
 - Die Regel gilt je Kalenderjahr über die Amtszeit. Leistungsrente und Ländervergleich (USA, China) folgen den neuen Jahreswerten.
