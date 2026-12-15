@@ -212,6 +212,17 @@ function leistungSummary(ctx, members, compensation) {
     officialHistory: ctx.officialHistory
       ? { note: ctx.officialHistory.note, sources: ctx.officialHistory.sources }
       : null,
+    realWage: ctx.realWage
+      ? {
+          title: ctx.realWage.title,
+          note: ctx.realWage.note,
+          rule: ctx.realWage.rule,
+          years: ctx.realWage.years,
+          gaps: ctx.realWage.gaps,
+          sources: ctx.realWage.sources,
+          retrieved: ctx.realWage.retrieved,
+        }
+      : null,
     mindestlohnSources: cfg.mindestlohn.sources,
     mindestlohnNote: cfg.mindestlohn.note,
     officialPay: {
@@ -346,6 +357,7 @@ async function buildPeriod(
         cfg: leistungCtx.cfg,
         series: leistungCtx.series,
         officialByYear: leistungCtx.officialByYear,
+        realWage: leistungCtx.realWage,
       });
       leistung = {
         baseMonthly: l.baseMonthly,
@@ -377,6 +389,8 @@ async function buildPeriod(
         pensionFlatMonthly: l.pension.flatMonthly,
         pensionRevaluedMonthly: l.pension.revaluedMonthly,
         comparison: l.comparison,
+        mindestlohnMonthly: l.mindestlohnMonthly,
+        realWageRule: l.realWageRule,
       };
       leistungDetail[slug] = {
         rows: l.pension.rows.map((r) => [
@@ -391,6 +405,9 @@ async function buildPeriod(
           Number(r.factor.toFixed(4)),
           Number(r.revalued.toFixed(2)),
           Number(r.contributionPoints.toFixed(2)),
+          Number(r.base.toFixed(2)),
+          r.realWageStatus,
+          r.realPct,
         ]),
         timeline: l.timeline.map((t) => [
           t.year,
@@ -408,6 +425,10 @@ async function buildPeriod(
           t.totals?.DE == null ? null : Math.round(t.totals.DE * 100) / 100,
           t.totals?.USA == null ? null : Math.round(t.totals.USA * 100) / 100,
           t.totals?.CN == null ? null : Math.round(t.totals.CN * 100) / 100,
+          t.realWage.status,
+          t.realWage.realPct,
+          t.realWage.provisional ? 1 : 0,
+          t.realWage.quarters ? t.realWage.quarters.map((q) => q.realPct) : null,
         ]),
         contributions: (leistungCtx.contrib[String(pol.id)] ?? []).map((c) => [
           c.id,
@@ -593,6 +614,8 @@ async function main() {
     };
     const contrib = await readJsonOr(CONTRIB_FILE, {});
     leistungCtx.contrib = contrib;
+    const realWage = await readJsonOr(path.join(ROOT, 'data', 'manual', 'destatis-reallohn.json'), null);
+    leistungCtx.realWage = realWage;
     const history = await readJsonOr(path.join(ROOT, 'config', 'compensation-history.json'), null);
     leistungCtx.officialByYear = history
       ? officialPayByYear(history.steps, 2001, asOf.getUTCFullYear())

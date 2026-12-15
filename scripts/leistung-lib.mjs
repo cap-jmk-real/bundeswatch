@@ -210,6 +210,41 @@ export function contributionPoints(items, cfg) {
 }
 
 /**
+ * Reallohn-Regel (Julian M. Kleber, 15.12.2026): In jedem Jahr, in dem die Reallöhne der Bürger steigen,
+ * also der Destatis-Reallohnindex gegenüber dem Vorjahr um mehr als 0 % zulegt, ist die Basis die echte
+ * Abgeordnetenentschädigung dieses Jahres (Jahresdurchschnitt). Dazu kommen die Boni unverändert.
+ * Sonst bleibt die Basis der Mindestlohn (bisheriges Modell).
+ * Status: 'rise' (volles Gehalt), 'no-rise' (kein Zuwachs, bisheriges Modell), 'gap-data' (kein Reallohnwert
+ * für das Jahr), 'gap-official' (Reallohn gestiegen, aber keine Entschädigung für das Jahr hinterlegt),
+ * 'gap-office' (in dem Jahr nicht im Amt).
+ */
+export function realWageRuleForYear(year, realWage, officialByYear, mindestlohnMonthly) {
+  const row = realWage?.years?.[String(year)] ?? null;
+  const official = officialByYear ? officialByYear[year] ?? officialByYear[String(year)] ?? null : null;
+  const base = {
+    year,
+    realPct: row ? row.realPct : null,
+    nominalPct: row ? row.nominalPct : null,
+    cpiPct: row ? row.cpiPct : null,
+    official,
+    mindestlohn: mindestlohnMonthly,
+  };
+  if (!row) return { ...base, status: 'gap-data', full: false, base: mindestlohnMonthly };
+  if (row.provisional) {
+    // Vorläufiges Jahr (2026): Grundlage sind die veröffentlichten Quartale. Steigen alle über 0 %, gilt die Regel.
+    const qs = row.quarters ?? [];
+    const rise = qs.length > 0 && qs.every((q) => q.realPct > 0);
+    const pb = { ...base, provisional: true, quarters: qs, label: row.label ?? null };
+    if (!rise) return { ...pb, status: 'no-rise', full: false, base: mindestlohnMonthly };
+    if (official == null) return { ...pb, status: 'gap-official', full: false, base: mindestlohnMonthly };
+    return { ...pb, status: 'rise', full: true, base: official };
+  }
+  if (!(row.realPct > 0)) return { ...base, status: 'no-rise', full: false, base: mindestlohnMonthly };
+  if (official == null) return { ...base, status: 'gap-official', full: false, base: mindestlohnMonthly };
+  return { ...base, status: 'rise', full: true, base: official };
+}
+
+/**
  * Leistungsgehalt eines Mitglieds, neue Fassung (Zeitraum statt Stimmverhalten).
  *
  * events: beschlossene Gesetze [{ id, date, taxDirection }]
@@ -255,10 +290,15 @@ export function computeLeistung({
   cfg,
   series,
   officialByYear,
+  realWage = null,
   withTimeline = true,
 }) {
   const ml = mindestlohnAt(cfg, asOf);
   const B = ml.monthlyEur;
+  const asOfYear = asOf.getUTCFullYear();
+  const rule = realWageRuleForYear(asOfYear, realWage, officialByYear, B);
+  // Basis des Stichtagsjahres nach der Reallohn-Regel. Die Boni bleiben Anteile des Mindestlohns B.
+  const base = rule.base;
   const w = cfg.weights;
   const delta = cfg.longTerm.deferredShare;
   const matYears = cfg.longTerm.maturityYears;
@@ -355,7 +395,9 @@ export function computeLeistung({
       const taxY = o && o.taxN > 0 ? o.taxSum / o.taxN : 0;
       // Jahreswert wie ein Fenster aus lauter gleichen Jahren: Punkte des Jahres × Jahre des Referenzfensters
       const cY = contributionShare((cByYear.get(y) ?? 0) * (cfg.contribution.windowYears ?? 1), cfg);
-      const core = B * (1 + w.outcomeLaws * lawY + w.outcomeTaxes * taxY + w.contribution * cY);
+      // Reallohn-Regel je Jahr: in Jahren mit steigendem Reallohn ist die Basis des Kerns die echte Entschädigung
+      const ruleY = realWageRuleForYear(y, realWage, officialByYear, B);
+      const core = ruleY.base + B * (w.outcomeLaws * lawY + w.outcomeTaxes * taxY + w.contribution * cY);
       const accrual = ratePerYear * f * core * capScale;
       const factor = revaluationFactor(inc, y);
       flat += accrual;
@@ -369,6 +411,9 @@ export function computeLeistung({
         taxScore: taxY,
         contributionPoints: cByYear.get(y) ?? 0,
         core,
+        base: ruleY.base,
+        realWageStatus: ruleY.status,
+        realPct: ruleY.realPct,
         bonusLaws: B * w.outcomeLaws * lawY,
         bonusTaxes: B * w.outcomeTaxes * taxY,
         bonusContribution: B * w.contribution * cY,
@@ -383,7 +428,7 @@ export function computeLeistung({
   const deferred = deferredFor(income);
   const pension = pensionFor(income);
   const W = B * cfg.wealth.participation * wealth.growth;
-  const immediate = B + (1 - delta) * (L + T + C) + W;
+  const immediate = base + (1 - delta) * (L + T + C) + W;
 
   // Vergleichsländer: gleiche Basis, gleiche Gesetzes-, Steuer- und Beitragsteile, anderer Wohlstand und Fortschreibung
   const comparison = {};
@@ -394,7 +439,7 @@ export function computeLeistung({
     const dfr = deferredFor(inc);
     const pen = pensionFor(inc);
     const Wc = B * cfg.wealth.participation * wg.growth;
-    const imm = B + (1 - delta) * (L + T + C) + Wc;
+    const imm = base + (1 - delta) * (L + T + C) + Wc;
     comparison[key] = {
       wealthGrowth: wg.growth,
       wealthFromYear: wg.fromYear,
@@ -417,6 +462,7 @@ export function computeLeistung({
     cfg,
     series,
     officialByYear,
+    realWage,
   })
     : [];
 
@@ -425,7 +471,9 @@ export function computeLeistung({
   return {
     timeline,
     minimumWage: ml,
-    baseMonthly: B,
+    baseMonthly: base,
+    mindestlohnMonthly: B,
+    realWageRule: rule,
     entryYear,
     wealth,
     outcome,
@@ -520,6 +568,15 @@ export function buildTimeline(args) {
       pensionClaim: r.pension.revaluedMonthly,
       pensionReal: off == null ? null : r.pension.rate * off,
       totals: inOffice ? total : null,
+      realWage: {
+        status: inOffice ? r.realWageRule.status : 'gap-office',
+        realPct: r.realWageRule.realPct,
+        provisional: r.realWageRule.provisional === true,
+        quarters: r.realWageRule.quarters ?? null,
+        nominalPct: r.realWageRule.nominalPct,
+        cpiPct: r.realWageRule.cpiPct,
+      },
+      mindestlohn: r.mindestlohnMonthly,
     });
   }
   return out;
