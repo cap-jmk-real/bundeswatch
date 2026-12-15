@@ -22,12 +22,66 @@ T  = B × 0,2 × Steuerbilanz
 C  = B × 0,5 × Beitragsanteil
 W  = B × 1,0 × (gefühlter Reallohn im letzten Datenjahr ÷ gefühlter Reallohn im Eintrittsjahr − 1)
 
-Leistungsgehalt sofort = B + 0,5 × (L + T + C) + W
+Basis(Jahr)            = echte Entschädigung des Jahres bei Reallohnindex > 0, sonst B (siehe Reallohn-Regel)
+Leistungsgehalt sofort = Basis(Jahr) + 0,5 × (L + T + C) + W
 Langzeitprämie D       = Σ je Ereignis: 0,5 × Anteil an L, T oder C × Reife × Fortschreibung
 Gesamt                 = sofort + D (gereift)
 ```
 
 Die Gewichte 0,3 (Gesetze), 0,2 (Steuern) und 0,5 (Beitrag) sowie die Multiplikatoren ×2 (angenommen) und ×3 (angenommen aus der Opposition) sind normative Setzungen des Projekts und stehen zur Prüfung offen.
+
+## Reallohn-Regel: volle Entschädigung in Jahren mit steigenden Reallöhnen
+
+Seit dem 15.12.2026 (Wunsch von Julian M. Kleber) gilt eine Regel je Kalenderjahr:
+
+- Steigen die Reallöhne der Bürger in einem Jahr, das heißt, die Veränderung des Destatis-Reallohnindex gegenüber dem Vorjahr ist größer als 0 %, dann ist die Basis dieses Jahres die volle Abgeordnetenentschädigung dieses Jahres (Jahresdurchschnitt der gültigen Stufen). Dazu kommen die Boni unverändert: Gesetze, Steuerbilanz, eigener Beitrag, Wohlstand der Bürger und die gereifte Langzeitprämie. Die Boni bleiben Anteile des Mindestlohns B.
+- In Jahren ohne Reallohnsteigerung, auch bei genau 0,0 %, gilt das bisherige Modell mit dem Mindestlohn als Basis.
+- Die Regel wird für jedes Jahr der Amtszeit einzeln angewendet. Die Leistungsrente nutzt für jedes Jahr dieselbe Basis im Kern dieses Jahres. Der Ländervergleich mit den USA und China nutzt dieselbe Basis, nur Wohlstand und Fortschreibung folgen dem jeweiligen Land.
+
+```
+Basis(Jahr) = echte Entschädigung(Jahr),  wenn Reallohnindex(Jahr) > 0
+Basis(Jahr) = Mindestlohn B,             sonst
+Leistungsgehalt(Jahr) = Basis(Jahr) + Boni(Jahr)
+```
+
+Datenlücken und vorläufige Werte:
+
+- Vor 2008 veröffentlicht Destatis keine Veränderung des Reallohnindex (die Reihe beginnt 2007). Diese Jahre sind als Datenlücke markiert und bleiben beim bisherigen Modell.
+- Für 2026 gibt es noch keinen Jahreswert. Vorläufig gelten die Quartale Q1 bis Q3 2026 mit +1,8 %, +1,5 % und +1,3 % gegenüber dem Vorjahresquartal, alle über 0 %. Deshalb greift die Regel 2026, gekennzeichnet als vorläufig (Q1 bis Q3 2026, Destatis).
+- Ist für ein Jahr mit steigenden Reallöhnen keine Entschädigung hinterlegt, bleibt es beim bisherigen Modell und das Jahr wird als Lücke markiert. Die Entschädigungsreihe beginnt 2001.
+
+| Jahr | Reallohnindex | Nominallohnindex | Verbraucherpreise | Basis |
+|---|---|---|---|---|
+| 2008 | +0,3 % | +2,9 % | +2,6 % | volle Entschädigung |
+| 2009 | −0,2 % | +0,1 % | +0,3 % | Mindestlohn |
+| 2010 | +1,5 % | +2,6 % | +1,0 % | volle Entschädigung |
+| 2011 | +1,2 % | +3,3 % | +2,2 % | volle Entschädigung |
+| 2012 | +0,6 % | +2,6 % | +1,9 % | volle Entschädigung |
+| 2013 | −0,1 % | +1,4 % | +1,5 % | Mindestlohn |
+| 2014 | +1,7 % | +2,7 % | +1,0 % | volle Entschädigung |
+| 2015 | +2,3 % | +2,8 % | +0,5 % | volle Entschädigung |
+| 2016 | +1,8 % | +2,3 % | +0,5 % | volle Entschädigung |
+| 2017 | +1,0 % | +2,5 % | +1,5 % | volle Entschädigung |
+| 2018 | +1,3 % | +3,1 % | +1,8 % | volle Entschädigung |
+| 2019 | +1,2 % | +2,6 % | +1,4 % | volle Entschädigung |
+| 2020 | −1,3 % | −0,7 % | +0,5 % | Mindestlohn |
+| 2021 | ±0,0 % | +3,1 % | +3,1 % | Mindestlohn |
+| 2022 | −4,1 % | +2,5 % | +6,9 % | Mindestlohn |
+| 2023 | +0,2 % | +6,0 % | +5,9 % | volle Entschädigung |
+| 2024 | +2,9 % | +5,3 % | +2,2 % | volle Entschädigung |
+| 2025 | +1,9 % | +4,2 % | +2,2 % | volle Entschädigung |
+| 2026 | Quartale +1,8 / +1,5 / +1,3 % (vorläufig) | | | volle Entschädigung, vorläufig |
+
+Quellen (Handübernahme in `data/manual/destatis-reallohn.json`, abgerufen am 15.12.2026):
+
+- Destatis, Entwicklung der Reallöhne, der Nominallöhne und der Verbraucherpreise nach Jahren, Daten zur Pressemitteilung Nr. 068 vom 27.02.2026 (Basis 2025 = 100), Jahre 2015 bis 2025: https://www.destatis.de/DE/Presse/Pressemitteilungen/Grafiken/Verdienste/2026/_Interaktiv/20260227-real-nominallohnindex.html?showChartData=1
+- Destatis, Pressemitteilung Nr. 068 vom 27.02.2026, Reallöhne im Jahr 2025 um 1,9 % gestiegen: https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/02/PD26_068_62321.html
+- Destatis, Entwicklung der Reallöhne, Nominallöhne und der Verbraucherpreise im Jahresdurchschnitt (Stand 26.02.2025), Jahre 2008 bis 2014: https://www.destatis.de/DE/Themen/Arbeit/Verdienste/Realloehne-Nominalloehne/Tabellen/reallohnentwicklung-jahre.html
+- Destatis, Real- und Nominallohnindex nach Quartalen, Daten zur Pressemitteilung Nr. 411 vom 26.11.2026, Quartale 2026: https://www.destatis.de/DE/Presse/Pressemitteilungen/Grafiken/Verdienste/2026/_Interaktiv/20261126-real-nominallohnindex-quartal.html?showChartData=1
+- Destatis, GENESIS-Online, Statistik 62361, Tabelle 62361-0020: https://genesis.destatis.de/datenbank/online/statistic/62361/table/62361-0020
+- Abgeordnetenentschädigung je Jahr: `config/compensation-history.json` mit den dort genannten Quellen (Bundestag, Datenhandbuch Kapitel 17.2).
+
+Tests zur Regel: `scripts/realwage-rule.test.mjs`, Fragen in Alltagssprache wie „Was verdient X im Jahr 2022 und warum?“: `src/lib/realWageRule.test.ts`.
 
 ## Basis: Mindestlohn
 
