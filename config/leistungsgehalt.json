@@ -57,7 +57,7 @@
     "ratePerYear": 0.025,
     "maxRate": 0.65,
     "legalReference": "§ 20 AbgG: 2,5 % je Mitgliedsjahr, höchstens 65 %",
-    "note": "Hypothetische Leistungsrente: Jedes Mandatsjahr erwirbt 2,5 % des Leistungsgehalt-Kerns dieses Jahres (Mindestlohn mit Gesetzes- und Steueraufschlag der Abstimmungen des Jahres). Der erworbene Anspruch wird jährlich mit dem gefühlten Reallohn der Bürger fortgeschrieben, während und nach der Amtszeit, nach oben und nach unten.",
+    "note": "Hypothetische Leistungsrente: Jedes Mandatsjahr erwirbt 2,5 % des Leistungsgehalt-Kerns dieses Jahres. Der erworbene Anspruch wird mit dem Leistungsindex I des Landes fortgeschrieben, während und nach der Amtszeit.",
     "sources": [
       {
         "title": "Abgeordnetengesetz § 20 (Altersentschädigung)",

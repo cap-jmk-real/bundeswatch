@@ -32,24 +32,24 @@
         "2012": { "math": 481, "reading": 498, "science": 497, "source": "OECD PISA 2012" },
         "2015": { "math": 470, "reading": 497, "science": 496, "source": "OECD PISA 2015" },
         "2018": { "math": 478, "reading": 505, "science": 502, "source": "OECD PISA 2018" },
-        "2022": { "math": 465, "reading": 504, "science": 499, "source": "OECD PISA 2022" }
+        "2022": { "math": 465, "reading": 504, "science": 499, "source": "OECD PISA 2022" },
+        "2025": { "math": 502, "reading": 490, "science": 463, "source": "Destatis PISA 2025" }
       },
       "sources": [
         {
-          "title": "OECD PISA",
-          "url": "https://www.oecd.org/pisa/"
+          "title": "Destatis, PISA 2025",
+          "url": "https://www.destatis.de/DE/Themen/Laender-Regionen/Internationales/Thema/bevoelkerung-arbeit-soziales/bildung/PISA2025.html"
         }
       ]
     },
     "CN": {
       "label": "China (Peking, Shanghai, Jiangsu, Zhejiang)",
-      "regionNote": "PISA berichtet nur für die vier Regionen Peking, Shanghai, Jiangsu und Zhejiang, nicht für das gesamte Land.",
+      "regionNote": "PISA berichtet nur für die vier Regionen Peking, Shanghai, Jiangsu und Zhejiang, nicht für das gesamte Land. Frühere Erhebungen umfassten andere Regionen, deshalb zählt Bildung erst ab der Erhebung 2018.",
+      "educationFromAssessmentYear": 2018,
       "assessments": {
-        "2009": { "math": 600, "reading": 554, "science": 575, "source": "OECD PISA 2009" },
-        "2012": { "math": 613, "reading": 570, "science": 580, "source": "OECD PISA 2012" },
-        "2015": { "math": 531, "reading": 494, "science": 518, "source": "OECD PISA 2015" },
         "2018": { "math": 591, "reading": 550, "science": 590, "source": "OECD PISA 2018" },
-        "2022": { "math": 591, "reading": 561, "science": 582, "source": "OECD PISA 2022" }
+        "2022": { "math": 591, "reading": 561, "science": 582, "source": "OECD PISA 2022" },
+        "2025": { "math": 597, "reading": 527, "science": 612, "source": "Destatis PISA 2025" }
       },
       "sources": [
         {

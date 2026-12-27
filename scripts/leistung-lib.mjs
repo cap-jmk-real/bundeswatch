@@ -609,7 +609,10 @@ export function buildTimeline(args) {
       totals: inOffice ? total : null,
       realWage: {
         status: inOffice ? r.realWageRule.status : 'gap-office',
-        realPct: r.realWageRule.realPct,
+        realPct: r.realWageRule.score ?? r.realWageRule.realPct,
+        yearScore: r.realWageRule.yearScore ?? null,
+        basisScoreYear: r.realWageRule.basisScoreYear ?? null,
+        scoreYearGap: r.realWageRule.scoreYearGap === true,
         provisional: r.realWageRule.provisional === true,
         quarters: r.realWageRule.quarters ?? null,
         nominalPct: r.realWageRule.nominalPct,

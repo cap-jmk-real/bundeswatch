@@ -8,10 +8,13 @@ Alle Gewichte stehen in `config/leistungsgehalt.json` und sind freie Setzungen. 
 
 Grundsatz: Es geht immer um den Zeitraum. Das Stimmverhalten bei namentlichen Abstimmungen fließt nicht ein, denn auch die Opposition kann Gesetze mitgestalten. Der Ergebnis-Teil gilt für alle, die im selben Zeitraum im Bundestag saßen, anteilig nach Monaten im Amt. Der persönliche Teil zählt eigene Initiativen von Regierung und Opposition gleich.
 
-## Überblick der Formel
+## Überblick der Formel (sechs Indikatoren, seit 27.12.2026)
 
 ```
 B  = Mindestlohn je Stunde × 40 Wochenstunden × 52 Wochen ÷ 12
+
+Jahresscore S(t) aus sechs gleich gewichteten Indikatoren (Reallöhne, reales BIP, PISA, ILO-Arbeitslosigkeit, Lebenserwartung, Alltagsaufschlag)
+Index I(t) = I(t−1) × (1 + S(t) ÷ 100), Start I = 100 in 2013
 
 Gesetzesfaktor   = Σ (Gesetze im Jahr y × Amtsanteil von y) ÷ (Gesetze je Jahr × 4 Bezugsjahre)
 Steuerbilanz     = Σ (Richtung × Amtsanteil) ÷ Σ (Steuergesetze × Amtsanteil)    Richtung +1 Entlastung, −1 Erhöhung
@@ -20,28 +23,26 @@ Beitragsanteil   = ln(1 + eigene Punkte) ÷ ln(1 + Median der Punkte aller Mitgl
 L  = B × 0,3 × Gesetzesfaktor
 T  = B × 0,2 × Steuerbilanz
 C  = B × 0,5 × Beitragsanteil
-W  = B × 1,0 × (gefühlter Reallohn im letzten Datenjahr ÷ gefühlter Reallohn im Eintrittsjahr − 1)
+W  = B × 1,0 × (I(letztes Datenjahr) ÷ I(Eintrittsjahr) − 1)
 
-Basis(Jahr)            = echte Entschädigung des Jahres bei Reallohnindex > 0, sonst B (siehe Reallohn-Regel)
+Basis(Jahr)            = echte Entschädigung des Jahres, wenn S > 0, sonst B
 Leistungsgehalt sofort = Basis(Jahr) + 0,5 × (L + T + C) + W
-Langzeitprämie D       = Σ je Ereignis: 0,5 × Anteil an L, T oder C × Reife × Fortschreibung
+Langzeitprämie D       = Σ je Ereignis: 0,5 × Anteil an L, T oder C × Reife × I(letztes Jahr) ÷ I(Ereignisjahr)
+Leistungsrente         = 2,5 % vom Kern je Mitgliedsjahr, fortgeschrieben mit I(letztes Jahr) ÷ I(Erwerbsjahr)
 Gesamt                 = sofort + D (gereift)
 ```
 
+Fehlt in einem Jahr ein gültiger Jahresscore (weniger als vier Indikatoren), bleibt I unverändert. Die Basis folgt dann dem letzten Jahr mit gültigem Score, auch für die Anzeige des aktuellen Stichtags. Länderwechsel bei Arbeitslosigkeit oder Lebenserwartung zwischen Destatis und Weltbank erlauben keine Jahresveränderung für diesen Indikator.
+
 Die Gewichte 0,3 (Gesetze), 0,2 (Steuern) und 0,5 (Beitrag) sowie die Multiplikatoren ×2 (angenommen) und ×3 (angenommen aus der Opposition) sind normative Setzungen des Projekts und stehen zur Prüfung offen.
 
-## Reallohn-Regel: volle Entschädigung in Jahren mit steigenden Reallöhnen
+## Frühere Reallohn-Regel (15.12.2026 bis 26.12.2026, ersetzt)
 
-Seit dem 15.12.2026 (Wunsch von Julian M. Kleber) gilt eine Regel je Kalenderjahr:
-
-- Steigen die Reallöhne der Bürger in einem Jahr, das heißt, die Veränderung des Destatis-Reallohnindex gegenüber dem Vorjahr ist größer als 0 %, dann ist die Basis dieses Jahres die volle Abgeordnetenentschädigung dieses Jahres (Jahresdurchschnitt der gültigen Stufen). Dazu kommen die Boni unverändert: Gesetze, Steuerbilanz, eigener Beitrag, Wohlstand der Bürger und die gereifte Langzeitprämie. Die Boni bleiben Anteile des Mindestlohns B.
-- In Jahren ohne Reallohnsteigerung, auch bei genau 0,0 %, gilt das bisherige Modell mit dem Mindestlohn als Basis.
-- Die Regel wird für jedes Jahr der Amtszeit einzeln angewendet. Die Leistungsrente nutzt für jedes Jahr dieselbe Basis im Kern dieses Jahres. Der Ländervergleich mit den USA und China nutzt dieselbe Regel mit den Daten des jeweiligen Landes, nur Wohlstand und Fortschreibung folgen dem jeweiligen Land.
+Vor dem sechs-Indikatoren-Modell galt je Kalenderjahr:
 
 ```
 Basis(Jahr) = echte Entschädigung(Jahr),  wenn Reallohnindex(Jahr) > 0
 Basis(Jahr) = Mindestlohn B,             sonst
-Leistungsgehalt(Jahr) = Basis(Jahr) + Boni(Jahr)
 ```
 
 Datenlücken und vorläufige Werte:

@@ -49,35 +49,33 @@ export function MethodikLeistungsgehaltPage() {
         <FormulaBlock meta={m} />
         {m.leistungsindex && (
           <>
-            <div className="table-wrap">
-              <table className="data-table compact">
-                <thead>
-                  <tr>
-                    <th scope="col">Indikator</th>
-                    <th scope="col">Gewicht</th>
-                    <th scope="col">Bezugsschritt</th>
-                    <th scope="col">Quelle Deutschland</th>
+            <table className="data-table compact indicator-table">
+              <thead>
+                <tr>
+                  <th scope="col">Indikator</th>
+                  <th scope="col">Gewicht</th>
+                  <th scope="col">Bezugsschritt</th>
+                  <th scope="col">Quelle Deutschland</th>
+                </tr>
+              </thead>
+              <tbody>
+                {m.leistungsindex.indicators.map((ind) => (
+                  <tr key={ind.key}>
+                    <td data-label="Indikator">{ind.label}</td>
+                    <td data-label="Gewicht">{ind.weight}</td>
+                    <td data-label="Bezugsschritt">{ind.step.toLocaleString('de-DE')}</td>
+                    <td className="muted" data-label="Quelle Deutschland">
+                      {ind.key === 'realWage' && 'Destatis Reallohnindex'}
+                      {ind.key === 'gdp' && 'Destatis reales BIP, PM 017/26, sonst Weltbank NY.GDP.MKTP.KD.ZG'}
+                      {ind.key === 'education' && 'PISA, Mittel aus Mathe, Lesen, Naturwissenschaften'}
+                      {ind.key === 'unemployment' && 'Erwerbslosenquote ILO, Destatis oder Weltbank SL.UEM.TOTL.ZS, nur gleiche Quelle je Veränderung'}
+                      {ind.key === 'lifeExpectancy' && 'Destatis Periodensterbetafeln oder Weltbank SP.DYN.LE00.IN, nur gleiche Quelle je Veränderung'}
+                      {ind.key === 'livingCost' && 'OECD COICOP, Änderung Alltagspreisindex minus Änderung Verbraucherpreisindex gesamt'}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {m.leistungsindex.indicators.map((ind) => (
-                    <tr key={ind.key}>
-                      <td>{ind.label}</td>
-                      <td>{ind.weight}</td>
-                      <td>{ind.step.toLocaleString('de-DE')}</td>
-                      <td className="muted">
-                        {ind.key === 'realWage' && 'Destatis Reallohnindex'}
-                        {ind.key === 'gdp' && 'Destatis reales BIP, sonst Weltbank NY.GDP.MKTP.KD.ZG'}
-                        {ind.key === 'education' && 'PISA, Mittel aus Mathe, Lesen, Naturwissenschaften'}
-                        {ind.key === 'unemployment' && 'Erwerbslosenquote ILO, Weltbank bzw. Destatis'}
-                        {ind.key === 'lifeExpectancy' && 'Periodensterbetafeln bzw. Weltbank SP.DYN.LE00.IN'}
-                        {ind.key === 'livingCost' && 'OECD COICOP, Alltagsaufschlag minus Gesamtinflation'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
             <div className="table-wrap">
               <table className="data-table compact">
                 <caption>Jahresscore Deutschland</caption>
@@ -112,8 +110,9 @@ export function MethodikLeistungsgehaltPage() {
           </>
         )}
         <p className="muted">
-          Fehlende Indikatoren werden aus dem Nenner gestrichen. Weniger als {m.leistungsindex?.minIndicators ?? 4} Werte bedeuten Datenlücke und Mindestlohn-Basis.
-          Der Index I bleibt in Lückenjahren unverändert. USA und China nutzen eigene Reihen, China-Bildung nur vier PISA-Regionen.
+          Fehlende Indikatoren werden aus dem Nenner gestrichen. Weniger als {m.leistungsindex?.minIndicators ?? 4} Werte bedeuten eine Datenlücke:
+          der Index I bleibt unverändert, die Basis folgt dem letzten Jahr mit gültigem Jahresscore (auf der Seite genannt).
+          USA und China nutzen eigene Reihen. China-Bildung gilt nur für Peking, Shanghai, Jiangsu und Zhejiang, erst ab der PISA-Erhebung 2018.
         </p>
         <Disclosure label="Frühere Formel nur Reallohn">
           <div className="formula">

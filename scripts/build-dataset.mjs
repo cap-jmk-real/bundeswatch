@@ -444,6 +444,8 @@ async function buildPeriod(
           t.realWage.quarters ? t.realWage.quarters.map((q) => q.realPct) : null,
           t.countries?.USA ? [t.countries.USA.status, t.countries.USA.realPct, t.countries.USA.provisional ? 1 : 0, Math.round(t.countries.USA.base * 100) / 100] : null,
           t.countries?.CN ? [t.countries.CN.status, t.countries.CN.realPct, t.countries.CN.provisional ? 1 : 0, Math.round(t.countries.CN.base * 100) / 100] : null,
+          t.realWage.basisScoreYear ?? null,
+          t.realWage.yearScore == null ? null : Math.round(t.realWage.yearScore * 100) / 100,
         ]),
         contributions: (leistungCtx.contrib[String(pol.id)] ?? []).map((c) => [
           c.id,

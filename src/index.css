@@ -1059,4 +1059,24 @@ details.cell-more[open] > summary .cell-more-ico {
 @media (max-width: 640px) {
   .formula-legend { grid-template-columns: 1fr; gap: 0.1rem; }
   .formula-legend dd { margin-bottom: 0.4rem; }
+  table.indicator-table thead { display: none; }
+  table.indicator-table tbody tr {
+    display: block;
+    margin-bottom: var(--s-3);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+  table.indicator-table td {
+    display: block;
+    border: none;
+    padding: 0.2rem 0;
+  }
+  table.indicator-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 0.15rem;
+  }
 }

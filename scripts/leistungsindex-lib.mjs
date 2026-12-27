@@ -13,10 +13,11 @@ export function pisaAverage(assessment) {
  * Bildungsbeitrag g_B je Jahr aus PISA-Erhebungen (gleichmäßige Verteilung zwischen Erhebungen).
  * Nach der letzten Erhebung ist der Beitrag 0 (markiert als stale).
  */
-export function educationContributionByYear(assessments, firstYear, lastYear) {
-  const years = Object.keys(assessments)
+export function educationContributionByYear(assessments, firstYear, lastYear, minAssessmentYear = null) {
+  let years = Object.keys(assessments)
     .map(Number)
     .sort((a, b) => a - b);
+  if (minAssessmentYear != null) years = years.filter((y) => y >= minAssessmentYear);
   const out = {};
   const flags = {};
   for (let i = 0; i + 1 < years.length; i++) {
@@ -108,7 +109,9 @@ export function indicatorContributions(year, data, steps) {
 
   const un = data.unemploymentPct?.[year];
   const unPrev = data.unemploymentPct?.[year - 1];
-  if (typeof un === 'number' && typeof unPrev === 'number') {
+  const unSrc = data.unemploymentSources?.[year];
+  const unPrevSrc = data.unemploymentSources?.[year - 1];
+  if (typeof un === 'number' && typeof unPrev === 'number' && unSrc && unPrevSrc && unSrc === unPrevSrc) {
     g.unemployment = -(un - unPrev);
     z.unemployment = g.unemployment / steps.unemployment;
     present.push('unemployment');
@@ -116,7 +119,9 @@ export function indicatorContributions(year, data, steps) {
 
   const le = data.lifeExpectancy?.[year];
   const lePrev = data.lifeExpectancy?.[year - 1];
-  if (typeof le === 'number' && typeof lePrev === 'number') {
+  const leSrc = data.lifeExpectancySources?.[year];
+  const lePrevSrc = data.lifeExpectancySources?.[year - 1];
+  if (typeof le === 'number' && typeof lePrev === 'number' && leSrc && lePrevSrc && leSrc === lePrevSrc) {
     g.lifeExpectancy = le - lePrev;
     z.lifeExpectancy = g.lifeExpectancy / steps.lifeExpectancy;
     present.push('lifeExpectancy');
@@ -210,34 +215,51 @@ export function indexRevaluationFactor(indexSeries, year) {
   return indexAt(indexSeries, indexSeries.lastYear) / indexAt(indexSeries, year);
 }
 
+/** Jüngstes Jahr mit gültigem Jahresscore (nicht Datenlücke), höchstens year. */
+export function mostRecentValidScoreYear(indexSeries, year) {
+  const floor = indexSeries.baseYear ?? indexSeries.firstYear ?? 2013;
+  for (let y = year; y > floor; y--) {
+    const row = indexSeries.series[String(y)];
+    if (row && row.status !== 'gap' && row.score != null) return y;
+  }
+  return null;
+}
+
 /**
  * Basisregel: volle Entschädigung wenn Jahresscore > 0, sonst Mindestlohn.
+ * Fehlt im Jahr ein gültiger Score, gilt der letzte gültige Score davor (basisScoreYear).
  */
 export function basisRuleForYear(year, indexSeries, officialByYear, mindestlohnMonthly, cfg) {
   const row = indexSeries.series[String(year)];
+  const scoreYear = mostRecentValidScoreYear(indexSeries, year);
+  const scoreRow = scoreYear != null ? indexSeries.series[String(scoreYear)] : null;
   const official = officialByYear ? officialByYear[year] ?? officialByYear[String(year)] ?? null : null;
+  const carryNote = scoreYear != null && scoreYear !== year;
   const base = {
     year,
-    score: row?.score ?? null,
+    yearScore: row?.score ?? null,
+    score: scoreRow?.score ?? null,
+    basisScoreYear: scoreYear,
+    scoreYearGap: carryNote,
     status: 'gap-data',
     full: false,
     base: mindestlohnMonthly,
-    indicatorCount: row?.n ?? 0,
-    indicatorStatus: row?.status ?? 'gap',
-    present: row?.present ?? [],
-    flags: row?.flags ?? [],
+    indicatorCount: row?.n ?? scoreRow?.n ?? 0,
+    indicatorStatus: row?.status ?? scoreRow?.status ?? 'gap',
+    present: row?.present ?? scoreRow?.present ?? [],
+    flags: row?.flags ?? scoreRow?.flags ?? [],
     official,
     mindestlohn: mindestlohnMonthly,
-    realPct: row?.g?.realWage ?? null,
+    realPct: row?.g?.realWage ?? scoreRow?.g?.realWage ?? null,
     provisional: false,
   };
 
-  if (!row || row.status === 'gap' || row.score == null) return base;
-  if (row.score > 0) {
-    if (official == null) return { ...base, status: 'gap-official' };
-    return { ...base, status: 'rise', full: true, base: official };
+  if (!scoreRow || scoreRow.status === 'gap' || scoreRow.score == null) return base;
+  if (scoreRow.score > 0) {
+    if (official == null) return { ...base, status: 'gap-official', score: scoreRow.score };
+    return { ...base, status: 'rise', full: true, base: official, score: scoreRow.score };
   }
-  return { ...base, status: 'no-rise', full: false, base: mindestlohnMonthly };
+  return { ...base, status: 'no-rise', full: false, base: mindestlohnMonthly, score: scoreRow.score };
 }
 
 export { INDICATORS };

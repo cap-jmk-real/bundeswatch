@@ -60,6 +60,23 @@ describe('Leistungsindex in computeLeistung', () => {
   it('liefert für jedes Mitglied einen Gesamtbetrag', () => {
     const r = run();
     expect(r.totalMonthly).toBeGreaterThan(0);
-    expect(r.realWageRule.status).toBe('gap-data');
+    expect(r.realWageRule.status).toBe('rise');
+    expect(r.realWageRule.basisScoreYear).toBe(2025);
+  });
+});
+
+describe('Basis bei Datenlücke im Stichtagsjahr', () => {
+  it('2026 nutzt den Jahresscore von 2025', () => {
+    const rule = basisRuleForYear(2026, pack.countries.DE.indexSeries, officialByYear, B, cfg);
+    expect(rule.scoreYearGap).toBe(true);
+    expect(rule.basisScoreYear).toBe(2025);
+    expect(rule.full).toBe(true);
+  });
+});
+
+describe('China Bildung', () => {
+  it('kein Bildungsbeitrag vor 2018', () => {
+    expect(pack.countries.CN.data.educationPerYear[2017]).toBeUndefined();
+    expect(pack.countries.CN.data.educationPerYear[2019]).toBeDefined();
   });
 });

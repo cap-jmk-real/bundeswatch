@@ -23,12 +23,21 @@ export function parseWorldBankFile(json) {
   return out;
 }
 
-function mergeLevels(wbCountry, wbKey, override = {}) {
+function mergeLevelsWithSources(wbCountry, wbKey, override = {}) {
   const wb = wbCountry[wbKey] ?? {};
-  const clean = { ...override };
-  delete clean.source;
-  delete clean.note;
-  return { ...wb, ...clean };
+  const levels = { ...wb };
+  const sources = {};
+  for (const [y, v] of Object.entries(wb)) {
+    if (typeof v === 'number') sources[y] = 'worldbank';
+  }
+  for (const [y, v] of Object.entries(override)) {
+    if (y === 'source' || y === 'note') continue;
+    if (typeof v === 'number') {
+      levels[y] = v;
+      sources[y] = 'destatis';
+    }
+  }
+  return { levels, sources };
 }
 
 export function buildCountryIndicatorData({
@@ -49,39 +58,37 @@ export function buildCountryIndicatorData({
   }
 
   const gdpOverride = countryKey === 'DE' && deOverrides?.gdpGrowthPct ? deOverrides.gdpGrowthPct : {};
-  const gdpPct = mergeLevels(wb, 'NY.GDP.MKTP.KD.ZG', gdpOverride);
-  delete gdpPct.source;
+  const gdpMerged = mergeLevelsWithSources(wb, 'NY.GDP.MKTP.KD.ZG', gdpOverride);
+  const gdpPct = gdpMerged.levels;
 
   const unempOverride = countryKey === 'DE' && deOverrides?.unemploymentIloPct ? deOverrides.unemploymentIloPct : {};
-  const unemploymentPct = mergeLevels(wb, 'SL.UEM.TOTL.ZS', unempOverride);
-  delete unemploymentPct.source;
+  const unempMerged = mergeLevelsWithSources(wb, 'SL.UEM.TOTL.ZS', unempOverride);
+  const unemploymentPct = unempMerged.levels;
+  const unemploymentSources = unempMerged.sources;
 
   const leOverride = countryKey === 'DE' && deOverrides?.lifeExpectancyYears ? deOverrides.lifeExpectancyYears : {};
-  const lifeExpectancy = mergeLevels(wb, 'SP.DYN.LE00.IN', leOverride);
-  delete lifeExpectancy.source;
-  delete lifeExpectancy.note;
+  const leMerged = mergeLevelsWithSources(wb, 'SP.DYN.LE00.IN', leOverride);
+  const lifeExpectancy = leMerged.levels;
+  const lifeExpectancySources = leMerged.sources;
 
-  const auf = livingCostAufschlag(kaufkraftRows);
-  const livingAufschlagPp = { ...auf };
-  if (countryKey === 'DE' && deOverrides?.livingCostAufschlagPp) {
-    for (const [y, v] of Object.entries(deOverrides.livingCostAufschlagPp)) {
-      if (y === 'note' || y === 'source') continue;
-      livingAufschlagPp[Number(y)] = v;
-    }
-  }
+  const livingAufschlagPp = livingCostAufschlag(kaufkraftRows);
 
   const pisaCountry = pisa.countries[countryKey];
+  const eduMin = pisaCountry.educationFromAssessmentYear ?? null;
   const { values: educationPerYear, flags: educationFlags } = educationContributionByYear(
     pisaCountry.assessments,
     firstYear,
     lastYear,
+    eduMin,
   );
 
   return {
     realWagePct,
     gdpPct,
     unemploymentPct,
+    unemploymentSources,
     lifeExpectancy,
+    lifeExpectancySources,
     livingAufschlagPp,
     educationPerYear,
     educationFlags,
@@ -94,6 +101,11 @@ export function buildCountryIndicatorData({
 
 export function buildAllLeistungsindex({ cfg, kaufkraftRaw, cnNbs, lastYear }) {
   const kk = buildKaufkraft({ raw: kaufkraftRaw, cn: cnNbs, cfg });
+  const cfgDeLiving = {
+    ...cfg,
+    kaufkraft: { ...cfg.kaufkraft, endYear: Math.max(cfg.kaufkraft.endYear, 2025) },
+  };
+  const kkDeLiving = buildKaufkraft({ raw: kaufkraftRaw, cn: cnNbs, cfg: cfgDeLiving });
   const wbDir = path.join(ROOT, 'data', 'raw', 'worldbank');
   const wb = {};
   for (const file of ['NY.GDP.MKTP.KD.ZG', 'SL.UEM.TOTL.ZS', 'SP.DYN.LE00.IN']) {
@@ -121,7 +133,7 @@ export function buildAllLeistungsindex({ cfg, kaufkraftRaw, cnNbs, lastYear }) {
       countryKey: key,
       realWage: rw,
       pisa,
-      kaufkraftRows: kk[key].rows,
+      kaufkraftRows: key === 'DE' ? kkDeLiving.DE.rows : kk[key].rows,
       wb: wbByIso[key],
       deOverrides: key === 'DE' ? deOverrides : null,
       lastYear,

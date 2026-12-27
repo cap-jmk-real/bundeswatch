@@ -17,7 +17,7 @@ describe('Fragen in Alltagssprache zum Jahresscore', () => {
     const { name, l, d } = find('alice-weidel');
     const a = answerSalaryQuestion('Was verdient Alice Weidel im Jahr 2022 und warum?', name, l, d);
     const row = d.timeline.find((t) => t[0] === 2022)!;
-    expect(a).toContain('Jahresscore bei 0 oder darunter');
+    expect(a).toContain('liegt bei 0 oder darunter');
     expect(a).toContain('Mindestlohn');
     expect(a).toContain(eur(row[11]!));
     expect(row[3]).toBeCloseTo(2409.33, 2);
@@ -26,15 +26,15 @@ describe('Fragen in Alltagssprache zum Jahresscore', () => {
     const { name, l, d } = find('alice-weidel');
     const a = answerSalaryQuestion('Was verdient Alice Weidel im Jahr 2024 und warum?', name, l, d);
     const row = d.timeline.find((t) => t[0] === 2024)!;
-    expect(a).toContain('Jahresscore über 0');
+    expect(a).toContain('liegt über 0');
     expect(a).toContain(`volle Abgeordnetenentschädigung von ${eur(10911.19)}`);
     expect(a).toContain(eur(row[11]!));
   });
   it('Wie viel bekommt Friedrich Merz 2026 und wieso?', () => {
     const { name, l, d } = find('friedrich-merz');
     const a = answerSalaryQuestion('Wie viel bekommt Friedrich Merz 2026 und wieso?', name, l, d);
-    expect(a).toContain('fehlen für den Jahresscore');
-    expect(a).toContain('Mindestlohn');
+    expect(a).toContain('folgt dem Jahresscore');
+    expect(a).toContain('volle Abgeordnetenentschädigung');
     expect(a).toContain(eur(l.totalMonthly));
   });
   it('Was verdient Friedrich Merz heute?', () => {
@@ -46,13 +46,13 @@ describe('Fragen in Alltagssprache zum Jahresscore', () => {
   it('Warum ist das Gehalt von Olaf Scholz 2006 so niedrig?', () => {
     const { name, l, d } = find('olaf-scholz');
     const a = answerSalaryQuestion('Warum ist das Gehalt von Olaf Scholz 2006 so niedrig?', name, l, d);
-    expect(a).toContain('Datenlücke');
+    expect(a).toContain('fehlen zu viele Indikatoren');
     expect(a).toContain('Mindestlohn');
   });
   it('Was verdient Olaf Scholz im Jahr 2010 und warum?', () => {
     const { name, l, d } = find('olaf-scholz');
     const a = answerSalaryQuestion('Was verdient Olaf Scholz im Jahr 2010 und warum?', name, l, d);
-    expect(a).toContain('fehlen für den Jahresscore');
+    expect(a).toContain('fehlen zu viele Indikatoren');
     expect(a).toContain(eur(2409.33));
   });
   it('Jahresliste: jede Zeile im Amt hat eine Erklärung, Jahre außer Amt nicht', () => {

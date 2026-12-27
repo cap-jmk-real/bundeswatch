@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unveröffentlicht] Review-Fixes Leistungsindex (27.12.2026)
+
+- Destatis-BIP PM 017/26, Lebenserwartung PM 266/25 und PM 236/26, nur quellenkonsistente Jahresveränderungen bei Arbeitslosigkeit und Lebenserwartung.
+- PISA 2025 USA und China, China-Bildung nur ab 2018 für dieselben vier Regionen.
+- Basis folgt letztem gültigen Jahresscore bei Datenlücke im Stichtagsjahr, Alltagsaufschlag 2025 aus Rohdaten.
+- Texte, Release Notes, Methodik, mobile Indikatortabelle, ungenutzte Weltbank-Rohdateien entfernt.
+
 ## [Unveröffentlicht] Leistungsgehalt mit sechs Indikatoren und Leistungsindex (27.12.2026)
 
 - Basis, Wohlstandsbonus W, Langzeitprämie D und Leistungsrente nutzen einen Jahresscore S aus sechs gleich gewichteten Indikatoren: Reallöhne, Wirtschaftswachstum, Bildung (PISA), Arbeitslosigkeit (ILO), Lebenserwartung und Lebenshaltungskosten (nur Alltagsaufschlag). Index I startet 2013 bei 100. Liegt S über 0, gilt die volle Entschädigung, sonst der Mindestlohn.

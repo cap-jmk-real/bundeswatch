@@ -37,10 +37,18 @@ export function FormulaBlock({ meta, member, name }: { meta: LeistungMeta; membe
         <div>T = B × {meta.weights.outcomeTaxes.toLocaleString('de-DE')} × Steuerbilanz</div>
         <div>C = B × {meta.weights.contribution.toLocaleString('de-DE')} × Beitragsanteil</div>
         <div>W(Land) = B × {meta.wealthParticipation.toLocaleString('de-DE')} × (I(letztes Jahr) ÷ I(Eintrittsjahr) − 1)</div>
+        <div>
+          D(Land) = Σ je Ereignis: {d.toLocaleString('de-DE')} × Anteil an L, T oder C × Reife × I(letztes Jahr) ÷ I(Ereignisjahr)
+        </div>
+        <div>Leistungsrente: je Mandatsjahr 2,5 % vom Kern des Jahres, fortgeschrieben mit I(letztes Jahr) ÷ I(Erwerbsjahr), höchstens 65 %</div>
       </div>
-      {name && l && typeof l.realWageRule?.score === 'number' && (
+      {name && l?.realWageRule && (
         <p className="muted">
-          Jahresscore Deutschland {year}: {l.realWageRule.score.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' })}
+          {l.realWageRule.scoreYearGap && l.realWageRule.basisScoreYear
+            ? `Basis Stichtag ${year} nach Jahresscore ${l.realWageRule.basisScoreYear}`
+            : typeof l.realWageRule.score === 'number'
+              ? `Jahresscore Deutschland ${year}: ${l.realWageRule.score.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' })}`
+              : null}
         </p>
       )}
       {l && (

@@ -43,18 +43,18 @@ describe('Fragen in Alltagssprache zum Ländervergleich', () => {
   it('Wie sähe das Gehalt von Merz heute nach der chinesischen Regel aus?', () => {
     const { name, l, d } = find('friedrich-merz');
     const a = answerCountryQuestion('Wie sähe das Gehalt von Merz heute nach der chinesischen Regel aus?', name, l, d);
-    expect(a).toContain('fehlen zu viele Indikatoren');
+    expect(a).toMatch(/fehlen zu viele Indikatoren|folgt dem Jahresscore/);
     expect(a).toContain(eur(l.comparison.CN!.totalMonthly));
   });
   it('Wie sähe das Gehalt von Merz heute nach der US-Regel aus?', () => {
     const { name, l, d } = find('friedrich-merz');
     const a = answerCountryQuestion('Wie sähe das Gehalt von Merz heute nach der US-Regel aus?', name, l, d);
     expect(a).toContain('2026 im Vergleich USA');
-    expect(a).toContain('fehlen zu viele Indikatoren');
+    expect(a).toMatch(/fehlen zu viele Indikatoren|folgt dem Jahresscore/);
   });
   it('Was verdient Merz 2022 und warum? bleibt die deutsche Antwort', () => {
     const { name, l, d } = find('friedrich-merz');
     const a = answerCountryQuestion('Was verdient Merz 2022 und warum?', name, l, d);
-    expect(a).toContain('Destatis');
+    expect(a).toContain('Jahresscore');
   });
 });

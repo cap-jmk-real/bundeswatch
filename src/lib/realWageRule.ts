@@ -6,6 +6,9 @@ export type RealWageStatus = 'rise' | 'no-rise' | 'gap-data' | 'gap-official' | 
 export type RealWageRule = {
   year: number;
   score?: number | null;
+  yearScore?: number | null;
+  basisScoreYear?: number | null;
+  scoreYearGap?: boolean;
   realPct: number | null;
   nominalPct: number | null;
   cpiPct: number | null;
@@ -23,6 +26,8 @@ export type RealWageYearRow = {
   year: number;
   status: RealWageStatus;
   realPct: number | null;
+  yearScore: number | null;
+  basisScoreYear: number | null;
   provisional: boolean;
   quarters: number[] | null;
   official: number | null;
@@ -56,22 +61,40 @@ export const STATUS_LABEL: Record<RealWageStatus, string> = {
 
 type ExplainInput = Omit<RealWageYearRow, 'explanation'>;
 
+const scoreFmt = (v: number) =>
+  v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+
+function jahresscoreChangeText(row: Pick<ExplainInput, 'year' | 'realPct' | 'basisScoreYear' | 'yearScore' | 'provisional' | 'quarters'>): string {
+  if (row.provisional && row.quarters?.length) {
+    return `${PROVISIONAL_LABEL}, Reallohnindex ${row.quarters.map(pct).join(', ')} gegenüber dem Vorjahresquartal`;
+  }
+  if (row.basisScoreYear != null && row.basisScoreYear !== row.year && row.realPct != null) {
+  return `für ${row.year} fehlen zu viele Indikatoren für einen eigenen Score, die Basis folgt dem Jahresscore ${scoreFmt(row.realPct)} aus ${row.basisScoreYear}`;
+  }
+  if (row.yearScore == null && row.realPct == null) {
+    return `für ${row.year} fehlen zu viele Indikatoren für einen Jahresscore`;
+  }
+  const s = row.yearScore ?? row.realPct;
+  if (s == null) return `für ${row.year} liegt kein Jahresscore vor`;
+  return `der Jahresscore ${row.year} lag bei ${scoreFmt(s)} Punkten`;
+}
+
 /** Erklärung eines Jahres in ganzen Sätzen, so wie sie auf der Mitgliedsseite steht. */
 export function explainYear(name: string, row: ExplainInput): string {
-  const change = realWageChangeText(row);
+  const change = jahresscoreChangeText(row);
   if (row.status === 'gap-office') return `${row.year} war ${name} nicht im Bundestag.`;
   const total = row.total == null ? '' : ` Das Leistungsgehalt ${row.year} beträgt ${formatEur(row.total)} im Monat.`;
   const bonuses = row.bonuses == null ? 'die Boni' : `die Boni von zusammen ${formatEur(row.bonuses)}`;
   if (row.status === 'rise') {
-    return `${row.year} liegt der Jahresscore über 0 (${change}). Deshalb bekommt ${name} die volle Abgeordnetenentschädigung von ${formatEur(row.base ?? 0)} plus ${bonuses}.${total}`;
+    return `${row.year}: Der Jahresscore liegt über 0, ${change}. Deshalb bekommt ${name} die volle Abgeordnetenentschädigung von ${formatEur(row.base ?? 0)} plus ${bonuses}.${total}`;
   }
   if (row.status === 'no-rise') {
-    return `${row.year} liegt der Jahresscore bei 0 oder darunter (${change}). Deshalb gilt der Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
+    return `${row.year}: Der Jahresscore liegt bei 0 oder darunter, ${change}. Deshalb gilt der Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
   }
   if (row.status === 'gap-official') {
-    return `${row.year} sind die Reallöhne gestiegen, ${change}, aber für dieses Jahr ist keine Abgeordnetenentschädigung hinterlegt (Datenlücke). Deshalb gilt das bisherige Modell mit dem Mindestlohn als Basis.${total}`;
+    return `${row.year}: Der Jahresscore wäre positiv, ${change}, aber für dieses Jahr ist keine Abgeordnetenentschädigung hinterlegt. Deshalb gilt der Mindestlohn als Basis.${total}`;
   }
-  return `${row.year} fehlen für den Jahresscore zu viele Indikatoren, ${change}. Deshalb gilt der Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
+  return `${row.year}: Für den Jahresscore fehlen zu viele Indikatoren, ${change}. Deshalb gilt der Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
 }
 
 /** Jahreszeilen eines Mitglieds aus der Detail-Datei, mit Erklärung. */
@@ -83,6 +106,8 @@ export function realWageYearRows(name: string, detail: Pick<LeistungDetail, 'tim
       year: t[0],
       status: (inOffice ? (t[15] ?? 'gap-data') : 'gap-office') as RealWageStatus,
       realPct: t[16] ?? null,
+      yearScore: t[22] ?? null,
+      basisScoreYear: t[21] ?? null,
       provisional: t[17] === 1,
       quarters: t[18] ?? null,
       official: t[2],
@@ -103,6 +128,8 @@ export function explainCurrent(name: string, l: Leistung): string | null {
     year: r.year,
     status: r.status,
     realPct: r.realPct,
+    yearScore: r.yearScore ?? null,
+    basisScoreYear: r.basisScoreYear ?? null,
     provisional: r.provisional === true,
     quarters: r.quarters ? r.quarters.map((q) => q.realPct) : null,
     official: r.official,
@@ -139,12 +166,21 @@ export type CountryYearRule = [RealWageStatus, number | null, 0 | 1, number];
 const pct2 = (v: number) =>
   `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} %`;
 
-function countryChangeText(country: Country, year: number, realPct: number | null, provisional: boolean): string {
+function countryChangeText(
+  country: Country,
+  year: number,
+  realPct: number | null,
+  provisional: boolean,
+  basisScoreYear?: number | null,
+): string {
   const src = COUNTRY_SOURCE[country];
+  if (basisScoreYear != null && basisScoreYear !== year && realPct != null) {
+    return `für ${year} fehlen Indikatoren, die Basis folgt dem Jahresscore ${scoreFmt(realPct)} aus ${basisScoreYear}`;
+  }
   if (country === 'DE') {
-    if (provisional) return `${PROVISIONAL_LABEL}: alle drei Quartale über 0 %`;
-    if (realPct == null) return `für ${year} gibt es keinen Destatis-Wert (Datenlücke, Reihe beginnt 2008)`;
-    return `Reallohnindex ${pct2(realPct)} gegenüber dem Vorjahr (${src})`;
+    if (provisional) return `${PROVISIONAL_LABEL}: Reallohn nur vorläufig`;
+    if (realPct == null) return `für ${year} gibt es keinen gültigen Jahresscore`;
+    return `Jahresscore ${scoreFmt(realPct)} Punkte`;
   }
   if (provisional) {
     return `vorläufig (Januar bis November 2026 ohne Oktober, BLS): ${realPct == null ? '' : pct2(realPct)} gegenüber denselben Monaten des Vorjahres`;
@@ -173,7 +209,16 @@ export function explainCountryCurrent(l: Leistung, country: 'USA' | 'CN'): strin
   const r = c?.realWageRule;
   if (!c || !r) return null;
   const base = c.baseMonthly ?? r.base;
-  return ruleSentence(country, r.year, r.status, base, c.totalMonthly - base, c.totalMonthly, countryChangeText(country, r.year, r.realPct, r.provisional === true));
+  const sc = r.score ?? r.realPct;
+  return ruleSentence(
+    country,
+    r.year,
+    r.status,
+    base,
+    c.totalMonthly - base,
+    c.totalMonthly,
+    countryChangeText(country, r.year, sc, r.provisional === true, r.basisScoreYear),
+  );
 }
 
 /** Erklärung eines Ländervergleichs für ein Jahr aus der Zeitreihe. */

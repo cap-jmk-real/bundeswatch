@@ -131,8 +131,8 @@ export function LeistungsgehaltPage() {
         <div className="section-head">
           <h2>Leistungsgehalt: Was wäre, wenn das Gehalt beim Mindestlohn beginnt?</h2>
           <p>
-            Basis ist ein Vollzeit-Mindestlohn, dazu kommen Gesetze, Steuerbilanz, eigener Beitrag und der Wohlstand
-            der Bürger. <Link to="/leistungsgehalt/methodik#die-formel">Formel</Link>
+            Basis ist ein Vollzeit-Mindestlohn, dazu Jahresscore, Gesetze, Steuerbilanz, eigener Beitrag und Leistungsindex I der
+            Bürger. <Link to="/leistungsgehalt/methodik#die-formel">Formel</Link>
             {' · '}
             <Link to="/leistungsgehalt/methodik">Methodik</Link>
           </p>
@@ -170,16 +170,13 @@ export function LeistungsgehaltPage() {
                 € je Stunde, {formatEur(ml.next.monthlyEur)} je Monat
               </>
             )}
-            ). Darauf kommen ein Ergebnis-Teil aus den beschlossenen Gesetzen und der Steuerbilanz im eigenen
-            Amtszeitraum, ein eigener Beitrag aus mitinitiierten Vorschlägen (Regierung und Opposition gleich) und ein
-            Anteil am gefühlten Reallohnzuwachs der Bürger seit dem ersten Einzug in den Bundestag. Ein Teil davon wird
-            erst über Jahre fällig. Die Rente wächst Jahr für Jahr mit und wird mit dem gefühlten Reallohn der Bürger
-            fortgeschrieben.
+            ). Darauf kommen Gesetze und Steuerbilanz im eigenen Amtszeitraum, eigener Beitrag aus mitinitiierten Vorschlägen
+            (Regierung und Opposition gleich) und der Leistungsindex I der Bürger seit dem ersten Einzug. Die Hälfte von L,
+            T und C wird sofort angerechnet, die andere Hälfte reift als Langzeitprämie D. Die Leistungsrente folgt ebenfalls I.
           </p>
           <p>
-            Die Erhöhung der echten Entschädigung zum 01.07.2026 wurde ausgesetzt, Quellen in der Methodik. Gefühlter
-            Reallohn {meta.income.firstYear} bis {meta.income.lastYear}: Lohn geteilt durch einen Alltagspreisindex
-            (Index {meta.income.baseYear} gleich 100), Daten abgerufen am {formatDateDE(meta.income.fetchDate)}.
+            Der Leistungsindex I startet {meta.leistungsindex?.baseYear ?? 2013} bei 100 und folgt dem Jahresscore aus sechs
+            Indikatoren, Datenstand {formatDateDE(siteData.meta.fetchDate)}.
           </p>
           <p>
             Die Liste zeigt die Mitglieder der gewählten Wahlperiode. Gerechnet wird mit allen erfassten Gesetzen und
@@ -237,7 +234,7 @@ export function LeistungsgehaltPage() {
         <Disclosure label="Was zählt?">
           <p>
             Gezählt wird der Zeitraum, in dem ein Mitglied im Bundestag saß, nicht sein Stimmverhalten. Beschlossene
-            Gesetze, Steuerbilanz und der gefühlte Reallohn der Bürger in diesem Zeitraum zählen für alle, die damals im
+            Gesetze und Steuerbilanz in diesem Zeitraum zählen für alle, die damals im
             Bundestag saßen, anteilig nach Monaten im Amt. Dazu kommt ein eigener Beitrag aus Gesetzentwürfen,
             Änderungsanträgen und Anträgen, die das Mitglied mitunterzeichnet hat. Der gilt für Regierungs- und
             Oppositionsfraktionen gleich, mit Zusatzgewicht, wenn ein Oppositionsvorschlag angenommen wurde.

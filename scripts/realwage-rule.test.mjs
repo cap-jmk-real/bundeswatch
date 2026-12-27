@@ -85,10 +85,10 @@ describe('Reallohn-Regel je Jahr', () => {
 const B = 13.9 * 40 * 52 / 12;
 
 describe('Leistungsindex im Leistungsgehalt', () => {
-  it('Stichtag 2026: weniger als vier Indikatoren, Mindestlohn-Basis', () => {
+  it('Stichtag 2026: Basis folgt dem Jahresscore 2025', () => {
     const r = run();
-    expect(basisRuleForYear(2026, idxPack.countries.DE.indexSeries, officialByYear, B, cfg).full).toBe(false);
-    expect(r.baseMonthly).toBeCloseTo(B, 6);
+    expect(basisRuleForYear(2026, idxPack.countries.DE.indexSeries, officialByYear, B, cfg).full).toBe(true);
+    expect(r.realWageRule.basisScoreYear).toBe(2025);
   });
   it('Zeitreihe: 2022 Mindestlohn, 2023 und 2024 volle Entschädigung', () => {
     const t = Object.fromEntries(run().timeline.map((x) => [x.year, x]));
