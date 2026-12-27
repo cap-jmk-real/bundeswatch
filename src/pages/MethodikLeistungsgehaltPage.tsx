@@ -43,7 +43,7 @@ export function MethodikLeistungsgehaltPage() {
 
         <h3 id="die-formel">Die Formel</h3>
         <p>
-          Das Leistungsgehalt startet beim Mindestlohn. Jedes Jahr bekommt einen Score aus sechs Werten. Liegt der Score über 0, gilt die volle
+          Jedes Jahr bekommt einen Score aus sechs Werten. Liegt der Score über 0, gilt die volle
           Abgeordnetenentschädigung plus Boni. Sonst gilt der Mindestlohn plus Boni. Die Lebenshaltungskosten zählen nur den Alltagsaufschlag, damit die Inflation nicht doppelt zählt.
         </p>
         <FormulaBlock meta={m} />

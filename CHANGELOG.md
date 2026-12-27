@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unveröffentlicht] Erklärung Jahresscore statt Reallohn (27.12.2026)
+
+- „Warum dieser Betrag?“ und Länder-Erklärungen nutzen `score` für den Jahresscore, nicht `realPct` aus dem Reallohn-Indikator. USA- und CN-Zeilen in der Timeline speichern den Score.
+
 ## [Unveröffentlicht] Texte zum sechs-Indikatoren-Modell (27.12.2026)
 
 - Leistungsgehalt-Übersicht: Überschrift, Grundlagen-Text und Karte „Untergrenze: Mindestlohn“ passen zur Jahresbasis nach Score.

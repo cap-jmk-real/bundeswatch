@@ -25,7 +25,8 @@ export type RealWageRule = {
 export type RealWageYearRow = {
   year: number;
   status: RealWageStatus;
-  realPct: number | null;
+  /** Jahresscore für die Basis (eigenes Jahr oder Übernahme), nie Reallohn-Prozent */
+  basisScore: number | null;
   yearScore: number | null;
   basisScoreYear: number | null;
   provisional: boolean;
@@ -42,8 +43,8 @@ const pct = (v: number) =>
 
 export const PROVISIONAL_LABEL = 'vorläufig (Q1 bis Q3 2026, Destatis)';
 
-/** Kurzbeschreibung der Reallohnentwicklung eines Jahres, mit Quelle Destatis. */
-export function realWageChangeText(row: Pick<RealWageYearRow, 'year' | 'realPct' | 'provisional' | 'quarters'>): string {
+/** Kurzbeschreibung der Reallohnentwicklung eines Jahres, mit Quelle Destatis (nur historische Hilfsfunktion). */
+export function realWageChangeText(row: Pick<RealWageYearRow, 'year' | 'provisional' | 'quarters'> & { realPct: number | null }): string {
   if (row.provisional && row.quarters?.length) {
     return `${PROVISIONAL_LABEL}: Reallohnindex ${row.quarters.map(pct).join(', ')} gegenüber dem Vorjahresquartal, alle über 0 %`;
   }
@@ -64,22 +65,15 @@ type ExplainInput = Omit<RealWageYearRow, 'explanation'>;
 const scoreFmt = (v: number) =>
   v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
 
-function jahresscoreChangeText(row: Pick<ExplainInput, 'year' | 'realPct' | 'basisScoreYear' | 'yearScore' | 'provisional' | 'quarters'>): string {
-  if (row.provisional && row.quarters?.length) {
-    return `${PROVISIONAL_LABEL}, Reallohnindex ${row.quarters.map(pct).join(', ')} gegenüber dem Vorjahresquartal`;
-  }
+function jahresscoreChangeText(row: Pick<ExplainInput, 'year' | 'basisScoreYear' | 'yearScore' | 'basisScore'>): string {
   if (row.basisScoreYear != null && row.basisScoreYear !== row.year) {
-    const s = row.yearScore ?? row.realPct;
-    if (s != null) {
-      return `Der Jahresscore ${row.basisScoreYear} lag bei ${scoreFmt(s)} Punkten`;
+    if (row.basisScore != null) {
+      return `Der Jahresscore ${row.basisScoreYear} lag bei ${scoreFmt(row.basisScore)} Punkten`;
     }
     return `es wird der Jahresscore aus ${row.basisScoreYear} verwendet`;
   }
-  if (row.yearScore == null && row.realPct == null) {
-    return `für ${row.year} fehlen zu viele Indikatoren für einen Jahresscore`;
-  }
-  const s = row.yearScore ?? row.realPct;
-  if (s == null) return `für ${row.year} liegt kein Jahresscore vor`;
+  const s = row.yearScore ?? row.basisScore;
+  if (s == null) return `für ${row.year} fehlen zu viele Indikatoren für einen Jahresscore`;
   return `der Jahresscore ${row.year} lag bei ${scoreFmt(s)} Punkten`;
 }
 
@@ -126,7 +120,7 @@ export function realWageYearRows(name: string, detail: Pick<LeistungDetail, 'tim
     const base = {
       year: t[0],
       status: (inOffice ? (t[15] ?? 'gap-data') : 'gap-office') as RealWageStatus,
-      realPct: t[16] ?? null,
+      basisScore: t[16] ?? null,
       yearScore: t[22] ?? null,
       basisScoreYear: t[21] ?? null,
       provisional: t[17] === 1,
@@ -148,7 +142,7 @@ export function explainCurrent(name: string, l: Leistung): string | null {
   return explainYear(name, {
     year: r.year,
     status: r.status,
-    realPct: r.realPct,
+    basisScore: r.score ?? null,
     yearScore: r.yearScore ?? null,
     basisScoreYear: r.basisScoreYear ?? null,
     provisional: r.provisional === true,
@@ -175,42 +169,23 @@ export function answerSalaryQuestion(question: string, name: string, l: Leistung
 
 export type Country = 'DE' | 'USA' | 'CN';
 export const COUNTRY_NAME: Record<Country, string> = { DE: 'Deutschland', USA: 'USA', CN: 'China' };
-export const COUNTRY_SOURCE: Record<Country, string> = {
-  DE: 'Destatis',
-  USA: 'BLS, realer Stundenverdienst',
-  CN: 'NBS, reale Lohnentwicklung städtischer nicht privater Einheiten',
-};
 
-/** Länderangabe einer Jahreszeile: Status, Veränderung in %, vorläufig (1), Basis */
+/** Länderangabe einer Jahreszeile: Status, Jahresscore für die Basis, vorläufig (1), Basis */
 export type CountryYearRule = [RealWageStatus, number | null, 0 | 1, number];
 
-const pct2 = (v: number) =>
-  `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} %`;
-
 function countryChangeText(
-  country: Country,
   year: number,
-  realPct: number | null,
-  provisional: boolean,
+  basisScore: number | null,
   basisScoreYear?: number | null,
 ): string {
-  const src = COUNTRY_SOURCE[country];
-  if (basisScoreYear != null && basisScoreYear !== year && realPct != null) {
-    return `für ${year} fehlen Indikatoren, die Basis folgt dem Jahresscore ${scoreFmt(realPct)} aus ${basisScoreYear}`;
+  if (basisScoreYear != null && basisScoreYear !== year) {
+    if (basisScore != null) {
+      return `für ${year} fehlen Indikatoren, die Basis folgt dem Jahresscore ${scoreFmt(basisScore)} aus ${basisScoreYear}`;
+    }
+    return `für ${year} fehlen Indikatoren, die Basis folgt dem Jahresscore aus ${basisScoreYear}`;
   }
-  if (country === 'DE') {
-    if (provisional) return `${PROVISIONAL_LABEL}: Reallohn nur vorläufig`;
-    if (realPct == null) return `für ${year} gibt es keinen gültigen Jahresscore`;
-    return `Jahresscore ${scoreFmt(realPct)} Punkte`;
-  }
-  if (provisional) {
-    return `vorläufig (Januar bis November 2026 ohne Oktober, BLS): ${realPct == null ? '' : pct2(realPct)} gegenüber denselben Monaten des Vorjahres`;
-  }
-  if (realPct == null) {
-    if (country === 'USA' && year === 2025) return `für 2025 fehlt der Oktoberwert in der BLS-Reihe (Datenlücke)`;
-    return `für ${year} gibt es keinen amtlichen Wert für ${COUNTRY_NAME[country]} (Datenlücke)`;
-  }
-  return `reale Lohnveränderung ${pct2(realPct)} gegenüber dem Vorjahr (${src})`;
+  if (basisScore == null) return `für ${year} gibt es keinen gültigen Jahresscore`;
+  return `Jahresscore ${scoreFmt(basisScore)} Punkte`;
 }
 
 function ruleSentence(country: Country, year: number, status: RealWageStatus, base: number | null, bonuses: number | null, total: number | null, change: string): string {
@@ -230,7 +205,7 @@ export function explainCountryCurrent(l: Leistung, country: 'USA' | 'CN'): strin
   const r = c?.realWageRule;
   if (!c || !r) return null;
   const base = c.baseMonthly ?? r.base;
-  const sc = r.score ?? r.realPct;
+  const sc = r.score ?? null;
   return ruleSentence(
     country,
     r.year,
@@ -238,7 +213,7 @@ export function explainCountryCurrent(l: Leistung, country: 'USA' | 'CN'): strin
     base,
     c.totalMonthly - base,
     c.totalMonthly,
-    countryChangeText(country, r.year, sc, r.provisional === true, r.basisScoreYear),
+    countryChangeText(r.year, sc, r.basisScoreYear),
   );
 }
 
@@ -250,7 +225,8 @@ export function explainCountryYear(detail: Pick<LeistungDetail, 'timeline'>, cou
   const c = (country === 'USA' ? t[19] : t[20]) as CountryYearRule | null | undefined;
   if (!c) return null;
   const total = country === 'USA' ? t[13] : t[14];
-  return ruleSentence(country, year, c[0], c[3], total == null ? null : total - c[3], total, countryChangeText(country, year, c[1], c[2] === 1));
+  const basisYear = t[21] != null && t[21] !== year ? t[21] : null;
+  return ruleSentence(country, year, c[0], c[3], total == null ? null : total - c[3], total, countryChangeText(year, c[1], basisYear));
 }
 
 /**
