@@ -1,0 +1,45 @@
+{
+  "title": "Deutschland: amtliche Werte für Leistungsindex",
+  "note": "Destatis-Werte wo veröffentlicht, sonst Weltbank SL.UEM.TOTL.ZS und SP.DYN.LE00.IN. Jährliche Veränderungen bei Lebenserwartung und Arbeitslosigkeit nur zwischen zwei Jahren derselben Quelle.",
+  "gdpGrowthPct": {
+    "2016": 2.2,
+    "2017": 2.8,
+    "2018": 1.1,
+    "2019": 1,
+    "2020": -4.1,
+    "2021": 3.9,
+    "2022": 1.8,
+    "2023": -0.9,
+    "2024": -0.5,
+    "2025": 0.2,
+    "source": "Destatis, Vorläufiges BIP 2025, PM 017/26 vom 15.01.2026"
+  },
+  "unemploymentIloPct": {
+    "2024": 3.1,
+    "2025": 3.5,
+    "source": "Destatis, Erwerbslosenquote nach ILO-Konzept, PM 001/26 vom Januar 2026"
+  },
+  "lifeExpectancyYears": {
+    "2024": 81.2,
+    "2025": 81.35,
+    "source": "Destatis, Periodensterbetafeln, PM 266/25 vom 22.07.2025 (2024) und PM 236/26 vom 07.07.2026 (2025)"
+  },
+  "sources": [
+    {
+      "title": "Destatis, BIP 2025",
+      "url": "https://www.destatis.de/DE/Presse/Pressekonferenzen/2026/bip2025/pm-bip.pdf"
+    },
+    {
+      "title": "Destatis, Erwerbslosenquote ILO",
+      "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/01/PD26_001_13321.html"
+    },
+    {
+      "title": "Destatis, Lebenserwartung 2024",
+      "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/07/PD25_266_12621.html"
+    },
+    {
+      "title": "Destatis, Lebenserwartung 2025",
+      "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/07/PD26_236_12621.html"
+    }
+  ]
+}

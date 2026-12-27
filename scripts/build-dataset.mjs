@@ -13,6 +13,8 @@ import { computeLeistung, contributionPoints, mindestlohnAt, officialPayByYear }
 import { classifyPoll } from './poll-classify.mjs';
 import { buildKaufkraft } from './kaufkraft-data.mjs';
 import { toIncomeSeries } from './kaufkraft-lib.mjs';
+import { buildAllLeistungsindex, toIndexIncomeSeries } from './build-leistungsindex-data.mjs';
+import { INDICATORS } from './leistungsindex-lib.mjs';
 
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 
@@ -201,13 +203,14 @@ function leistungSummary(ctx, members, compensation) {
     longTerm: cfg.longTerm,
     pension: cfg.pension,
     income: {
-      title: 'Gefühlter Reallohn Deutschland (Index, Basisjahr gleich 100)',
-      baseYear: cfg.kaufkraft.baseYear,
+      title: 'Leistungsindex I Deutschland (Basisjahr 2013 gleich 100)',
+      baseYear: cfg.leistungsindex.baseYear,
       fetchDate: ctx.kaufkraft.fetchDate,
       firstYear: income.firstYear,
       lastYear: income.lastYear,
       lastIndex: income.series[String(income.lastYear)].value,
     },
+    leistungsindex: ctx.leistungsindexMeta,
     kaufkraft: kaufkraftSummary(ctx),
     officialHistory: ctx.officialHistory
       ? { note: ctx.officialHistory.note, sources: ctx.officialHistory.sources }
@@ -222,6 +225,14 @@ function leistungSummary(ctx, members, compensation) {
           sources: ctx.realWage.sources,
           retrieved: ctx.realWage.retrieved,
         }
+      : null,
+    realWageCountries: ctx.realWageByCountry
+      ? Object.fromEntries(
+          ['USA', 'CN'].map((k) => {
+            const c = ctx.realWageByCountry[k];
+            return [k, c ? { title: c.title, why: c.why, years: c.years, gaps: c.gaps, sources: c.sources, retrieved: c.retrieved } : null];
+          }),
+        )
       : null,
     mindestlohnSources: cfg.mindestlohn.sources,
     mindestlohnNote: cfg.mindestlohn.note,
@@ -358,6 +369,8 @@ async function buildPeriod(
         series: leistungCtx.series,
         officialByYear: leistungCtx.officialByYear,
         realWage: leistungCtx.realWage,
+        realWageByCountry: leistungCtx.realWageByCountry,
+        indexByCountry: leistungCtx.indexByCountry,
       });
       leistung = {
         baseMonthly: l.baseMonthly,
@@ -429,6 +442,10 @@ async function buildPeriod(
           t.realWage.realPct,
           t.realWage.provisional ? 1 : 0,
           t.realWage.quarters ? t.realWage.quarters.map((q) => q.realPct) : null,
+          t.countries?.USA ? [t.countries.USA.status, t.countries.USA.realPct, t.countries.USA.provisional ? 1 : 0, Math.round(t.countries.USA.base * 100) / 100] : null,
+          t.countries?.CN ? [t.countries.CN.status, t.countries.CN.realPct, t.countries.CN.provisional ? 1 : 0, Math.round(t.countries.CN.base * 100) / 100] : null,
+          t.realWage.basisScoreYear ?? null,
+          t.realWage.yearScore == null ? null : Math.round(t.realWage.yearScore * 100) / 100,
         ]),
         contributions: (leistungCtx.contrib[String(pol.id)] ?? []).map((c) => [
           c.id,
@@ -590,7 +607,58 @@ async function main() {
     const kk = buildKaufkraft({ raw: kaufkraftRaw, cn: cnNbs, cfg: cfgL });
     // Eine Reihe für Hauptzahl und Vergleichsspalte Deutschland: Reihenwechsel ausgeschlossen
     const incomeDe = toIncomeSeries(kk.DE, 'realFelt');
-    leistungCtx.income = incomeDe;
+    leistungCtx.incomeFelt = incomeDe;
+    const idxPack = buildAllLeistungsindex({
+      cfg: cfgL,
+      kaufkraftRaw,
+      cnNbs: cnNbs,
+      lastYear: asOf.getUTCFullYear(),
+    });
+    leistungCtx.indexByCountry = Object.fromEntries(
+      Object.entries(idxPack.countries).map(([k, v]) => [k, { indexSeries: v.indexSeries, data: v.data }]),
+    );
+    const incomeDeIdx = toIndexIncomeSeries(idxPack.countries.DE.indexSeries);
+    leistungCtx.income = incomeDeIdx;
+    const lastY = String(asOf.getUTCFullYear());
+    const IND_LABEL = {
+      realWage: 'Reallöhne',
+      gdp: 'Wirtschaftswachstum',
+      education: 'Bildung (PISA)',
+      unemployment: 'Arbeitslosigkeit',
+      lifeExpectancy: 'Lebenserwartung',
+      livingCost: 'Lebenshaltungskosten',
+    };
+    leistungCtx.leistungsindexMeta = {
+      ...cfgL.leistungsindex,
+      indicators: INDICATORS.map((key) => ({
+        key,
+        label: IND_LABEL[key],
+        weight: '1/6',
+        step: cfgL.leistungsindex.steps[key],
+      })),
+      countries: Object.fromEntries(
+        Object.entries(idxPack.countries).map(([k, c]) => {
+          const row = c.indexSeries.series[lastY] ?? c.indexSeries.series[String(c.indexSeries.lastYear)];
+          return [
+            k,
+            {
+              label: c.data.meta.pisaLabel,
+              regionNote: c.data.meta.pisaRegionNote,
+              lastYear: c.indexSeries.lastYear,
+              lastScore: row?.score ?? null,
+              lastIndex: row?.value ?? null,
+              years: Object.fromEntries(
+                Object.entries(c.indexSeries.series).map(([y, r]) => [
+                  y,
+                  { score: r.score, status: r.status, n: r.n, value: r.value },
+                ]),
+              ),
+            },
+          ];
+        }),
+      ),
+      pisa: { title: idxPack.pisa.title, note: idxPack.pisa.note },
+    };
     leistungCtx.kaufkraft = {
       countries: kk,
       fetchDate: kaufkraftRaw.fetchDate,
@@ -616,16 +684,19 @@ async function main() {
     leistungCtx.contrib = contrib;
     const realWage = await readJsonOr(path.join(ROOT, 'data', 'manual', 'destatis-reallohn.json'), null);
     leistungCtx.realWage = realWage;
+    const realWageUSA = await readJsonOr(path.join(ROOT, 'data', 'manual', 'us-bls-reallohn.json'), null);
+    const realWageCN = await readJsonOr(path.join(ROOT, 'data', 'manual', 'cn-nbs-reallohn.json'), null);
+    leistungCtx.realWageByCountry = { DE: realWage, USA: realWageUSA, CN: realWageCN };
     const history = await readJsonOr(path.join(ROOT, 'config', 'compensation-history.json'), null);
     leistungCtx.officialByYear = history
       ? officialPayByYear(history.steps, 2001, asOf.getUTCFullYear())
       : null;
     leistungCtx.officialHistory = history;
     leistungCtx.series = {
-      DE: incomeDe,
-      DE_cmp: incomeDe,
-      USA_cmp: toIncomeSeries(kk.USA, 'realFelt'),
-      CN_cmp: toIncomeSeries(kk.CN, 'realFelt'),
+      DE: incomeDeIdx,
+      DE_cmp: incomeDeIdx,
+      USA_cmp: toIndexIncomeSeries(idxPack.countries.USA.indexSeries),
+      CN_cmp: toIndexIncomeSeries(idxPack.countries.CN.indexSeries),
     };
     // Ergebnis-Ereignisse: beschlossene Gesetze (dedupliziert nach DIP-Vorgang)
     const seen = new Set();

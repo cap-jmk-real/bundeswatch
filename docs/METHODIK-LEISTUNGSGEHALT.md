@@ -2,16 +2,19 @@
 
 **Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.**
 
-Das Leistungsgehalt ist ein Gedankenspiel von Julian M. Kleber. Es fragt: Was wäre, wenn das Gehalt von Bundestagsabgeordneten beim Mindestlohn beginnt und danach nach Ergebnissen im eigenen Amtszeitraum, nach dem eigenen Beitrag und nach dem realen Einkommen der Bürger wächst? Es ist keine wissenschaftliche Methode, keine Bewertung realer Arbeit und hat keine rechtliche Wirkung. Die bisherige Anwesenheits-Ansicht bleibt unverändert.
+Das Leistungsgehalt ist ein Gedankenspiel von Julian M. Kleber. Es fragt: Was wäre, wenn die Jahresbasis vom Mindestlohn oder der vollen Entschädigung nach Jahresscore kommt und dazu Ergebnisse im eigenen Amtszeitraum, der eigene Beitrag und der Leistungsindex I der Bürger zählen? Es ist keine wissenschaftliche Methode, keine Bewertung realer Arbeit und hat keine rechtliche Wirkung. Die bisherige Anwesenheits-Ansicht bleibt unverändert.
 
 Alle Gewichte stehen in `config/leistungsgehalt.json` und sind freie Setzungen. Der Rechenkern ist `scripts/leistung-lib.mjs`, die Tests liegen in `scripts/leistung-lib.test.mjs`.
 
 Grundsatz: Es geht immer um den Zeitraum. Das Stimmverhalten bei namentlichen Abstimmungen fließt nicht ein, denn auch die Opposition kann Gesetze mitgestalten. Der Ergebnis-Teil gilt für alle, die im selben Zeitraum im Bundestag saßen, anteilig nach Monaten im Amt. Der persönliche Teil zählt eigene Initiativen von Regierung und Opposition gleich.
 
-## Überblick der Formel
+## Überblick der Formel (sechs Indikatoren, seit 27.12.2026)
 
 ```
 B  = Mindestlohn je Stunde × 40 Wochenstunden × 52 Wochen ÷ 12
+
+Jahresscore S(t) aus sechs gleich gewichteten Indikatoren (Reallöhne, reales BIP, PISA, ILO-Arbeitslosigkeit, Lebenserwartung, Alltagsaufschlag)
+Index I(t) = I(t−1) × (1 + S(t) ÷ 100), Start I = 100 in 2013
 
 Gesetzesfaktor   = Σ (Gesetze im Jahr y × Amtsanteil von y) ÷ (Gesetze je Jahr × 4 Bezugsjahre)
 Steuerbilanz     = Σ (Richtung × Amtsanteil) ÷ Σ (Steuergesetze × Amtsanteil)    Richtung +1 Entlastung, −1 Erhöhung
@@ -20,28 +23,26 @@ Beitragsanteil   = ln(1 + eigene Punkte) ÷ ln(1 + Median der Punkte aller Mitgl
 L  = B × 0,3 × Gesetzesfaktor
 T  = B × 0,2 × Steuerbilanz
 C  = B × 0,5 × Beitragsanteil
-W  = B × 1,0 × (gefühlter Reallohn im letzten Datenjahr ÷ gefühlter Reallohn im Eintrittsjahr − 1)
+W  = B × 1,0 × (I(letztes Datenjahr) ÷ I(Eintrittsjahr) − 1)
 
-Basis(Jahr)            = echte Entschädigung des Jahres bei Reallohnindex > 0, sonst B (siehe Reallohn-Regel)
+Basis(Jahr)            = echte Entschädigung des Jahres, wenn S > 0, sonst B
 Leistungsgehalt sofort = Basis(Jahr) + 0,5 × (L + T + C) + W
-Langzeitprämie D       = Σ je Ereignis: 0,5 × Anteil an L, T oder C × Reife × Fortschreibung
+Langzeitprämie D       = Σ je Ereignis: 0,5 × Anteil an L, T oder C × Reife × I(letztes Jahr) ÷ I(Ereignisjahr)
+Leistungsrente         = 2,5 % vom Kern je Mitgliedsjahr, fortgeschrieben mit I(letztes Jahr) ÷ I(Erwerbsjahr)
 Gesamt                 = sofort + D (gereift)
 ```
 
+Fehlt in einem Jahr ein gültiger Jahresscore (weniger als vier Indikatoren), bleibt I unverändert. Die Basis folgt dann dem letzten Jahr mit gültigem Score, auch für die Anzeige des aktuellen Stichtags. Länderwechsel bei Arbeitslosigkeit oder Lebenserwartung zwischen Destatis und Weltbank erlauben keine Jahresveränderung für diesen Indikator.
+
 Die Gewichte 0,3 (Gesetze), 0,2 (Steuern) und 0,5 (Beitrag) sowie die Multiplikatoren ×2 (angenommen) und ×3 (angenommen aus der Opposition) sind normative Setzungen des Projekts und stehen zur Prüfung offen.
 
-## Reallohn-Regel: volle Entschädigung in Jahren mit steigenden Reallöhnen
+## Frühere Reallohn-Regel (15.12.2026 bis 26.12.2026, ersetzt)
 
-Seit dem 15.12.2026 (Wunsch von Julian M. Kleber) gilt eine Regel je Kalenderjahr:
-
-- Steigen die Reallöhne der Bürger in einem Jahr, das heißt, die Veränderung des Destatis-Reallohnindex gegenüber dem Vorjahr ist größer als 0 %, dann ist die Basis dieses Jahres die volle Abgeordnetenentschädigung dieses Jahres (Jahresdurchschnitt der gültigen Stufen). Dazu kommen die Boni unverändert: Gesetze, Steuerbilanz, eigener Beitrag, Wohlstand der Bürger und die gereifte Langzeitprämie. Die Boni bleiben Anteile des Mindestlohns B.
-- In Jahren ohne Reallohnsteigerung, auch bei genau 0,0 %, gilt das bisherige Modell mit dem Mindestlohn als Basis.
-- Die Regel wird für jedes Jahr der Amtszeit einzeln angewendet. Die Leistungsrente nutzt für jedes Jahr dieselbe Basis im Kern dieses Jahres. Der Ländervergleich mit den USA und China nutzt dieselbe Basis, nur Wohlstand und Fortschreibung folgen dem jeweiligen Land.
+Vor dem sechs-Indikatoren-Modell galt je Kalenderjahr:
 
 ```
 Basis(Jahr) = echte Entschädigung(Jahr),  wenn Reallohnindex(Jahr) > 0
 Basis(Jahr) = Mindestlohn B,             sonst
-Leistungsgehalt(Jahr) = Basis(Jahr) + Boni(Jahr)
 ```
 
 Datenlücken und vorläufige Werte:
@@ -82,6 +83,46 @@ Quellen (Handübernahme in `data/manual/destatis-reallohn.json`, abgerufen am 15
 - Abgeordnetenentschädigung je Jahr: `config/compensation-history.json` mit den dort genannten Quellen (Bundestag, Datenhandbuch Kapitel 17.2).
 
 Tests zur Regel: `scripts/realwage-rule.test.mjs`, Fragen in Alltagssprache wie „Was verdient X im Jahr 2022 und warum?“: `src/lib/realWageRule.test.ts`.
+
+### Ländervergleich: eigene Reallohn-Regel für USA und China
+
+Seit dieser Änderung nutzt jede Vergleichsspalte die reale Lohnveränderung ihres eigenen Landes. Ist sie in einem Jahr größer als 0 %, ist die Basis die volle Abgeordnetenentschädigung dieses Jahres plus Boni, sonst gilt das Mindestlohn-Modell. Die volle Entschädigung ist auch im Vergleich die deutsche Abgeordnetenentschädigung. Wohlstand W und die Fortschreibung von Langzeitprämie und Rente folgen wie bisher dem gefühlten Reallohn des Landes.
+
+- USA: realer durchschnittlicher Stundenverdienst aller Beschäftigten, privatwirtschaftlich (BLS, CES0500000013), bereits mit dem CPI-U preisbereinigt. Der Jahreswert ist der Mittelwert der zwölf Monatswerte, die Veränderung vergleicht ihn mit dem Vorjahr. Gewählt, weil es die amtliche reale Verdienstreihe des BLS ist und die Wochenverdienste zusätzlich die Arbeitszeit enthalten. Daten: `data/manual/us-bls-reallohn.json`.
+- China: reale Veränderung des Durchschnittslohns der Beschäftigten in städtischen nicht privaten Einheiten (NBS, 城镇非私营单位就业人员年平均工资). Wo das NBS die reale Veränderung selbst veröffentlicht (2019, 2020, 2021, 2022, 2023, 2025), gilt dieser Wert. Für 2014 bis 2018 und 2024 wird sie aus amtlichem Nominallohn und amtlichem VPI berechnet und so gekennzeichnet. Daten: `data/manual/cn-nbs-reallohn.json`.
+
+Lücken: USA 2025 (Oktober 2025 fehlt wegen der Haushaltssperre, kein Jahresdurchschnitt). China vor 2014 und 2026. USA vor 2008 wird nicht gebraucht, die Reihe beginnt 2007. Lücken bleiben beim Mindestlohn-Modell. 2026 USA ist vorläufig (Januar bis November 2026 ohne Oktober, BLS), Veränderung −0,01 %, also keine Steigerung.
+
+| Jahr | USA real | China real | Basis USA | Basis China |
+|---|---|---|---|---|
+| 2008 | −0,6 % | keine Daten | Mindestlohn | Mindestlohn |
+| 2009 | +3,1 % | keine Daten | volle Entschädigung | Mindestlohn |
+| 2010 | +0,2 % | keine Daten | volle Entschädigung | Mindestlohn |
+| 2011 | −1,1 % | keine Daten | Mindestlohn | Mindestlohn |
+| 2012 | −0,2 % | keine Daten | Mindestlohn | Mindestlohn |
+| 2013 | +0,7 % | keine Daten | volle Entschädigung | Mindestlohn |
+| 2014 | +0,4 % | +7,33 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2015 | +2,1 % | +8,54 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2016 | +1,3 % | +6,80 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2017 | +0,4 % | +8,26 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2018 | +0,6 % | +8,61 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2019 | +1,5 % | +6,8 % | volle Entschädigung | volle Entschädigung |
+| 2020 | +3,6 % | +5,2 % | volle Entschädigung | volle Entschädigung |
+| 2021 | −0,4 % | +8,6 % | Mindestlohn | volle Entschädigung |
+| 2022 | −2,5 % | +4,6 % | Mindestlohn | volle Entschädigung |
+| 2023 | +0,4 % | +5,5 % | volle Entschädigung | volle Entschädigung |
+| 2024 | +1,0 % | +2,62 % (berechnet) | volle Entschädigung | volle Entschädigung |
+| 2025 | keine Daten (Oktober fehlt) | +4,2 % | Mindestlohn | volle Entschädigung |
+| 2026 | −0,01 % (vorläufig) | keine Daten | Mindestlohn | Mindestlohn |
+
+Quellen, abgerufen am 15.12.2026:
+
+- BLS Public Data API v2, Serie CES0500000013: https://api.bls.gov/publicAPI/v2/timeseries/data/CES0500000013
+- BLS, Real Earnings: https://www.bls.gov/news.release/realer.toc.htm
+- NBS, 2025年城镇单位就业人员年平均工资情况: https://www.stats.gov.cn/sj/zxfb/202605/t20260515_1963707.html
+- NBS, 2024年城镇单位就业人员年平均工资情况: https://www.stats.gov.cn/zwfwck/sjfb/202505/t20250516_1959826.html
+- NBS, Löhne 2023, 2022, 2021, 2020, 2019: siehe `data/manual/cn-nbs-reallohn.json`
+- NBS, China Statistical Yearbook: https://www.stats.gov.cn/sj/ndsj/
 
 ## Basis: Mindestlohn
 
@@ -149,26 +190,19 @@ Bekannte Lücken:
 - Ob ein angenommener Änderungsantrag ein Gesetz tatsächlich geprägt hat, weist das DIP nicht zuverlässig aus. Gezählt wird nur der Vorgangsstatus.
 - Fraktionsübergreifende Gruppenanträge werden nicht als Opposition gewertet, wenn eine Regierungsfraktion beteiligt ist.
 
-## Wohlstand der Bürger: gefühlter Reallohn
+## Wohlstand der Bürger: Leistungsindex I
 
-Der Wohlstandsanteil folgt dem Reallohn nach Alltagspreisen. Die ganze Rechnung mit Quellen, Lücken und Grenzen steht in [KAUFKRAFT-METHODIK.md](KAUFKRAFT-METHODIK.md). Kurz:
+Der Wohlstandsbonus W und die Fortschreibung von Langzeitprämie und Leistungsrente nutzen den Leistungsindex I je Land. I startet 2013 bei 100 und folgt dem Jahresscore S: `I(t) = I(t−1) × (1 + S(t) ÷ 100)`. `W = B × 1,0 × (I(letztes Jahr) ÷ I(Eintrittsjahr) − 1)`. Das Eintrittsjahr kommt aus den Mandatsdaten (`start_date` oder Beginn der Wahlperiode). Liegt der Einzug vor 2013, wird auf 2013 gesetzt.
 
-- Reihe je Land: Durchschnittslohn geteilt durch einen Alltagspreisindex aus Lebensmitteln, Wohnen samt Energie und Verkehr, Basisjahr 2013 gleich 100, bis 2024 (letztes Jahr für alle drei Länder).
-- Der amtliche Reallohn (Lohn geteilt durch den Gesamtindex) wird daneben gezeigt, damit die Lücke zwischen amtlicher und gefühlter Inflation sichtbar ist.
-- Deutschland und USA: OECD (Löhne, Preise), ILOSTAT (Gewichte), Weltbank (Kaufkraftparität). China: Statistisches Jahrbuch des Nationalen Statistikamts, von Hand übernommen in `data/manual/cn-nbs.json`.
-- Für die Hauptzahl und die Vergleichsspalte Deutschland gilt dieselbe Reihe. Einen Reihenwechsel gibt es nicht mehr.
-
-Der Zuwachs läuft vom Jahr des ersten Einzugs in den Bundestag bis 2024. Das Eintrittsjahr kommt aus den Mandatsdaten von abgeordnetenwatch (`start_date` oder Beginn der Wahlperiode). Liegt der Einzug vor 2013, wird auf 2013 gesetzt und auf der Seite vermerkt.
-
-`W = B × Beteiligungsquote × Zuwachs`. Die Quote ist 1,0: Steigt der gefühlte Reallohn um 5 %, steigt die Basis um 5 %, sinkt er, sinkt die Basis. Alle Mitglieder mit gleichem Eintrittsjahr bekommen denselben Wert. Das ist ein gemeinsamer Ergebnisfaktor, der mit der Amtsdauer wächst und keine persönliche Leistung.
+Für den Indikator Lebenshaltungskosten und die Kaufkraft-Grafik dient weiterhin ein Alltagspreisindex, siehe [KAUFKRAFT-METHODIK.md](KAUFKRAFT-METHODIK.md). Wechselt die Quelle zwischen Destatis und Weltbank, wird die Jahresveränderung bei Arbeitslosigkeit oder Lebenserwartung innerhalb einer durchgängigen Reihe gerechnet (z. B. Weltbank 2023 bis 2024 für Deutschland).
 
 ## Vergleich: USA und China
 
-Neben jedem Leistungsgehalt steht, was dasselbe Mitglied bekäme, wenn es dasselbe in den USA oder in China getan hätte. Basis B und die Teile L, T und C bleiben gleich. Nur der Wohlstandsanteil W und die Fortschreibung von Langzeitprämie und Rente nutzen den gefühlten Reallohn des jeweiligen Landes seit dem Eintrittsjahr des Mitglieds. Die Länderkennungen und Einstellungen stehen in `config/leistungsgehalt.json` unter `kaufkraft`. Die Vergleichsspalten bleiben ein Gedankenspiel und sagen nichts über die Politik der Länder aus.
+Neben jedem Leistungsgehalt steht, was dasselbe Mitglied bekäme, wenn es dasselbe in den USA oder in China getan hätte. Basis B und die Teile L, T und C bleiben gleich. Jahresscore, Index I, Wohlstandsanteil W und die Fortschreibung von Langzeitprämie und Rente nutzen die Daten des jeweiligen Landes. Die Länderkennungen und Einstellungen stehen in `config/leistungsgehalt.json` unter `kaufkraft`. Die Vergleichsspalten bleiben ein Gedankenspiel und sagen nichts über die Politik der Länder aus.
 
 ## Langfristige Belohnung (Langzeitprämie)
 
-Die Hälfte von Gesetzes-, Steuer- und Beitragsteil (L, T, C) wird nicht sofort angerechnet. Jedes Ereignis trägt bei: ein beschlossenes Gesetz im Amtszeitraum (Gewicht: Amtsanteil seines Kalenderjahres, Steuerrichtung wie oben) und jede eigene Initiative (mit ihren Punkten). Der Beitrag eines Ereignisses ist `0,5 × B × Gewicht × Anteil`, es reift linear über fünf Jahre ab Datum. Der gereifte Teil wird mit der realen Einkommensentwicklung vom Jahr des Ereignisses bis zum letzten Datenjahr fortgeschrieben (Index letztes Jahr ÷ Index Ereignisjahr, nach oben und nach unten). Der noch nicht gereifte Teil wird getrennt als gesperrt ausgewiesen. Bei konstantem Einkommen ergeben gereifter und gesperrter Teil zusammen genau 0,5 × (L + T + C), das prüft ein Test.
+Die Hälfte von Gesetzes-, Steuer- und Beitragsteil (L, T, C) wird nicht sofort angerechnet. Jedes Ereignis trägt bei: ein beschlossenes Gesetz im Amtszeitraum (Gewicht: Amtsanteil seines Kalenderjahres, Steuerrichtung wie oben) und jede eigene Initiative (mit ihren Punkten). Der Beitrag eines Ereignisses ist `0,5 × B × Gewicht × Anteil`, es reift linear über fünf Jahre ab Datum. Der gereifte Teil wird mit dem Leistungsindex I vom Jahr des Ereignisses bis zum letzten Datenjahr fortgeschrieben (I letztes Jahr ÷ I Ereignisjahr, nach oben und nach unten). Der noch nicht gereifte Teil wird getrennt als gesperrt ausgewiesen. Bei konstantem Einkommen ergeben gereifter und gesperrter Teil zusammen genau 0,5 × (L + T + C), das prüft ein Test.
 
 ## Rente
 
@@ -180,15 +214,16 @@ Für jedes Kalenderjahr y, in dem das Mitglied im Amt war:
 Gesetzesfaktor(y) = Gesetze im Jahr y × 4 ÷ (Gesetze je Jahr × 4)  =  Gesetze im Jahr y ÷ Gesetze je Jahr
 Steuerbilanz(y)   = Richtungen im Jahr y ÷ Steuergesetze im Jahr y
 Beitragsanteil(y) = ln(1 + Punkte im Jahr y × Jahre des Referenzfensters) ÷ ln(1 + Median)
-Kern(y)      = B × (1 + 0,3 × Gesetzesfaktor(y) + 0,2 × Steuerbilanz(y) + 0,5 × Beitragsanteil(y))
+Basis(y)     = volle Entschädigung(y), wenn S(y) > 0, sonst B (bei Score-Lücke Basis nach letztem gültigen Jahr)
+Kern(y)      = Basis(y) + 0,5 × B × (0,3 × Gesetzesfaktor(y) + 0,2 × Steuerbilanz(y) + 0,5 × Beitragsanteil(y))
 Erwerb(y)    = 0,025 × Anteil des Jahres im Amt × Kern(y)
-Anspruch(y)  = Erwerb(y) × Index(letztes Datenjahr) ÷ Index(y)
+Anspruch(y)  = Erwerb(y) × I(letztes Datenjahr) ÷ I(y)
 Leistungsrente = Summe der Ansprüche (Gesamtsatz gedeckelt bei 65 %)
 ```
 
 - Der Gesetzesfaktor des Jahres hat dieselbe Bezugsgröße wie der Gehaltsfaktor (Gesetze je Jahr mal vier Bezugsjahre). Er entspricht der Gehaltsformel, angewendet auf ein Vier-Jahres-Fenster aus lauter gleichen Jahren wie y. Ein Jahr mit durchschnittlich vielen Gesetzen ergibt 1, genau wie vier durchschnittliche Amtsjahre beim Gehalt.
-- B ist der heutige Mindestlohn als einheitliches Maß für alle Jahre (reale Rechnung, kein historischer Mindestlohn).
-- Der Einkommenszuwachs steckt in der Rente nur über die Fortschreibung und nicht zusätzlich im Kern, sonst würde er doppelt zählen.
+- B ist der heutige Mindestlohn als Rechengröße für L, T und C (kein historischer Mindestlohn). Die Jahresbasis für Kern und Gehalt folgt dem Jahresscore.
+- Der Leistungsindex I steckt in der Rente nur über die Fortschreibung und nicht zusätzlich im Kern, sonst würde er doppelt zählen.
 - Die Fortschreibung läuft während und nach der Amtszeit, nach oben und nach unten.
 - Der Anteil des Jahres im Amt kommt aus den Mandatsdaten von abgeordnetenwatch (Mandatsbeginn und Ende, sonst Wahlperiode).
 
@@ -237,11 +272,11 @@ Auf der Mitgliederseite und der Übersicht gibt es Balken-, Torten- und Zeitreih
 
 - Balken je Mitglied: Bausteine (Basis, Gesetze, Steuern, Beitrag, Wohlstand, gereifte Langzeitprämie) für Deutschland, USA und China neben der echten Entschädigung. Dazu die Rente (Leistungsrente je Land, echte Altersentschädigung, Anwesenheits-Variante).
 - Torte je Mitglied: Anteile der positiven Bausteine am Gesamt. Negative Bausteine stehen in der Tabelle neben der Torte.
-- Zeitreihe je Mitglied: Für jedes Kalenderjahr im Amt wird das Leistungsgehalt rückblickend zum Jahresende berechnet (im Stichtagsjahr zum Datenstand). Nur Gesetze und Initiativen bis zu diesem Stichtag zählen, die Einkommensreihen enden im Stichtagsjahr, und die Langzeitprämie ist der bis dahin gereifte Teil. Der Stapel zeigt Basis, sofort angerechnete Gesetze, Steuern und Beitrag, Wohlstand und gereifte Langzeitprämie und ergibt zusammen das Gesamt des Jahres. Dazu kommen die echte Entschädigung im Jahresdurchschnitt und in einer zweiten Zeitreihe die Rentenentwicklung (Anspruch zum Jahresende gegen die echte Altersentschädigung nach § 20 AbgG mit der Entschädigung des Jahres). In Jahren ohne Mandat bleiben Gehaltswerte leer, die Rente läuft weiter. Nach dem Ausscheiden reift die Langzeitprämie weiter, deshalb kann das rückblickende Gesamt eines früheren Jahres unter dem heutigen Gesamtwert liegen.
+- Zeitreihe je Mitglied: Für jedes Kalenderjahr im Amt wird das Leistungsgehalt rückblickend zum Jahresende berechnet (im Stichtagsjahr zum Datenstand). Die Jahresbasis folgt dem Jahresscore dieses Jahres, bei Lücke dem letzten Jahr mit gültigem Score. Wohlstand und Langzeitprämie nutzen I bis zu diesem Jahr. Nur Gesetze und Initiativen bis zu diesem Stichtag zählen, und die Langzeitprämie ist der bis dahin gereifte Teil. Der Stapel zeigt Basis, sofort angerechnete Gesetze, Steuern und Beitrag, Wohlstand und gereifte Langzeitprämie und ergibt zusammen das Gesamt des Jahres. Dazu kommen die echte Entschädigung im Jahresdurchschnitt und in einer zweiten Zeitreihe die Rentenentwicklung (Anspruch zum Jahresende mit Fortschreibung über I gegen die echte Altersentschädigung nach § 20 AbgG). In Jahren ohne Mandat bleiben Gehaltswerte leer, die Rente läuft weiter. Nach dem Ausscheiden reift die Langzeitprämie weiter, deshalb kann das rückblickende Gesamt eines früheren Jahres unter dem heutigen Gesamtwert liegen.
 - Startseite: Verteilung des hypothetischen Leistungsgehalts über alle Mitglieder der gewählten Wahlperiode. Der Ist-Zustand ist ein Histogramm mit gemeinsamen Klassen (500 €, auf dem Handy 1.000 €) für Deutschland, USA und China nebeneinander, mit der echten Entschädigung als gestrichelter Linie und Kennzahlen je Land (Median, kleinster und größter Wert, Anteil unter und über der echten Entschädigung). Die Zeitreihe zeigt je Kalenderjahr Median und Band vom 10. bis zum 90. Perzentil für Deutschland, USA und China, gezählt werden nur Mitglieder, die in diesem Jahr im Amt waren, gegen die echte Entschädigung. Die Aufbereitung steht in `src/lib/distribution.ts` (Quantile mit linearer Interpolation) und ist getestet.
 - Übersicht: Bausteine im Fraktionsmittel sowie Deutschland, USA und China je Fraktion, jeweils mit der echten Entschädigung als senkrechter Linie.
 
-Die echte Entschädigung je Jahr kommt aus `config/compensation-history.json` (Stufen ab 2001 mit Quellen, nominal). Vor 2001 gibt es keinen Wert, die Linie beginnt dort später. Die Jahresreihen nutzen einen festen Mindestlohn (heutiger Wert) und nominale Entschädigungen, beide Größen sind daher nicht inflationsbereinigt gegeneinander gestellt.
+Die echte Entschädigung je Jahr kommt aus `config/compensation-history.json` (Stufen ab 2001 mit Quellen, nominal). Vor 2001 gibt es keinen Wert, die Linie beginnt dort später. In der Zeitreihe wechselt die Jahresbasis zwischen Mindestlohn B und voller Entschädigung nach S. Die echte Entschädigungslinie ist nominal, beide Größen sind nicht inflationsbereinigt gegeneinander gestellt.
 
 ## Grenzen und Vorbehalte
 

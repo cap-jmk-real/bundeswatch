@@ -36,7 +36,7 @@ const COUNTRY_LABEL: Record<Variant, string> = {
 
 /**
  * Zerlegt das Gesamt-Leistungsgehalt eines Mitglieds in seine Bausteine. 'main' ist die Hauptrechnung für Deutschland,
- * DE (dieselbe Reihe), USA und CN sind die Vergleichsspalten (gefühlter Reallohn je Land). Gesetze, Steuern und Beitrag sind
+ * DE (dieselbe Reihe), USA und CN sind die Vergleichsspalten (Leistungsindex I je Land). Gesetze, Steuern und Beitrag sind
  * der sofort angerechnete Teil, die Langzeitprämie ist der gereifte Teil. Die Summe der Bausteine ergibt immer das Gesamt.
  */
 export function salaryComponents(l: Leistung, meta: LeistungMeta, variant: Variant = 'main'): Components | null {
@@ -46,7 +46,8 @@ export function salaryComponents(l: Leistung, meta: LeistungMeta, variant: Varia
   const wealth = cmp ? cmp.wealthBonus : l.wealthBonus;
   const deferred = cmp ? cmp.deferredMatured : l.deferredMatured;
   const c = {
-    base: l.baseMonthly,
+    // Basis nach dem Jahresscore des jeweiligen Landes
+    base: cmp ? (cmp.baseMonthly ?? l.baseMonthly) : l.baseMonthly,
     laws: keep * l.bonusLaws,
     taxes: keep * l.bonusTaxes,
     contribution: keep * l.bonusContribution,

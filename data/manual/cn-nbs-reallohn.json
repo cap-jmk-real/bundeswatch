@@ -1,0 +1,164 @@
+{
+ "country": "CN",
+ "title": "China: reale Veränderung des durchschnittlichen Jahreslohns der Beschäftigten in städtischen nicht privaten Einheiten (NBS, 城镇非私营单位就业人员年平均工资, 扣除价格因素实际增长), gegenüber dem Vorjahr in Prozent",
+ "why": "Die Reihe der städtischen nicht privaten Einheiten ist dieselbe Lohnreihe, die das Dashboard schon für den Kaufkraftvergleich China nutzt. Wo das NBS die reale Veränderung selbst veröffentlicht, wird dieser Wert genommen. Sonst wird sie aus dem amtlichen Nominallohn und dem amtlichen VPI des Jahrbuchs berechnet und so gekennzeichnet. Die private Reihe wird nicht gemischt, weil sie erst später beginnt und einen anderen Kreis hat.",
+ "retrieved": "2026-12-15",
+ "years": {
+  "2014": {
+   "nominalPct": 9.47,
+   "cpiPct": 2.0,
+   "derivedRealPct": 7.33,
+   "wage": 56360,
+   "prevWage": 51483,
+   "realPct": 7.33,
+   "kind": "berechnet aus amtlichen NBS-Werten: Nominallohn geteilt durch VPI",
+   "source": "data/manual/cn-nbs.json"
+  },
+  "2015": {
+   "nominalPct": 10.06,
+   "cpiPct": 1.4,
+   "derivedRealPct": 8.54,
+   "wage": 62029,
+   "prevWage": 56360,
+   "realPct": 8.54,
+   "kind": "berechnet aus amtlichen NBS-Werten: Nominallohn geteilt durch VPI",
+   "source": "data/manual/cn-nbs.json"
+  },
+  "2016": {
+   "nominalPct": 8.93,
+   "cpiPct": 2.0,
+   "derivedRealPct": 6.8,
+   "wage": 67569,
+   "prevWage": 62029,
+   "realPct": 6.8,
+   "kind": "berechnet aus amtlichen NBS-Werten: Nominallohn geteilt durch VPI",
+   "source": "data/manual/cn-nbs.json"
+  },
+  "2017": {
+   "nominalPct": 9.99,
+   "cpiPct": 1.6,
+   "derivedRealPct": 8.26,
+   "wage": 74318,
+   "prevWage": 67569,
+   "realPct": 8.26,
+   "kind": "berechnet aus amtlichen NBS-Werten: Nominallohn geteilt durch VPI",
+   "source": "data/manual/cn-nbs.json"
+  },
+  "2018": {
+   "nominalPct": 10.89,
+   "cpiPct": 2.1,
+   "derivedRealPct": 8.61,
+   "wage": 82413,
+   "prevWage": 74318,
+   "realPct": 8.61,
+   "kind": "berechnet aus amtlichen NBS-Werten: Nominallohn geteilt durch VPI",
+   "source": "data/manual/cn-nbs.json"
+  },
+  "2019": {
+   "nominalPct": 9.81,
+   "cpiPct": 2.9,
+   "derivedRealPct": 6.72,
+   "wage": 90501,
+   "prevWage": 82413,
+   "realPct": 6.8,
+   "kind": "amtlich veröffentlicht (NBS, 扣除价格因素实际增长)",
+   "source": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202005/t20200515_1767714.html"
+  },
+  "2020": {
+   "nominalPct": 7.6,
+   "cpiPct": 2.5,
+   "derivedRealPct": 4.98,
+   "wage": 97379,
+   "prevWage": 90501,
+   "realPct": 5.2,
+   "kind": "amtlich veröffentlicht (NBS, 扣除价格因素实际增长)",
+   "source": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202105/t20210519_1817689.html"
+  },
+  "2021": {
+   "nominalPct": 9.71,
+   "cpiPct": 0.9,
+   "derivedRealPct": 8.73,
+   "wage": 106837,
+   "prevWage": 97379,
+   "realPct": 8.6,
+   "kind": "amtlich veröffentlicht (NBS, 扣除价格因素实际增长)",
+   "source": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202205/t20220520_1857635.html"
+  },
+  "2022": {
+   "nominalPct": 6.73,
+   "cpiPct": 2.0,
+   "derivedRealPct": 4.64,
+   "wage": 114029,
+   "prevWage": 106837,
+   "realPct": 4.6,
+   "kind": "amtlich veröffentlicht (NBS, 扣除价格因素实际增长)",
+   "source": "https://www.stats.gov.cn/sj/zxfb/202305/t20230509_1939290.html"
+  },
+  "2023": {
+   "nominalPct": 5.85,
+   "cpiPct": 0.2,
+   "derivedRealPct": 5.64,
+   "wage": 120698,
+   "prevWage": 114029,
+   "realPct": 5.5,
+   "kind": "amtlich veröffentlicht (NBS, 扣除价格因素实际增长)",
+   "source": "https://www.stats.gov.cn/sj/zxfb/202405/t20240520_1950434.html"
+  },
+  "2024": {
+   "nominalPct": 2.83,
+   "cpiPct": 0.2,
+   "derivedRealPct": 2.62,
+   "wage": 124110,
+   "prevWage": 120698,
+   "realPct": 2.62,
+   "kind": "berechnet aus amtlichen NBS-Werten: Nominallohn geteilt durch VPI",
+   "source": "data/manual/cn-nbs.json"
+  },
+  "2025": {
+   "realPct": 4.2,
+   "nominalPct": 4.3,
+   "kind": "amtlich veröffentlicht (NBS, 扣除价格因素实际增长)",
+   "source": "https://www.stats.gov.cn/sj/zxfb/202605/t20260515_1963707.html",
+   "wage": 129441,
+   "prevWage": 124110
+  }
+ },
+ "gaps": {
+  "before": 2014,
+  "2026": "Für 2026 gibt es noch keinen Jahreswert des NBS (Veröffentlichung üblicherweise im Mai des Folgejahres). Datenlücke, bisheriges Modell."
+ },
+ "sources": [
+  {
+   "title": "NBS, 2025年城镇单位就业人员年平均工资情况 (15.05.2026): real +4,2 % für städtische nicht private Einheiten",
+   "url": "https://www.stats.gov.cn/sj/zxfb/202605/t20260515_1963707.html"
+  },
+  {
+   "title": "NBS, 2024年城镇单位就业人员年平均工资情况 (16.05.2025)",
+   "url": "https://www.stats.gov.cn/zwfwck/sjfb/202505/t20250516_1959826.html"
+  },
+  {
+   "title": "NBS, Löhne 2023: real +5,5 %",
+   "url": "https://www.stats.gov.cn/sj/zxfb/202405/t20240520_1950434.html"
+  },
+  {
+   "title": "NBS, Löhne 2022: real +4,6 %",
+   "url": "https://www.stats.gov.cn/sj/zxfb/202305/t20230509_1939290.html"
+  },
+  {
+   "title": "NBS, Löhne 2021: real +8,6 %",
+   "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202205/t20220520_1857635.html"
+  },
+  {
+   "title": "NBS, Löhne 2020: real +5,2 %",
+   "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202105/t20210519_1817689.html"
+  },
+  {
+   "title": "NBS, Löhne 2019: real +6,8 %",
+   "url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202005/t20200515_1767714.html"
+  },
+  {
+   "title": "NBS, China Statistical Yearbook, Lohn Tabelle 4-9/4-11 und VPI Tabelle 5-1, Handübernahme in data/manual/cn-nbs.json (abgerufen 09.12.2026)",
+   "url": "https://www.stats.gov.cn/sj/ndsj/"
+  }
+ ]
+}

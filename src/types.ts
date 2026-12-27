@@ -74,6 +74,8 @@ export type ComparisonResult = {
   deferredLocked: number;
   totalMonthly: number;
   pensionRevaluedMonthly: number;
+  baseMonthly?: number;
+  realWageRule?: import('./lib/realWageRule').RealWageRule;
 };
 
 export type LeistungMeta = {
@@ -120,6 +122,25 @@ export type LeistungMeta = {
     lastYear: number;
     lastIndex: number;
   };
+  leistungsindex?: {
+    baseYear: number;
+    minIndicators: number;
+    steps: Record<string, number>;
+    note: string;
+    indicators: { key: string; label: string; weight: string; step: number }[];
+    countries: Record<
+      string,
+      {
+        label: string;
+        regionNote?: string | null;
+        lastYear: number;
+        lastScore: number | null;
+        lastIndex: number | null;
+        years: Record<string, { score: number | null; status: string; n: number; value: number }>;
+      }
+    >;
+    pisa: { title: string; note: string };
+  };
   kaufkraft: Kaufkraft;
   officialHistory: { note: string; sources: { title: string; url: string }[] } | null;
   realWage?: {
@@ -131,6 +152,14 @@ export type LeistungMeta = {
     sources: { id: string; title: string; url: string }[];
     retrieved: string;
   } | null;
+  realWageCountries?: Partial<Record<'USA' | 'CN', {
+    title: string;
+    why: string;
+    years: Record<string, { realPct: number | null; provisional?: boolean; label?: string; kind?: string; nominalPct?: number | null; cpiPct?: number | null }>;
+    gaps: Record<string, string | number>;
+    sources: { title: string; url: string }[];
+    retrieved: string;
+  } | null>>;
   mindestlohnSources: { title: string; url: string }[];
   mindestlohnNote: string;
   officialPay: {
@@ -214,12 +243,17 @@ export type TimelineRow = [
   (number | null)?,
   (0 | 1)?,
   (number[] | null)?,
+  ([RealWageStatus, number | null, 0 | 1, number] | null)?,
+  ([RealWageStatus, number | null, 0 | 1, number] | null)?,
+  (number | null)?,
+  (number | null)?,
 ];
 export type RealWageStatus = 'rise' | 'no-rise' | 'gap-data' | 'gap-official' | 'gap-office';
 /** Indizes: 0 Jahr, 1 Amtsanteil, 2 echte Entschädigung (Jahresdurchschnitt), 3 Basis, 4 Gesetze, 5 Steuern,
  * 6 Beitrag, 7 Wohlstand, 8 gereifte Langzeitprämie, 9 Leistungsrente (Anspruch), 10 echte Altersentschädigung,
  * 11 bis 14 Leistungsgehalt gesamt rückblickend zum Jahresende: Deutschland, Deutschland (gleiche Reihe), USA, China.
- * 15 Reallohn-Regel (Status), 16 Veränderung Reallohnindex in %, 17 vorläufig (1), 18 Quartalswerte bei vorläufigem Jahr.
+ * 15 Basis nach Jahresscore (Status), 16 Jahresscore S oder Vorjahreswert, 17 vorläufig (1), 18 Quartalswerte Reallohn,
+ * 19 USA-Regel, 20 CN-Regel, 21 Jahr des Jahresscores für die Basis (wenn abweichend), 22 eigener Jahresscore des Jahres.
  * Alles Monatsbeträge, null heißt kein Wert (nicht im Amt oder keine Quelle). */
 
 export type LeistungDetail = {

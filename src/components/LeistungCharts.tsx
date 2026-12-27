@@ -144,7 +144,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
     <div className="chart-grid">
       <Frame
         title="Bausteine des Leistungsgehalts neben der echten Entschädigung"
-        note="Monatsbeträge. Jeder Balken ist ein Land der Wohlstandsreihe, die letzte Zeile ist die echte Entschädigung. Basis, Gesetze, Steuern und Beitrag sind gleich, nur Wohlstand und Langzeitprämie ändern sich mit dem Land."
+        note="Monatsbeträge. Jeder Balken ist ein Land der Wohlstandsreihe, die letzte Zeile ist die echte Entschädigung. Basis, Gesetze, Steuern und Beitrag sind gleich. Die Basis folgt je Land dem Jahresscore dieses Jahres, bei Lücke dem letzten Jahr mit gültigem Score. Wohlstand und Langzeitprämie nutzen den Leistungsindex I des Landes."
         height={narrow ? 340 : 320}
         legend={[...componentLegend, { key: 'official', label: 'Echte Entschädigung', color: OFFICIAL }]}
       >
@@ -168,7 +168,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
 
       <Frame
         title="Rente: Leistungsrente gegen echte Altersentschädigung"
-        note="Monatsbeträge. Die Leistungsrente ist mit dem realen Einkommen des jeweiligen Landes fortgeschrieben. Die echte Altersentschädigung ist die Schätzung nach § 20 AbgG, die Anwesenheits-Variante stammt von der Dashboard-Seite."
+        note="Monatsbeträge. Die Leistungsrente ist mit dem Leistungsindex I des jeweiligen Landes fortgeschrieben. Die echte Altersentschädigung ist die Schätzung nach § 20 AbgG, die Anwesenheits-Variante stammt von der Dashboard-Seite."
         height={narrow ? 340 : 300}
       >
         <BarChart data={pensions} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 4 }}>
@@ -188,7 +188,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
         <Disclosure label="Verlauf über die Jahre" wide>
           <Frame
             title="Leistungsgehalt über die Jahre neben der echten Entschädigung"
-            note="Monatsbeträge je Kalenderjahr, nur Jahre im Amt. Gerechnet mit dem Kern des jeweiligen Jahres, der Basis nach der Reallohn-Regel (volle Entschädigung in Jahren mit steigenden Reallöhnen, sonst Mindestlohn) und dem Bürgereinkommen bis zu diesem Jahr. Jedes Jahr wird das Leistungsgehalt rückblickend zum Jahresende berechnet, die Langzeitprämie ist der bis dahin gereifte Teil. Die Linie ist die echte Entschädigung nominal im Jahresdurchschnitt, sie fehlt vor 2001."
+            note="Monatsbeträge je Kalenderjahr, nur Jahre im Amt. Basis nach Jahresscore (volle Entschädigung wenn S über 0, sonst Mindestlohn), Wohlstand und Langzeitprämie nach Leistungsindex I bis zu diesem Jahr. Die Linie ist die echte Entschädigung nominal im Jahresdurchschnitt, sie fehlt vor 2001."
             height={narrow ? 320 : 360}
             legend={[...componentLegend.slice(0, 5), { key: 'deferred', label: 'Langzeitprämie (gereift)', color: COMPONENT_COLORS.deferred }, { key: 'official', label: 'Echte Entschädigung (Linie)', color: OFFICIAL }]}
           >
@@ -206,7 +206,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
 
           <Frame
             title="Rente über die Jahre: Anspruch zum Jahresende"
-            note="Monatsbeträge. Die Leistungsrente ist der bis dahin erworbene Anspruch, mit dem realen Einkommen fortgeschrieben, auch nach dem Ausscheiden. Die echte Altersentschädigung ist die Schätzung nach § 20 AbgG mit der Entschädigung des Jahres."
+            note="Monatsbeträge. Die Leistungsrente ist der bis dahin erworbene Anspruch, mit dem Leistungsindex I fortgeschrieben, auch nach dem Ausscheiden. Die echte Altersentschädigung ist die Schätzung nach § 20 AbgG mit der Entschädigung des Jahres."
             height={narrow ? 280 : 300}
             legend={[
               { key: 'claim', label: 'Leistungsrente (Anspruch)', color: COMPONENT_COLORS.deferred },
@@ -265,7 +265,7 @@ export function OverviewCharts({ meta, members }: { meta: LeistungMeta; members:
         <Disclosure label="Ländervergleich je Fraktion als Diagramm" wide>
         <Frame
           title="Deutschland, USA und China je Fraktion"
-          note={`Mittleres Leistungsgehalt gesamt je Fraktion mit dem Wohlstand des jeweiligen Landes (gefühlter Reallohn für alle drei). Die senkrechte Linie ist die echte Entschädigung (${formatEur(official)}).`}
+          note={`Mittleres Leistungsgehalt gesamt je Fraktion mit dem Leistungsindex I des jeweiligen Landes. Die senkrechte Linie ist die echte Entschädigung (${formatEur(official)}).`}
           height={h + 60}
           legend={[
             { key: 'DE', label: 'Deutschland', color: '#6b7280' },

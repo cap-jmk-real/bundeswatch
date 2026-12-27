@@ -7,6 +7,7 @@ import { MemberCharts } from './LeistungCharts';
 import { Disclosure } from './Disclosure';
 import { SatireTag } from './Satire';
 import { Stat } from './Stat';
+import { FormulaBlock } from './FormulaBlock';
 import { explainCurrent, realWageYearRows, STATUS_LABEL } from '../lib/realWageRule';
 
 type Props = {
@@ -43,10 +44,9 @@ export function LeistungSection({ member, meta, periodId }: Props) {
           Leistungsgehalt <SatireTag />
         </h2>
         <p>
-          Gedankenspiel: In Jahren mit steigenden Reallöhnen der Bürger ist die Basis die volle Entschädigung, sonst der
-          Mindestlohn. Dazu kommen Gesetze und Steuerbilanz im Amtszeitraum, eigener Beitrag und und Steuerbilanz im Amtszeitraum, eigener Beitrag und
-          das reale Einkommen der Bürger seit {l.entryYear}.{' '}
-          <Link to="/leistungsgehalt/methodik">Formel und Quellen</Link>
+          Gedankenspiel: Liegt der Jahresscore über 0, ist die Basis die volle Entschädigung, sonst der Mindestlohn. Dazu
+          kommen Gesetze, Steuerbilanz und eigener Beitrag im Amtszeitraum sowie der Leistungsindex I der Bürger seit{' '}
+          {l.entryYear}. <Link to="/leistungsgehalt/methodik">Formel und Quellen</Link>
         </p>
       </div>
 
@@ -87,6 +87,9 @@ export function LeistungSection({ member, meta, periodId }: Props) {
         </p>
       )}
 
+      <h3>Die Formel</h3>
+      <FormulaBlock meta={meta} member={l} name={member.name} />
+
       <h3>Zusammensetzung pro Monat</h3>
       <div className="table-wrap">
         <table className="data-table table-prose">
@@ -99,12 +102,12 @@ export function LeistungSection({ member, meta, periodId }: Props) {
           <tbody>
             <tr>
               <td>
-                {l.realWageRule?.full ? 'Basis: volle Abgeordnetenentschädigung' : 'Basis Mindestlohn'}
+                {l.realWageRule?.full ? 'Basis: volle Entschädigung (Score über 0)' : 'Basis Mindestlohn'}
                 {l.realWageRule?.full && (
                   <details className="cell-more">
                     <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
                     <p>
-                      Reallohn-Regel: In Jahren mit steigenden Reallöhnen ist die Basis die echte Entschädigung des Jahres
+                      Jahresscore: Liegt der Score über 0, ist die Basis die echte Entschädigung des Jahres
                       im Jahresdurchschnitt{l.realWageRule.provisional ? ', vorläufig (Q1 bis Q3 2026, Destatis)' : ''}.
                     </p>
                   </details>
@@ -176,7 +179,7 @@ export function LeistungSection({ member, meta, periodId }: Props) {
                 <details className="cell-more">
                   <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
                   <p>
-                    Reales Einkommen {l.wealthFromYear} bis {l.wealthToYear}: {formatPercent(l.wealthGrowth)}
+                    Leistungsindex I {l.wealthFromYear} bis {l.wealthToYear}: {formatPercent(l.wealthGrowth)}
                 {l.wealthClamped && ' (Reihe beginnt 2005, früherer Eintritt wird auf 2005 gesetzt)'}
                   </p>
                 </details>
@@ -197,7 +200,7 @@ export function LeistungSection({ member, meta, periodId }: Props) {
                   <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
                   <p>
                     {formatPercent(meta.longTerm.deferredShare)} von Gesetzes-, Steuer- und Beitragsteil, je Ereignis über{' '}
-                {meta.longTerm.maturityYears} Jahre gereift und mit dem realen Einkommen fortgeschrieben
+                {meta.longTerm.maturityYears} Jahre gereift und mit dem Leistungsindex I fortgeschrieben
                   </p>
                 </details>
               </td>
@@ -217,10 +220,11 @@ export function LeistungSection({ member, meta, periodId }: Props) {
 
       <Disclosure label="Rentenerwerb Jahr für Jahr" wide>
         <p>
-        Jedes Amtsjahr erwirbt {formatPercent(meta.pension.ratePerYear)} des Leistungsgehalt-Kerns
-        dieses Jahres (Mindestlohn mit Gesetzes-, Steuer- und Beitragsaufschlag des Jahres, Gesetzesfaktor
-        mit derselben Bezugsgröße wie beim Gehalt). Der Anspruch wird danach jedes Jahr mit dem realen Einkommen der Bürger fortgeschrieben, während und nach
-        der Amtszeit, nach oben und nach unten. Jahre ohne erfasste Daten (vor 2021) rechnen nur mit der Basis.
+        Jedes Amtsjahr erwirbt {formatPercent(meta.pension.ratePerYear)} des Leistungsgehalt-Kerns dieses Jahres. Der
+        Kern ist die Basis des Jahres nach Jahresscore plus der sofort angerechnete Anteil aus Gesetzen, Steuern und
+        Beitrag (Gesetzesfaktor mit derselben Bezugsgröße wie beim Gehalt). Der Anspruch wird danach jedes Jahr mit dem
+        Leistungsindex I fortgeschrieben, während und nach der Amtszeit, nach oben und nach unten. Jahre ohne erfasste
+        Daten (vor 2021) rechnen nur mit der Basis.
       </p>
       <p className="scroll-hint">Zum Lesen aller Spalten seitlich wischen.</p>
       <div className="table-wrap">
@@ -272,12 +276,11 @@ export function LeistungSection({ member, meta, periodId }: Props) {
       </Disclosure>
 
       {detail && (
-        <Disclosure wide label="Reallohn-Regel Jahr für Jahr">
+        <Disclosure wide label="Jahresscore und Basis Jahr für Jahr">
           <p>
-            In jedem Jahr, in dem die Reallöhne der Bürger steigen (Destatis-Reallohnindex über 0 %), ist die Basis die
-            volle Abgeordnetenentschädigung dieses Jahres, dazu kommen die Boni. In Jahren ohne Reallohnsteigerung gilt das
-            bisherige Modell mit dem Mindestlohn. Vor 2008 gibt es keinen Destatis-Wert, diese Jahre bleiben beim
-            bisherigen Modell und sind als Datenlücke markiert. 2026 ist vorläufig (Q1 bis Q3 2026, Destatis).
+            Liegt der Jahresscore S eines Jahres über 0, gilt die volle Entschädigung als Basis, sonst der Mindestlohn.
+            Fehlt in einem Jahr ein gültiger Score, folgt die Basis dem letzten Jahr mit gültigem Score. Der Index I bleibt
+            in Lückenjahren unverändert.
           </p>
           <p className="scroll-hint">Zum Lesen aller Spalten seitlich wischen.</p>
           <div className="table-wrap">
@@ -285,7 +288,7 @@ export function LeistungSection({ member, meta, periodId }: Props) {
               <thead>
                 <tr>
                   <th scope="col">Jahr</th>
-                  <th scope="col">Reallohnindex</th>
+                  <th scope="col">Jahresscore S</th>
                   <th scope="col">Regel</th>
                   <th scope="col" className="num">Basis</th>
                   <th scope="col" className="num">Leistungsgehalt</th>
@@ -298,11 +301,13 @@ export function LeistungSection({ member, meta, periodId }: Props) {
                     <tr key={r.year}>
                       <td>{r.year}</td>
                       <td className="num">
-                        {r.provisional && r.quarters
-                          ? `${r.quarters.map((q) => q.toLocaleString('de-DE', { minimumFractionDigits: 1, signDisplay: 'exceptZero' })).join(' / ')} % vorläufig`
+                        {r.yearScore != null
+                          ? r.yearScore.toLocaleString('de-DE', { minimumFractionDigits: 2, signDisplay: 'exceptZero' })
                           : r.realPct == null
-                            ? 'keine Daten'
-                            : `${r.realPct.toLocaleString('de-DE', { minimumFractionDigits: 1, signDisplay: 'exceptZero' })} %`}
+                            ? 'Lücke'
+                            : r.basisScoreYear != null && r.basisScoreYear !== r.year
+                              ? `→ ${r.basisScoreYear}`
+                              : r.realPct.toLocaleString('de-DE', { minimumFractionDigits: 2, signDisplay: 'exceptZero' })}
                       </td>
                       <td>{STATUS_LABEL[r.status]}</td>
                       <td className="num">{r.base == null ? '' : formatEur(r.base)}</td>
@@ -359,9 +364,9 @@ export function LeistungSection({ member, meta, periodId }: Props) {
       </div>
       <Disclosure label="Wie gerechnet?">
         <p>
-        Gleiche Basis, gleiche Gesetzes-, Steuer- und Beitragsanteile. Nur der Wohlstandsanteil und die
-        Fortschreibung der Langzeitprämie und der Rente folgen dem gefühlten Reallohn des jeweiligen Landes,
-        jeweils nach derselben Rechnung. Für Deutschland gilt dieselbe Reihe wie bei der Hauptzahl.
+        Gleiche Gesetzes-, Steuer- und Beitragsanteile. Die Basis folgt dem Jahresscore des jeweiligen Landes aus sechs
+        Indikatoren. Wohlstandsbonus, Langzeitprämie und Leistungsrente werden mit dem Leistungsindex I desselben Landes
+        fortgeschrieben.
       </p>
       </Disclosure>
 

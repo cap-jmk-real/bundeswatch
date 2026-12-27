@@ -4,6 +4,12 @@
  * Alles hypothetisch, keine Bewertung realer Leistung.
  */
 
+import {
+  basisRuleForYear,
+  indexGrowth,
+  indexRevaluationFactor,
+} from './leistungsindex-lib.mjs';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const ADOPTED_STATES = new Set([
   'Verkündet',
@@ -266,6 +272,17 @@ export function computeLeistungAt({ events, contributions, cutoff, ...rest }) {
     const ys = Object.keys(s.series).map(Number).filter((y) => y <= cutYear);
     series[k] = { ...s, lastYear: ys.length ? Math.max(...ys) : s.firstYear };
   }
+  let indexByCountry = rest.indexByCountry;
+  if (indexByCountry) {
+    indexByCountry = Object.fromEntries(
+      Object.entries(indexByCountry).map(([k, pack]) => {
+        const idx = pack.indexSeries;
+        const ys = Object.keys(idx.series).map(Number).filter((y) => y <= cutYear);
+        const lastYear = ys.length ? Math.max(...ys) : idx.firstYear;
+        return [k, { ...pack, indexSeries: { ...idx, lastYear, series: Object.fromEntries(Object.entries(idx.series).filter(([y]) => Number(y) <= cutYear)) } }];
+      }),
+    );
+  }
   let official = rest.officialByYear;
   if (official) {
     official = Object.fromEntries(Object.entries(official).filter(([y]) => Number(y) <= cutYear));
@@ -273,6 +290,7 @@ export function computeLeistungAt({ events, contributions, cutoff, ...rest }) {
   return computeLeistung({
     ...rest,
     series,
+    indexByCountry,
     officialByYear: official,
     asOf: cutoff,
     withTimeline: false,
@@ -291,12 +309,19 @@ export function computeLeistung({
   series,
   officialByYear,
   realWage = null,
+  realWageByCountry = null,
+  indexByCountry = null,
   withTimeline = true,
 }) {
+  const idxFor = (key) => (indexByCountry && indexByCountry[key]?.indexSeries) || null;
+  const rwFor = (key) => (realWageByCountry && realWageByCountry[key]) || realWage;
   const ml = mindestlohnAt(cfg, asOf);
   const B = ml.monthlyEur;
   const asOfYear = asOf.getUTCFullYear();
-  const rule = realWageRuleForYear(asOfYear, realWage, officialByYear, B);
+  const deIndex = idxFor('DE');
+  const rule = deIndex
+    ? basisRuleForYear(asOfYear, deIndex, officialByYear, B, cfg)
+    : realWageRuleForYear(asOfYear, realWage, officialByYear, B);
   // Basis des Stichtagsjahres nach der Reallohn-Regel. Die Boni bleiben Anteile des Mindestlohns B.
   const base = rule.base;
   const w = cfg.weights;
@@ -319,7 +344,7 @@ export function computeLeistung({
   };
 
   const income = series.DE;
-  const wealth = wealthGrowth(income, entryYear);
+  const wealth = deIndex ? indexGrowth(deIndex, entryYear) : wealthGrowth(income, entryYear);
 
   const L = B * w.outcomeLaws * outcome.lawFactor;
   const T = B * w.outcomeTaxes * outcome.taxScore;
@@ -327,14 +352,16 @@ export function computeLeistung({
 
   // Langzeitprämie: Anteil delta von Ergebnis- und Beitragsteil, je Ereignis reifend.
   // Ergebnis-Ereignisse: beschlossene Gesetze im Amtszeitraum (zeitanteilig), Beiträge: eigene Initiativen.
-  const deferredFor = (inc) => {
+  const deferredFor = (inc, idxSeries = inc === income ? deIndex : null) => {
     let matured = 0;
     let locked = 0;
     const add = (dateIso, share) => {
       if (share === 0) return;
       const m = Math.min(1, yearsBetween(new Date(dateIso).getTime(), asOfMs) / matYears);
-      const reval = revaluationFactor(inc, Number(dateIso.slice(0, 4)));
-      matured += delta * share * m * reval;
+      const factor = idxSeries
+        ? indexRevaluationFactor(idxSeries, Number(dateIso.slice(0, 4)))
+        : revaluationFactor(inc, Number(dateIso.slice(0, 4)));
+      matured += delta * share * m * factor;
       locked += delta * share * (1 - m);
     };
     const ref = outcome.lawsPerYear * (cfg.outcome?.referenceYears ?? 4);
@@ -368,7 +395,7 @@ export function computeLeistung({
   const capScale =
     totalFraction * ratePerYear > maxRate ? maxRate / (totalFraction * ratePerYear) : 1;
 
-  const pensionFor = (inc) => {
+  const pensionFor = (inc, rw = realWage, idxSeries = deIndex) => {
     const rows = [];
     let flat = 0;
     let revalued = 0;
@@ -396,10 +423,12 @@ export function computeLeistung({
       // Jahreswert wie ein Fenster aus lauter gleichen Jahren: Punkte des Jahres × Jahre des Referenzfensters
       const cY = contributionShare((cByYear.get(y) ?? 0) * (cfg.contribution.windowYears ?? 1), cfg);
       // Reallohn-Regel je Jahr: in Jahren mit steigendem Reallohn ist die Basis des Kerns die echte Entschädigung
-      const ruleY = realWageRuleForYear(y, realWage, officialByYear, B);
+      const ruleY = idxSeries
+        ? basisRuleForYear(y, idxSeries, officialByYear, B, cfg)
+        : realWageRuleForYear(y, rw, officialByYear, B);
       const core = ruleY.base + B * (w.outcomeLaws * lawY + w.outcomeTaxes * taxY + w.contribution * cY);
       const accrual = ratePerYear * f * core * capScale;
-      const factor = revaluationFactor(inc, y);
+      const factor = idxSeries ? indexRevaluationFactor(idxSeries, y) : revaluationFactor(inc, y);
       flat += accrual;
       revalued += accrual * factor;
       rows.push({
@@ -413,7 +442,8 @@ export function computeLeistung({
         core,
         base: ruleY.base,
         realWageStatus: ruleY.status,
-        realPct: ruleY.realPct,
+        realPct: ruleY.realPct ?? ruleY.score,
+        yearScore: ruleY.score ?? null,
         bonusLaws: B * w.outcomeLaws * lawY,
         bonusTaxes: B * w.outcomeTaxes * taxY,
         bonusContribution: B * w.contribution * cY,
@@ -435,12 +465,19 @@ export function computeLeistung({
   for (const key of ['DE', 'USA', 'CN']) {
     const inc = series[`${key}_cmp`] ?? series[key];
     if (!inc) continue;
-    const wg = wealthGrowth(inc, entryYear);
-    const dfr = deferredFor(inc);
-    const pen = pensionFor(inc);
+    const idxC = idxFor(key);
+    const wg = idxC ? indexGrowth(idxC, entryYear) : wealthGrowth(inc, entryYear);
+    const dfr = deferredFor(inc, idxC);
+    const rwC = rwFor(key);
+    const ruleC = idxC
+      ? basisRuleForYear(asOfYear, idxC, officialByYear, B, cfg)
+      : realWageRuleForYear(asOfYear, rwC, officialByYear, B);
+    const pen = pensionFor(inc, rwC, idxC);
     const Wc = B * cfg.wealth.participation * wg.growth;
-    const imm = base + (1 - delta) * (L + T + C) + Wc;
+    const imm = ruleC.base + (1 - delta) * (L + T + C) + Wc;
     comparison[key] = {
+      baseMonthly: ruleC.base,
+      realWageRule: ruleC,
       wealthGrowth: wg.growth,
       wealthFromYear: wg.fromYear,
       wealthToYear: wg.toYear,
@@ -463,6 +500,8 @@ export function computeLeistung({
     series,
     officialByYear,
     realWage,
+    realWageByCountry,
+    indexByCountry,
   })
     : [];
 
@@ -570,13 +609,24 @@ export function buildTimeline(args) {
       totals: inOffice ? total : null,
       realWage: {
         status: inOffice ? r.realWageRule.status : 'gap-office',
-        realPct: r.realWageRule.realPct,
+        realPct: r.realWageRule.score ?? r.realWageRule.realPct,
+        yearScore: r.realWageRule.yearScore ?? null,
+        basisScoreYear: r.realWageRule.basisScoreYear ?? null,
+        scoreYearGap: r.realWageRule.scoreYearGap === true,
         provisional: r.realWageRule.provisional === true,
         quarters: r.realWageRule.quarters ?? null,
         nominalPct: r.realWageRule.nominalPct,
         cpiPct: r.realWageRule.cpiPct,
       },
       mindestlohn: r.mindestlohnMonthly,
+      countries: inOffice
+        ? Object.fromEntries(
+            ['USA', 'CN'].map((k) => {
+              const rc = r.comparison[k]?.realWageRule;
+              return [k, rc ? { status: rc.status, realPct: rc.realPct, provisional: rc.provisional === true, base: rc.base } : null];
+            }),
+          )
+        : null,
     });
   }
   return out;

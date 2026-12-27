@@ -1051,3 +1051,52 @@ details.cell-more[open] > summary .cell-more-ico {
   margin: 0;
   font-size: var(--fs-xs);
 }
+
+.formula-block .formula div { margin: 0.15rem 0; }
+.formula-legend { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0.75rem 0; }
+.formula-legend dt { font-weight: 600; white-space: nowrap; }
+.formula-legend dd { margin: 0; }
+@media (max-width: 640px) {
+  .formula-legend { grid-template-columns: 1fr; gap: 0.1rem; }
+  .formula-legend dd { margin-bottom: 0.4rem; }
+  table.indicator-table thead { display: none; }
+  table.indicator-table tbody tr {
+    display: block;
+    margin-bottom: var(--s-3);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+  table.indicator-table td {
+    display: block;
+    border: none;
+    padding: 0.2rem 0;
+  }
+  table.indicator-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 0.15rem;
+  }
+  table.formula-values-table thead { display: none; }
+  table.formula-values-table tbody tr {
+    display: block;
+    margin-bottom: var(--s-3);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+  table.formula-values-table td {
+    display: block;
+    border: none;
+    padding: 0.2rem 0;
+  }
+  table.formula-values-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 0.15rem;
+  }
+}

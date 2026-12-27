@@ -33,18 +33,31 @@
   },
   "wealth": {
     "participation": 1.0,
-    "note": "Beteiligungsquote am gefühlten Reallohn der Bürger seit Mandatsbeginn. 1,0 heißt: Steigt der Reallohn nach Alltagspreisen um x %, steigt die Basis um x %, sinkt er, sinkt die Basis um x %. Es gilt dieselbe Reihe für die Hauptzahl und die Vergleichsspalte Deutschland."
+    "note": "Wohlstandsbonus W aus dem Leistungsindex I seit Mandatsbeginn, nicht mehr aus dem gefühlten Reallohn."
+  },
+  "leistungsindex": {
+    "baseYear": 2013,
+    "minIndicators": 4,
+    "steps": {
+      "realWage": 1,
+      "gdp": 1,
+      "education": 5,
+      "unemployment": 0.5,
+      "lifeExpectancy": 0.1,
+      "livingCost": 1
+    },
+    "note": "Jahresscore S aus sechs gleich gewichteten Indikatoren. Bezugsschritte sind normative Setzungen des Projekts."
   },
   "longTerm": {
     "deferredShare": 0.5,
     "maturityYears": 5,
-    "note": "Die Hälfte des Gesetzes- und Steuerbonus (oder -malus) wird nicht sofort angerechnet, sondern als Langzeitprämie geführt. Jede einzelne Abstimmung reift linear über 5 Jahre. Der gereifte Teil wird mit dem gefühlten Reallohn der Bürger seit der Abstimmung fortgeschrieben."
+    "note": "Die Hälfte des Gesetzes- und Steuerbonus (oder -malus) wird nicht sofort angerechnet, sondern als Langzeitprämie geführt. Jede einzelne Abstimmung reift linear über 5 Jahre. Der gereifte Teil wird mit dem Leistungsindex I des Landes seit der Abstimmung fortgeschrieben."
   },
   "pension": {
     "ratePerYear": 0.025,
     "maxRate": 0.65,
     "legalReference": "§ 20 AbgG: 2,5 % je Mitgliedsjahr, höchstens 65 %",
-    "note": "Hypothetische Leistungsrente: Jedes Mandatsjahr erwirbt 2,5 % des Leistungsgehalt-Kerns dieses Jahres (Mindestlohn mit Gesetzes- und Steueraufschlag der Abstimmungen des Jahres). Der erworbene Anspruch wird jährlich mit dem gefühlten Reallohn der Bürger fortgeschrieben, während und nach der Amtszeit, nach oben und nach unten.",
+    "note": "Hypothetische Leistungsrente: Jedes Mandatsjahr erwirbt 2,5 % des Leistungsgehalt-Kerns dieses Jahres. Der erworbene Anspruch wird mit dem Leistungsindex I des Landes fortgeschrieben, während und nach der Amtszeit.",
     "sources": [
       {
         "title": "Abgeordnetengesetz § 20 (Altersentschädigung)",

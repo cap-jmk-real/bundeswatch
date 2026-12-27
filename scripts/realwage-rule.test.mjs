@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { computeLeistung, realWageRuleForYear } from './leistung-lib.mjs';
+import { buildAllLeistungsindex, toIndexIncomeSeries } from './build-leistungsindex-data.mjs';
+import { basisRuleForYear, yearScore } from './leistungsindex-lib.mjs';
 
 const cfg = JSON.parse(fs.readFileSync('config/leistungsgehalt.json', 'utf8'));
 cfg.contribution.referencePoints = 10;
 const realWage = JSON.parse(fs.readFileSync('data/manual/destatis-reallohn.json', 'utf8'));
 const history = JSON.parse(fs.readFileSync('config/compensation-history.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync('data/raw/kaufkraft/kaufkraft-raw.json', 'utf8'));
+const cn = JSON.parse(fs.readFileSync('data/manual/cn-nbs.json', 'utf8'));
+const idxPack = buildAllLeistungsindex({ cfg, kaufkraftRaw: raw, cnNbs: cn, lastYear: 2026 });
+const indexByCountry = Object.fromEntries(
+  Object.entries(idxPack.countries).map(([k, v]) => [k, { indexSeries: v.indexSeries, data: v.data }]),
+);
+const indexIncome = toIndexIncomeSeries(idxPack.countries.DE.indexSeries);
 
-const income = {
-  firstYear: 2017,
-  lastYear: 2024,
-  series: Object.fromEntries([2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024].map((y) => [y, { value: 100 }])),
-};
+const income = indexIncome;
 const legislature = new Map([[1, { start: '2017-01-01', end: '2026-12-31' }]]);
 const mandates = [{ parliament_period: { id: 1 }, start_date: '2017-10-24', end_date: null }];
 const events = [];
@@ -28,9 +33,15 @@ const run = (extra = {}) =>
     legislatureMeta: legislature,
     asOf: new Date('2026-12-14T00:00:00Z'),
     cfg,
-    series: { DE: income, DE_cmp: income, USA_cmp: income, CN_cmp: income },
+    series: {
+      DE: income,
+      DE_cmp: income,
+      USA_cmp: toIndexIncomeSeries(idxPack.countries.USA.indexSeries),
+      CN_cmp: toIndexIncomeSeries(idxPack.countries.CN.indexSeries),
+    },
     officialByYear,
     realWage,
+    indexByCountry,
     ...extra,
   });
 
@@ -71,37 +82,32 @@ describe('Reallohn-Regel je Jahr', () => {
   });
 });
 
-describe('Reallohn-Regel im Leistungsgehalt', () => {
-  it('Hauptzahl 2026: volle Entschädigung plus dieselben Boni wie im bisherigen Modell', () => {
-    const withRule = run();
-    const old = run({ realWage: null });
-    expect(withRule.baseMonthly).toBe(11833.47);
-    expect(withRule.totalMonthly - old.totalMonthly).toBeCloseTo(11833.47 - old.baseMonthly, 6);
-    expect(withRule.bonusLaws).toBeCloseTo(old.bonusLaws, 8);
+const B = 13.9 * 40 * 52 / 12;
+
+describe('Leistungsindex im Leistungsgehalt', () => {
+  it('Stichtag 2026: Basis folgt dem Jahresscore 2025', () => {
+    const r = run();
+    expect(basisRuleForYear(2026, idxPack.countries.DE.indexSeries, officialByYear, B, cfg).full).toBe(true);
+    expect(r.realWageRule.basisScoreYear).toBe(2025);
   });
-  it('Zeitreihe: je Jahr eigene Basis, 2022 Mindestlohn, 2023 und 2024 volle Entschädigung', () => {
+  it('Zeitreihe: 2022 und 2024 Mindestlohn, 2023 volle Entschädigung', () => {
     const t = Object.fromEntries(run().timeline.map((x) => [x.year, x]));
     expect(t[2022].base).toBeCloseTo(run().mindestlohnMonthly, 8);
     expect(t[2022].realWage.status).toBe('no-rise');
     expect(t[2023].base).toBe(10458.6);
-    expect(t[2024].base).toBe(10911.19);
-    expect(t[2026].realWage.provisional).toBe(true);
+    expect(t[2024].base).toBeCloseTo(run().mindestlohnMonthly, 8);
+    expect(t[2024].realWage.status).toBe('no-rise');
     for (const x of Object.values(t)) {
       if (x.base == null) continue;
       expect(x.base + x.laws + x.taxes + x.contribution + x.wealth + x.deferred).toBeCloseTo(x.totals.main, 6);
     }
   });
-  it('Rente folgt den Jahreswerten: Kern 2024 steigt um Entschädigung minus Mindestlohn', () => {
-    const a = run().pension.rows.find((r) => r.year === 2024);
-    const b = run({ realWage: null }).pension.rows.find((r) => r.year === 2024);
-    expect(a.core - b.core).toBeCloseTo(10911.19 - run().mindestlohnMonthly, 6);
-    expect(run().pension.revaluedMonthly).toBeGreaterThan(run({ realWage: null }).pension.revaluedMonthly);
-  });
-  it('Ländervergleich folgt derselben Basis', () => {
-    const a = run();
-    const b = run({ realWage: null });
-    for (const c of ['DE', 'USA', 'CN']) {
-      expect(a.comparison[c].totalMonthly - b.comparison[c].totalMonthly).toBeCloseTo(11833.47 - b.baseMonthly, 6);
-    }
+  it('2024: alle sechs Indikatoren mit Weltbank-Fallback, Score unter 0', () => {
+    const row = run().pension.rows.find((r) => r.year === 2024);
+    expect(row.core).toBeGreaterThan(run().mindestlohnMonthly * 0.99);
+    expect(basisRuleForYear(2024, idxPack.countries.DE.indexSeries, officialByYear, B, cfg).full).toBe(false);
+    const ys = yearScore(2024, idxPack.countries.DE.data, cfg);
+    expect(ys.present.length).toBe(6);
+    expect(ys.changeSources.unemployment).toBe('Weltbank SL.UEM.TOTL.ZS');
   });
 });
