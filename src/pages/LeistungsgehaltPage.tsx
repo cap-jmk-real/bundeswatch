@@ -129,7 +129,7 @@ export function LeistungsgehaltPage() {
           <PeriodSwitcher />
         </div>
         <div className="section-head">
-          <h2>Leistungsgehalt: Was wäre, wenn das Gehalt beim Mindestlohn beginnt?</h2>
+          <h2>Leistungsgehalt: Was wäre, wenn das Gehalt davon abhängt, wie es dem Land geht?</h2>
           <p>
             Die Jahresbasis ist die volle Entschädigung, wenn der Jahresscore über 0 liegt, sonst der Vollzeit-Mindestlohn.
             Dazu kommen Gesetze, Steuerbilanz, eigener Beitrag und Leistungsindex I der Bürger.{' '}
@@ -148,7 +148,7 @@ export function LeistungsgehaltPage() {
           />
           <Stat
             size="quarter"
-            label="Basis: Mindestlohn"
+            label="Untergrenze: Mindestlohn"
             value={formatEur(ml.monthlyEur)}
             unit="/ Monat"
             sub={`${ml.hourlyEur.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € je Stunde, Vollzeit`}
@@ -163,7 +163,8 @@ export function LeistungsgehaltPage() {
         </div>
         <Disclosure label="Grundlagen, Zeitraum und Quellen">
           <p>
-            Jede und jeder Abgeordnete startet bei einem Vollzeit-Mindestlohn ({ml.hoursPerMonth.toLocaleString('de-DE', { maximumFractionDigits: 2 })}{' '}
+            Die Jahresbasis ist die volle Abgeordnetenentschädigung, wenn der Jahresscore über 0 liegt, sonst der
+            Vollzeit-Mindestlohn ({ml.hoursPerMonth.toLocaleString('de-DE', { maximumFractionDigits: 2 })}{' '}
             Stunden je Monat, seit {formatDateDE(ml.validFrom)}
             {ml.next && (
               <>
@@ -171,7 +172,8 @@ export function LeistungsgehaltPage() {
                 € je Stunde, {formatEur(ml.next.monthlyEur)} je Monat
               </>
             )}
-            ). Darauf kommen Gesetze und Steuerbilanz im eigenen Amtszeitraum, eigener Beitrag aus mitinitiierten Vorschlägen
+            ). Fehlt ein gültiger Score, folgt die Basis dem letzten Jahr mit gültigem Score. Darauf kommen Gesetze und
+            Steuerbilanz im eigenen Amtszeitraum, eigener Beitrag aus mitinitiierten Vorschlägen
             (Regierung und Opposition gleich) und der Leistungsindex I der Bürger seit dem ersten Einzug. Die Hälfte von L,
             T und C wird sofort angerechnet, die andere Hälfte reift als Langzeitprämie D. Die Leistungsrente folgt ebenfalls I.
           </p>

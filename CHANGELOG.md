@@ -2,6 +2,7 @@
 
 ## [Unveröffentlicht] Texte zum sechs-Indikatoren-Modell (27.12.2026)
 
+- Leistungsgehalt-Übersicht: Überschrift, Grundlagen-Text und Karte „Untergrenze: Mindestlohn“ passen zur Jahresbasis nach Score.
 - Mitgliedsseite, Diagramme, Übersicht und Methodik beschreiben Leistungsindex I, Jahresscore und variable Jahresbasis statt Reallohn-Regel.
 - Erklärung bei Score-Lücke ohne Widerspruch, Formelspalte „Score für die Basis“, getrennte Basis-Hinweise je Land.
 
