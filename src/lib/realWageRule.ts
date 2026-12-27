@@ -68,8 +68,12 @@ function jahresscoreChangeText(row: Pick<ExplainInput, 'year' | 'realPct' | 'bas
   if (row.provisional && row.quarters?.length) {
     return `${PROVISIONAL_LABEL}, Reallohnindex ${row.quarters.map(pct).join(', ')} gegenüber dem Vorjahresquartal`;
   }
-  if (row.basisScoreYear != null && row.basisScoreYear !== row.year && row.realPct != null) {
-  return `für ${row.year} fehlen zu viele Indikatoren für einen eigenen Score, die Basis folgt dem Jahresscore ${scoreFmt(row.realPct)} aus ${row.basisScoreYear}`;
+  if (row.basisScoreYear != null && row.basisScoreYear !== row.year) {
+    const s = row.yearScore ?? row.realPct;
+    if (s != null) {
+      return `Der Jahresscore ${row.basisScoreYear} lag bei ${scoreFmt(s)} Punkten`;
+    }
+    return `es wird der Jahresscore aus ${row.basisScoreYear} verwendet`;
   }
   if (row.yearScore == null && row.realPct == null) {
     return `für ${row.year} fehlen zu viele Indikatoren für einen Jahresscore`;
@@ -79,12 +83,29 @@ function jahresscoreChangeText(row: Pick<ExplainInput, 'year' | 'realPct' | 'bas
   return `der Jahresscore ${row.year} lag bei ${scoreFmt(s)} Punkten`;
 }
 
+function scoreYearGap(row: ExplainInput): boolean {
+  return row.basisScoreYear != null && row.basisScoreYear !== row.year;
+}
+
 /** Erklärung eines Jahres in ganzen Sätzen, so wie sie auf der Mitgliedsseite steht. */
 export function explainYear(name: string, row: ExplainInput): string {
   const change = jahresscoreChangeText(row);
   if (row.status === 'gap-office') return `${row.year} war ${name} nicht im Bundestag.`;
   const total = row.total == null ? '' : ` Das Leistungsgehalt ${row.year} beträgt ${formatEur(row.total)} im Monat.`;
   const bonuses = row.bonuses == null ? 'die Boni' : `die Boni von zusammen ${formatEur(row.bonuses)}`;
+  if (scoreYearGap(row)) {
+    const y = row.basisScoreYear!;
+    if (row.status === 'rise') {
+      return `${row.year}: Für ${row.year} gibt es keinen eigenen Jahresscore, die Basis folgt dem Jahresscore aus ${y} (über 0). ${change}. Deshalb bekommt ${name} die volle Abgeordnetenentschädigung von ${formatEur(row.base ?? 0)} plus ${bonuses}.${total}`;
+    }
+    if (row.status === 'no-rise') {
+      return `${row.year}: Für ${row.year} gibt es keinen eigenen Jahresscore, die Basis folgt dem Jahresscore aus ${y} (0 oder darunter). ${change}. Deshalb gilt der Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
+    }
+    if (row.status === 'gap-official') {
+      return `${row.year}: Für ${row.year} gibt es keinen eigenen Jahresscore, ${change}, aber die Entschädigung fehlt. Deshalb gilt der Mindestlohn als Basis.${total}`;
+    }
+    return `${row.year}: Für ${row.year} gibt es keinen eigenen Jahresscore. ${change}. Deshalb gilt der Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
+  }
   if (row.status === 'rise') {
     return `${row.year}: Der Jahresscore liegt über 0, ${change}. Deshalb bekommt ${name} die volle Abgeordnetenentschädigung von ${formatEur(row.base ?? 0)} plus ${bonuses}.${total}`;
   }

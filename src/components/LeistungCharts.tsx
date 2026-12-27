@@ -144,7 +144,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
     <div className="chart-grid">
       <Frame
         title="Bausteine des Leistungsgehalts neben der echten Entschädigung"
-        note="Monatsbeträge. Jeder Balken ist ein Land der Wohlstandsreihe, die letzte Zeile ist die echte Entschädigung. Basis, Gesetze, Steuern und Beitrag sind gleich, nur Wohlstand und Langzeitprämie ändern sich mit dem Land."
+        note="Monatsbeträge. Jeder Balken ist ein Land der Wohlstandsreihe, die letzte Zeile ist die echte Entschädigung. Basis, Gesetze, Steuern und Beitrag sind gleich. Die Basis folgt je Land dem Jahresscore dieses Jahres, bei Lücke dem letzten Jahr mit gültigem Score. Wohlstand und Langzeitprämie nutzen den Leistungsindex I des Landes."
         height={narrow ? 340 : 320}
         legend={[...componentLegend, { key: 'official', label: 'Echte Entschädigung', color: OFFICIAL }]}
       >
@@ -168,7 +168,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
 
       <Frame
         title="Rente: Leistungsrente gegen echte Altersentschädigung"
-        note="Monatsbeträge. Die Leistungsrente ist mit dem realen Einkommen des jeweiligen Landes fortgeschrieben. Die echte Altersentschädigung ist die Schätzung nach § 20 AbgG, die Anwesenheits-Variante stammt von der Dashboard-Seite."
+        note="Monatsbeträge. Die Leistungsrente ist mit dem Leistungsindex I des jeweiligen Landes fortgeschrieben. Die echte Altersentschädigung ist die Schätzung nach § 20 AbgG, die Anwesenheits-Variante stammt von der Dashboard-Seite."
         height={narrow ? 340 : 300}
       >
         <BarChart data={pensions} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 4 }}>
@@ -206,7 +206,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
 
           <Frame
             title="Rente über die Jahre: Anspruch zum Jahresende"
-            note="Monatsbeträge. Die Leistungsrente ist der bis dahin erworbene Anspruch, mit dem realen Einkommen fortgeschrieben, auch nach dem Ausscheiden. Die echte Altersentschädigung ist die Schätzung nach § 20 AbgG mit der Entschädigung des Jahres."
+            note="Monatsbeträge. Die Leistungsrente ist der bis dahin erworbene Anspruch, mit dem Leistungsindex I fortgeschrieben, auch nach dem Ausscheiden. Die echte Altersentschädigung ist die Schätzung nach § 20 AbgG mit der Entschädigung des Jahres."
             height={narrow ? 280 : 300}
             legend={[
               { key: 'claim', label: 'Leistungsrente (Anspruch)', color: COMPONENT_COLORS.deferred },

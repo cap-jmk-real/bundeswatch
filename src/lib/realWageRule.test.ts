@@ -42,7 +42,9 @@ describe('Fragen in Alltagssprache zum Jahresscore', () => {
   it('Wie viel bekommt Friedrich Merz 2026 und wieso?', () => {
     const { name, l, d } = find('friedrich-merz');
     const a = answerSalaryQuestion('Wie viel bekommt Friedrich Merz 2026 und wieso?', name, l, d);
-    expect(a).toContain('folgt dem Jahresscore');
+    expect(a).toContain('keinen eigenen Jahresscore');
+    expect(a).toContain('aus 2025');
+    expect(a).not.toContain('Der Jahresscore liegt über 0, für 2026 fehlen');
     expect(a).toContain('volle Abgeordnetenentschädigung');
     expect(a).toContain(eur(l.totalMonthly));
   });

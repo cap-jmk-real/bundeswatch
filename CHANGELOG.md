@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unveröffentlicht] Texte zum sechs-Indikatoren-Modell (27.12.2026)
+
+- Mitgliedsseite, Diagramme, Übersicht und Methodik beschreiben Leistungsindex I, Jahresscore und variable Jahresbasis statt Reallohn-Regel.
+- Erklärung bei Score-Lücke ohne Widerspruch, Formelspalte „Score für die Basis“, getrennte Basis-Hinweise je Land.
+
 ## [Unveröffentlicht] Methodik, Mobil und Deutschland 2024 (27.12.2026)
 
 - Methodik und Diagramme beschreiben Leistungsindex I, Jahresscore und Mindestlohn bei S ≤ 0. Formelblock mit Langzeitprämie D und gestapelter Wertetabelle auf Mobil.

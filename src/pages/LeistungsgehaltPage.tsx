@@ -56,7 +56,7 @@ export function LeistungsgehaltPage() {
 
   usePageMeta(
     'Leistungsgehalt | Bundeswatch',
-    `${SATIRE_TEXT} Wie hoch wäre das Gehalt von Bundestagsabgeordneten, wenn es beim Mindestlohn beginnt und nach beschlossenen Gesetzen, Steuern und dem realen Einkommen der Bürger wächst?`,
+    `${SATIRE_TEXT} Wie hoch wäre das Gehalt von Bundestagsabgeordneten, wenn die Jahresbasis vom Mindestlohn oder der vollen Entschädigung nach Jahresscore kommt und dazu Gesetze, Steuern, Beitrag und Leistungsindex I der Bürger zählen?`,
   );
 
   const members = useMemo(
@@ -131,8 +131,9 @@ export function LeistungsgehaltPage() {
         <div className="section-head">
           <h2>Leistungsgehalt: Was wäre, wenn das Gehalt beim Mindestlohn beginnt?</h2>
           <p>
-            Basis ist ein Vollzeit-Mindestlohn, dazu Jahresscore, Gesetze, Steuerbilanz, eigener Beitrag und Leistungsindex I der
-            Bürger. <Link to="/leistungsgehalt/methodik#die-formel">Formel</Link>
+            Die Jahresbasis ist die volle Entschädigung, wenn der Jahresscore über 0 liegt, sonst der Vollzeit-Mindestlohn.
+            Dazu kommen Gesetze, Steuerbilanz, eigener Beitrag und Leistungsindex I der Bürger.{' '}
+            <Link to="/leistungsgehalt/methodik#die-formel">Formel</Link>
             {' · '}
             <Link to="/leistungsgehalt/methodik">Methodik</Link>
           </p>

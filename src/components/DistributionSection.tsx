@@ -269,12 +269,12 @@ export function DistributionSection({ members, periodId, periodLabel, official }
           </p>
           <ul>
             <li>
-              Für alle drei Länder gilt dieselbe Rechnung: Wohlstand und Fortschreibung folgen dem Leistungsindex I
-              (Lohn geteilt durch einen Alltagspreisindex, siehe Methodik).
+              Für alle drei Länder gilt dieselbe Rechnung: I ist der Index aus dem Jahresscore der sechs Indikatoren
+              (Start 100 in 2013). Wohlstand und Fortschreibung von Langzeitprämie und Leistungsrente folgen I.
             </li>
             <li>
-              Basis ist der heutige Mindestlohn für alle Jahre. Die echte Entschädigung ist nominal, die Reihen sind
-              daher nicht inflationsbereinigt gegeneinander gestellt.
+              Die Jahresbasis ist die volle Entschädigung, wenn S über 0 liegt, sonst der Mindestlohn B. Fehlt ein
+              gültiger Score, folgt die Basis dem letzten Jahr mit gültigem Score. Die echte Entschädigung ist nominal.
             </li>
             <li>
               Beschlossene Gesetze und Initiativen gibt es erst ab der 20. Wahlperiode (2021). Frühere Jahre rechnen nur

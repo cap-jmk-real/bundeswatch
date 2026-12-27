@@ -179,7 +179,7 @@ export function LeistungSection({ member, meta, periodId }: Props) {
                 <details className="cell-more">
                   <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
                   <p>
-                    Reales Einkommen {l.wealthFromYear} bis {l.wealthToYear}: {formatPercent(l.wealthGrowth)}
+                    Leistungsindex I {l.wealthFromYear} bis {l.wealthToYear}: {formatPercent(l.wealthGrowth)}
                 {l.wealthClamped && ' (Reihe beginnt 2005, früherer Eintritt wird auf 2005 gesetzt)'}
                   </p>
                 </details>
@@ -200,7 +200,7 @@ export function LeistungSection({ member, meta, periodId }: Props) {
                   <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
                   <p>
                     {formatPercent(meta.longTerm.deferredShare)} von Gesetzes-, Steuer- und Beitragsteil, je Ereignis über{' '}
-                {meta.longTerm.maturityYears} Jahre gereift und mit dem realen Einkommen fortgeschrieben
+                {meta.longTerm.maturityYears} Jahre gereift und mit dem Leistungsindex I fortgeschrieben
                   </p>
                 </details>
               </td>
@@ -220,10 +220,11 @@ export function LeistungSection({ member, meta, periodId }: Props) {
 
       <Disclosure label="Rentenerwerb Jahr für Jahr" wide>
         <p>
-        Jedes Amtsjahr erwirbt {formatPercent(meta.pension.ratePerYear)} des Leistungsgehalt-Kerns
-        dieses Jahres (Mindestlohn mit Gesetzes-, Steuer- und Beitragsaufschlag des Jahres, Gesetzesfaktor
-        mit derselben Bezugsgröße wie beim Gehalt). Der Anspruch wird danach jedes Jahr mit dem realen Einkommen der Bürger fortgeschrieben, während und nach
-        der Amtszeit, nach oben und nach unten. Jahre ohne erfasste Daten (vor 2021) rechnen nur mit der Basis.
+        Jedes Amtsjahr erwirbt {formatPercent(meta.pension.ratePerYear)} des Leistungsgehalt-Kerns dieses Jahres. Der
+        Kern ist die Basis des Jahres nach Jahresscore plus der sofort angerechnete Anteil aus Gesetzen, Steuern und
+        Beitrag (Gesetzesfaktor mit derselben Bezugsgröße wie beim Gehalt). Der Anspruch wird danach jedes Jahr mit dem
+        Leistungsindex I fortgeschrieben, während und nach der Amtszeit, nach oben und nach unten. Jahre ohne erfasste
+        Daten (vor 2021) rechnen nur mit der Basis.
       </p>
       <p className="scroll-hint">Zum Lesen aller Spalten seitlich wischen.</p>
       <div className="table-wrap">

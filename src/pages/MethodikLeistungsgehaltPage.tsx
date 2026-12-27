@@ -140,7 +140,7 @@ export function MethodikLeistungsgehaltPage() {
           </div>
         </Disclosure>
 
-        <h3>Mindestlohn B bei negativem Jahresscore</h3>
+        <h3>Mindestlohn B bei Jahresscore 0 oder darunter</h3>
         <p>
           Liegt der Jahresscore bei 0 oder darunter, ist die Basis der gesetzliche Mindestlohn zum Stichtag {formatDateDE(m.asOf)}:{' '}
           {ml.hourlyEur.toLocaleString('de-DE', { minimumFractionDigits: 2 })}{' '}
@@ -364,9 +364,10 @@ export function MethodikLeistungsgehaltPage() {
             {m.income.lastYear}.
           </li>
           <li>
-            Das reale Einkommen der Bürger hängt von vielem ab, nicht von einzelnen Abgeordneten. Der Wohlstandsanteil
-            ist ein Gemeinschaftsergebnis. Die Vergleichsreihe für USA und China ist eine andere Größe als die
-            Hauptreihe für Deutschland, siehe oben.
+            Der Jahresscore und der Leistungsindex I hängen von vielen Faktoren ab, nicht von einzelnen Abgeordneten.
+            Der Wohlstandsanteil ist ein Gemeinschaftsergebnis. Deutschland, USA und China nutzen dieselbe Methode mit
+            eigenen Datenreihen. China-Bildung gilt nur für vier Regionen und ab PISA 2018. Lücken bei Indikatoren
+            schränken den Score ein oder lassen ihn aus.
           </li>
           <li>
             Die Gewichte ({m.weights.outcomeLaws} Gesetze, {m.weights.outcomeTaxes} Steuern, {m.weights.contribution} Beitrag,

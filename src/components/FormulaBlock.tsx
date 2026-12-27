@@ -54,7 +54,7 @@ export function FormulaBlock({ meta, member, name }: { meta: LeistungMeta; membe
       {name && l?.realWageRule && (
         <p className="muted">
           {basisLines && basisLines.length > 0
-            ? basisLines.join(' ')
+            ? basisLines.join('. ') + (basisLines.length ? '.' : '')
             : typeof l.realWageRule.score === 'number'
               ? `Jahresscore Deutschland ${year}: ${l.realWageRule.score.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' })}`
               : null}
@@ -65,7 +65,7 @@ export function FormulaBlock({ meta, member, name }: { meta: LeistungMeta; membe
           <thead>
             <tr>
               <th scope="col">Land</th>
-              <th scope="col">Score {year}</th>
+              <th scope="col">Score für die Basis</th>
               <th scope="col" className="num">Basis</th>
               <th scope="col" className="num">{keep.toLocaleString('de-DE')} × (L + T + C)</th>
               <th scope="col" className="num">W</th>
@@ -82,7 +82,7 @@ export function FormulaBlock({ meta, member, name }: { meta: LeistungMeta; membe
               return (
                 <tr key={k}>
                   <td data-label="Land">{label}</td>
-                  <td data-label={`Score ${year}`}>
+                  <td data-label="Score für die Basis">
                     {status ? STATUS_SHORT[status] ?? status : ''}
                     {typeof score === 'number' ? ` (${score.toLocaleString('de-DE', { minimumFractionDigits: 2, signDisplay: 'exceptZero' })})` : ''}
                   </td>

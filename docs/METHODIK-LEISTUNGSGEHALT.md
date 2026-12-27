@@ -2,7 +2,7 @@
 
 **Hypothetische Rechnung mit offener Formel, keine Bewertung realer Leistung.**
 
-Das Leistungsgehalt ist ein Gedankenspiel von Julian M. Kleber. Es fragt: Was wäre, wenn das Gehalt von Bundestagsabgeordneten beim Mindestlohn beginnt und danach nach Ergebnissen im eigenen Amtszeitraum, nach dem eigenen Beitrag und nach dem realen Einkommen der Bürger wächst? Es ist keine wissenschaftliche Methode, keine Bewertung realer Arbeit und hat keine rechtliche Wirkung. Die bisherige Anwesenheits-Ansicht bleibt unverändert.
+Das Leistungsgehalt ist ein Gedankenspiel von Julian M. Kleber. Es fragt: Was wäre, wenn die Jahresbasis vom Mindestlohn oder der vollen Entschädigung nach Jahresscore kommt und dazu Ergebnisse im eigenen Amtszeitraum, der eigene Beitrag und der Leistungsindex I der Bürger zählen? Es ist keine wissenschaftliche Methode, keine Bewertung realer Arbeit und hat keine rechtliche Wirkung. Die bisherige Anwesenheits-Ansicht bleibt unverändert.
 
 Alle Gewichte stehen in `config/leistungsgehalt.json` und sind freie Setzungen. Der Rechenkern ist `scripts/leistung-lib.mjs`, die Tests liegen in `scripts/leistung-lib.test.mjs`.
 
@@ -202,7 +202,7 @@ Neben jedem Leistungsgehalt steht, was dasselbe Mitglied bekäme, wenn es dassel
 
 ## Langfristige Belohnung (Langzeitprämie)
 
-Die Hälfte von Gesetzes-, Steuer- und Beitragsteil (L, T, C) wird nicht sofort angerechnet. Jedes Ereignis trägt bei: ein beschlossenes Gesetz im Amtszeitraum (Gewicht: Amtsanteil seines Kalenderjahres, Steuerrichtung wie oben) und jede eigene Initiative (mit ihren Punkten). Der Beitrag eines Ereignisses ist `0,5 × B × Gewicht × Anteil`, es reift linear über fünf Jahre ab Datum. Der gereifte Teil wird mit der realen Einkommensentwicklung vom Jahr des Ereignisses bis zum letzten Datenjahr fortgeschrieben (Index letztes Jahr ÷ Index Ereignisjahr, nach oben und nach unten). Der noch nicht gereifte Teil wird getrennt als gesperrt ausgewiesen. Bei konstantem Einkommen ergeben gereifter und gesperrter Teil zusammen genau 0,5 × (L + T + C), das prüft ein Test.
+Die Hälfte von Gesetzes-, Steuer- und Beitragsteil (L, T, C) wird nicht sofort angerechnet. Jedes Ereignis trägt bei: ein beschlossenes Gesetz im Amtszeitraum (Gewicht: Amtsanteil seines Kalenderjahres, Steuerrichtung wie oben) und jede eigene Initiative (mit ihren Punkten). Der Beitrag eines Ereignisses ist `0,5 × B × Gewicht × Anteil`, es reift linear über fünf Jahre ab Datum. Der gereifte Teil wird mit dem Leistungsindex I vom Jahr des Ereignisses bis zum letzten Datenjahr fortgeschrieben (I letztes Jahr ÷ I Ereignisjahr, nach oben und nach unten). Der noch nicht gereifte Teil wird getrennt als gesperrt ausgewiesen. Bei konstantem Einkommen ergeben gereifter und gesperrter Teil zusammen genau 0,5 × (L + T + C), das prüft ein Test.
 
 ## Rente
 
@@ -214,15 +214,16 @@ Für jedes Kalenderjahr y, in dem das Mitglied im Amt war:
 Gesetzesfaktor(y) = Gesetze im Jahr y × 4 ÷ (Gesetze je Jahr × 4)  =  Gesetze im Jahr y ÷ Gesetze je Jahr
 Steuerbilanz(y)   = Richtungen im Jahr y ÷ Steuergesetze im Jahr y
 Beitragsanteil(y) = ln(1 + Punkte im Jahr y × Jahre des Referenzfensters) ÷ ln(1 + Median)
-Kern(y)      = B × (1 + 0,3 × Gesetzesfaktor(y) + 0,2 × Steuerbilanz(y) + 0,5 × Beitragsanteil(y))
+Basis(y)     = volle Entschädigung(y), wenn S(y) > 0, sonst B (bei Score-Lücke Basis nach letztem gültigen Jahr)
+Kern(y)      = Basis(y) + 0,5 × B × (0,3 × Gesetzesfaktor(y) + 0,2 × Steuerbilanz(y) + 0,5 × Beitragsanteil(y))
 Erwerb(y)    = 0,025 × Anteil des Jahres im Amt × Kern(y)
-Anspruch(y)  = Erwerb(y) × Index(letztes Datenjahr) ÷ Index(y)
+Anspruch(y)  = Erwerb(y) × I(letztes Datenjahr) ÷ I(y)
 Leistungsrente = Summe der Ansprüche (Gesamtsatz gedeckelt bei 65 %)
 ```
 
 - Der Gesetzesfaktor des Jahres hat dieselbe Bezugsgröße wie der Gehaltsfaktor (Gesetze je Jahr mal vier Bezugsjahre). Er entspricht der Gehaltsformel, angewendet auf ein Vier-Jahres-Fenster aus lauter gleichen Jahren wie y. Ein Jahr mit durchschnittlich vielen Gesetzen ergibt 1, genau wie vier durchschnittliche Amtsjahre beim Gehalt.
-- B ist der heutige Mindestlohn als einheitliches Maß für alle Jahre (reale Rechnung, kein historischer Mindestlohn).
-- Der Einkommenszuwachs steckt in der Rente nur über die Fortschreibung und nicht zusätzlich im Kern, sonst würde er doppelt zählen.
+- B ist der heutige Mindestlohn als Rechengröße für L, T und C (kein historischer Mindestlohn). Die Jahresbasis für Kern und Gehalt folgt dem Jahresscore.
+- Der Leistungsindex I steckt in der Rente nur über die Fortschreibung und nicht zusätzlich im Kern, sonst würde er doppelt zählen.
 - Die Fortschreibung läuft während und nach der Amtszeit, nach oben und nach unten.
 - Der Anteil des Jahres im Amt kommt aus den Mandatsdaten von abgeordnetenwatch (Mandatsbeginn und Ende, sonst Wahlperiode).
 
@@ -271,11 +272,11 @@ Auf der Mitgliederseite und der Übersicht gibt es Balken-, Torten- und Zeitreih
 
 - Balken je Mitglied: Bausteine (Basis, Gesetze, Steuern, Beitrag, Wohlstand, gereifte Langzeitprämie) für Deutschland, USA und China neben der echten Entschädigung. Dazu die Rente (Leistungsrente je Land, echte Altersentschädigung, Anwesenheits-Variante).
 - Torte je Mitglied: Anteile der positiven Bausteine am Gesamt. Negative Bausteine stehen in der Tabelle neben der Torte.
-- Zeitreihe je Mitglied: Für jedes Kalenderjahr im Amt wird das Leistungsgehalt rückblickend zum Jahresende berechnet (im Stichtagsjahr zum Datenstand). Nur Gesetze und Initiativen bis zu diesem Stichtag zählen, die Einkommensreihen enden im Stichtagsjahr, und die Langzeitprämie ist der bis dahin gereifte Teil. Der Stapel zeigt Basis, sofort angerechnete Gesetze, Steuern und Beitrag, Wohlstand und gereifte Langzeitprämie und ergibt zusammen das Gesamt des Jahres. Dazu kommen die echte Entschädigung im Jahresdurchschnitt und in einer zweiten Zeitreihe die Rentenentwicklung (Anspruch zum Jahresende gegen die echte Altersentschädigung nach § 20 AbgG mit der Entschädigung des Jahres). In Jahren ohne Mandat bleiben Gehaltswerte leer, die Rente läuft weiter. Nach dem Ausscheiden reift die Langzeitprämie weiter, deshalb kann das rückblickende Gesamt eines früheren Jahres unter dem heutigen Gesamtwert liegen.
+- Zeitreihe je Mitglied: Für jedes Kalenderjahr im Amt wird das Leistungsgehalt rückblickend zum Jahresende berechnet (im Stichtagsjahr zum Datenstand). Die Jahresbasis folgt dem Jahresscore dieses Jahres, bei Lücke dem letzten Jahr mit gültigem Score. Wohlstand und Langzeitprämie nutzen I bis zu diesem Jahr. Nur Gesetze und Initiativen bis zu diesem Stichtag zählen, und die Langzeitprämie ist der bis dahin gereifte Teil. Der Stapel zeigt Basis, sofort angerechnete Gesetze, Steuern und Beitrag, Wohlstand und gereifte Langzeitprämie und ergibt zusammen das Gesamt des Jahres. Dazu kommen die echte Entschädigung im Jahresdurchschnitt und in einer zweiten Zeitreihe die Rentenentwicklung (Anspruch zum Jahresende mit Fortschreibung über I gegen die echte Altersentschädigung nach § 20 AbgG). In Jahren ohne Mandat bleiben Gehaltswerte leer, die Rente läuft weiter. Nach dem Ausscheiden reift die Langzeitprämie weiter, deshalb kann das rückblickende Gesamt eines früheren Jahres unter dem heutigen Gesamtwert liegen.
 - Startseite: Verteilung des hypothetischen Leistungsgehalts über alle Mitglieder der gewählten Wahlperiode. Der Ist-Zustand ist ein Histogramm mit gemeinsamen Klassen (500 €, auf dem Handy 1.000 €) für Deutschland, USA und China nebeneinander, mit der echten Entschädigung als gestrichelter Linie und Kennzahlen je Land (Median, kleinster und größter Wert, Anteil unter und über der echten Entschädigung). Die Zeitreihe zeigt je Kalenderjahr Median und Band vom 10. bis zum 90. Perzentil für Deutschland, USA und China, gezählt werden nur Mitglieder, die in diesem Jahr im Amt waren, gegen die echte Entschädigung. Die Aufbereitung steht in `src/lib/distribution.ts` (Quantile mit linearer Interpolation) und ist getestet.
 - Übersicht: Bausteine im Fraktionsmittel sowie Deutschland, USA und China je Fraktion, jeweils mit der echten Entschädigung als senkrechter Linie.
 
-Die echte Entschädigung je Jahr kommt aus `config/compensation-history.json` (Stufen ab 2001 mit Quellen, nominal). Vor 2001 gibt es keinen Wert, die Linie beginnt dort später. Die Jahresreihen nutzen einen festen Mindestlohn (heutiger Wert) und nominale Entschädigungen, beide Größen sind daher nicht inflationsbereinigt gegeneinander gestellt.
+Die echte Entschädigung je Jahr kommt aus `config/compensation-history.json` (Stufen ab 2001 mit Quellen, nominal). Vor 2001 gibt es keinen Wert, die Linie beginnt dort später. In der Zeitreihe wechselt die Jahresbasis zwischen Mindestlohn B und voller Entschädigung nach S. Die echte Entschädigungslinie ist nominal, beide Größen sind nicht inflationsbereinigt gegeneinander gestellt.
 
 ## Grenzen und Vorbehalte
 
