@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { answerSalaryQuestion, realWageYearRows } from './realWageRule';
+import { answerSalaryQuestion, explainCurrent, realWageYearRows } from './realWageRule';
 import type { Leistung, LeistungDetail, SiteData } from '../types';
 
 const site = JSON.parse(fs.readFileSync('public/data/period-161/site-data.json', 'utf8')) as SiteData;
@@ -53,6 +53,13 @@ describe('Fragen in Alltagssprache zum Jahresscore', () => {
     const a = answerSalaryQuestion('Was verdient Friedrich Merz heute?', name, l, d);
     expect(a).toContain('2026');
     expect(a).toContain(eur(l.totalMonthly));
+  });
+  it('Warum dieser Betrag nennt den Jahresscore der Basis, nicht den Reallohn', () => {
+    const { name, l } = find('friedrich-merz');
+    const a = explainCurrent(name, l);
+    expect(a).toContain('Jahresscore 2025 lag bei +0,41');
+    expect(a).not.toContain('+1,53');
+    expect(a).not.toContain('Reallohnindex');
   });
   it('Warum ist das Gehalt von Olaf Scholz 2006 so niedrig?', () => {
     const { name, l, d } = find('olaf-scholz');

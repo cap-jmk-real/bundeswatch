@@ -623,7 +623,10 @@ export function buildTimeline(args) {
         ? Object.fromEntries(
             ['USA', 'CN'].map((k) => {
               const rc = r.comparison[k]?.realWageRule;
-              return [k, rc ? { status: rc.status, realPct: rc.realPct, provisional: rc.provisional === true, base: rc.base } : null];
+              return [
+                k,
+                rc ? { status: rc.status, score: rc.score ?? null, provisional: rc.provisional === true, base: rc.base } : null,
+              ];
             }),
           )
         : null,

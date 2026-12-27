@@ -253,7 +253,7 @@ export type RealWageStatus = 'rise' | 'no-rise' | 'gap-data' | 'gap-official' | 
  * 6 Beitrag, 7 Wohlstand, 8 gereifte Langzeitprämie, 9 Leistungsrente (Anspruch), 10 echte Altersentschädigung,
  * 11 bis 14 Leistungsgehalt gesamt rückblickend zum Jahresende: Deutschland, Deutschland (gleiche Reihe), USA, China.
  * 15 Basis nach Jahresscore (Status), 16 Jahresscore S oder Vorjahreswert, 17 vorläufig (1), 18 Quartalswerte Reallohn,
- * 19 USA-Regel, 20 CN-Regel, 21 Jahr des Jahresscores für die Basis (wenn abweichend), 22 eigener Jahresscore des Jahres.
+ * 19 USA-Regel (Status, Jahresscore für Basis, vorläufig, Basis), 20 CN-Regel, 21 Jahr des Jahresscores für die Basis (wenn abweichend), 22 eigener Jahresscore des Jahres.
  * Alles Monatsbeträge, null heißt kein Wert (nicht im Amt oder keine Quelle). */
 
 export type LeistungDetail = {

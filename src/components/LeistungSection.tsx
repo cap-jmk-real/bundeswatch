@@ -303,11 +303,11 @@ export function LeistungSection({ member, meta, periodId }: Props) {
                       <td className="num">
                         {r.yearScore != null
                           ? r.yearScore.toLocaleString('de-DE', { minimumFractionDigits: 2, signDisplay: 'exceptZero' })
-                          : r.realPct == null
+                          : r.basisScore == null
                             ? 'Lücke'
                             : r.basisScoreYear != null && r.basisScoreYear !== r.year
                               ? `→ ${r.basisScoreYear}`
-                              : r.realPct.toLocaleString('de-DE', { minimumFractionDigits: 2, signDisplay: 'exceptZero' })}
+                              : r.basisScore.toLocaleString('de-DE', { minimumFractionDigits: 2, signDisplay: 'exceptZero' })}
                       </td>
                       <td>{STATUS_LABEL[r.status]}</td>
                       <td className="num">{r.base == null ? '' : formatEur(r.base)}</td>
