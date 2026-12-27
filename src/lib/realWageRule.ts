@@ -71,7 +71,7 @@ export function explainYear(name: string, row: ExplainInput): string {
   if (row.status === 'gap-official') {
     return `${row.year} sind die Reallöhne gestiegen, ${change}, aber für dieses Jahr ist keine Abgeordnetenentschädigung hinterlegt (Datenlücke). Deshalb gilt das bisherige Modell mit dem Mindestlohn als Basis.${total}`;
   }
-  return `${row.year} lässt sich die Reallohn-Regel nicht prüfen, ${change}. Deshalb bleibt es beim bisherigen Modell mit dem Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
+  return `${row.year} fehlen für den Jahresscore zu viele Indikatoren, ${change}. Deshalb gilt der Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
 }
 
 /** Jahreszeilen eines Mitglieds aus der Detail-Datei, mit Erklärung. */
@@ -161,10 +161,10 @@ function ruleSentence(country: Country, year: number, status: RealWageStatus, ba
   const prefix = country === 'DE' ? `${year}` : `${year} im Vergleich ${land}`;
   const b = bonuses == null ? 'die Boni' : `die Boni von zusammen ${formatEur(bonuses)}`;
   const t = total == null ? '' : ` Ergebnis: ${formatEur(total)} im Monat.`;
-  if (status === 'rise') return `${prefix}: Die Reallöhne sind gestiegen, ${change}. Deshalb gilt die volle Abgeordnetenentschädigung von ${formatEur(base ?? 0)} plus ${b}.${t}`;
-  if (status === 'no-rise') return `${prefix}: Die Reallöhne sind nicht gestiegen, ${change}. Deshalb gilt das bisherige Modell mit dem Mindestlohn von ${formatEur(base ?? 0)} als Basis plus ${b}.${t}`;
-  if (status === 'gap-official') return `${prefix}: Die Reallöhne sind gestiegen, ${change}, aber die Entschädigung fehlt (Datenlücke). Deshalb gilt das bisherige Modell.${t}`;
-  return `${prefix}: Die Reallohn-Regel lässt sich nicht prüfen, ${change}. Deshalb bleibt es beim bisherigen Modell mit dem Mindestlohn von ${formatEur(base ?? 0)} als Basis plus ${b}.${t}`;
+  if (status === 'rise') return `${prefix}: Der Jahresscore liegt über 0, ${change}. Deshalb gilt die volle Abgeordnetenentschädigung von ${formatEur(base ?? 0)} plus ${b}.${t}`;
+  if (status === 'no-rise') return `${prefix}: Der Jahresscore liegt bei 0 oder darunter, ${change}. Deshalb gilt der Mindestlohn von ${formatEur(base ?? 0)} als Basis plus ${b}.${t}`;
+  if (status === 'gap-official') return `${prefix}: Der Score wäre positiv, ${change}, aber die Entschädigung fehlt (Datenlücke). Deshalb gilt der Mindestlohn.${t}`;
+  return `${prefix}: Für den Jahresscore fehlen zu viele Indikatoren, ${change}. Deshalb gilt der Mindestlohn von ${formatEur(base ?? 0)} als Basis plus ${b}.${t}`;
 }
 
 /** Erklärung der aktuellen Ländervergleiche (Stichtagsjahr). */

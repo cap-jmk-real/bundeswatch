@@ -17,42 +17,40 @@ describe('Fragen in Alltagssprache zum Ländervergleich', () => {
     const { name, l, d } = find('friedrich-merz');
     const a = answerCountryQuestion('Was würde Merz nach chinesischer Reallohn-Regel 2024 bekommen und warum?', name, l, d);
     const row = d.timeline.find((t) => t[0] === 2024)!;
-    expect(a).toContain('2024 im Vergleich China: Die Reallöhne sind gestiegen');
-    expect(a).toContain('NBS');
-    expect(a).toContain('+2,62 %');
+    expect(a).toContain('2024 im Vergleich China');
+    expect(a).toContain('Jahresscore liegt über 0');
     expect(a).toContain(`volle Abgeordnetenentschädigung von ${eur(10911.19)}`);
     expect(a).toContain(eur(row[14]!));
   });
   it('Was würde Weidel nach amerikanischer Reallohn-Regel 2022 bekommen und warum?', () => {
     const { name, l, d } = find('alice-weidel');
     const a = answerCountryQuestion('Was würde Weidel nach amerikanischer Reallohn-Regel 2022 bekommen und warum?', name, l, d);
-    expect(a).toContain('2022 im Vergleich USA: Die Reallöhne sind nicht gestiegen');
-    expect(a).toContain('BLS');
-    expect(a).toContain('bisherige Modell mit dem Mindestlohn');
+    expect(a).toContain('2022 im Vergleich USA');
+    expect(a).toContain('Jahresscore liegt über 0');
   });
   it('Was würde Scholz 2020 im Vergleich mit den USA bekommen?', () => {
     const { name, l, d } = find('olaf-scholz');
     const a = answerCountryQuestion('Was würde Scholz 2020 im Vergleich mit den USA bekommen?', name, l, d);
-    // Scholz war 2020 nicht im Amt
     expect(a).toContain('nicht im Bundestag');
   });
   it('Was würde Weidel 2020 im Vergleich mit den USA bekommen und warum?', () => {
     const { name, l, d } = find('alice-weidel');
     const a = answerCountryQuestion('Was würde Weidel 2020 im Vergleich mit den USA bekommen und warum?', name, l, d);
-    expect(a).toContain('2020 im Vergleich USA: Die Reallöhne sind gestiegen');
-    expect(a).toContain(`volle Abgeordnetenentschädigung von ${eur(10083.45)}`);
+    expect(a).toContain('2020 im Vergleich USA');
+    expect(a).toContain('Jahresscore liegt bei 0 oder darunter');
+    expect(a).toContain(`Mindestlohn`);
   });
   it('Wie sähe das Gehalt von Merz heute nach der chinesischen Regel aus?', () => {
     const { name, l, d } = find('friedrich-merz');
     const a = answerCountryQuestion('Wie sähe das Gehalt von Merz heute nach der chinesischen Regel aus?', name, l, d);
-    expect(a).toContain('Datenlücke');
+    expect(a).toContain('fehlen zu viele Indikatoren');
     expect(a).toContain(eur(l.comparison.CN!.totalMonthly));
   });
   it('Wie sähe das Gehalt von Merz heute nach der US-Regel aus?', () => {
     const { name, l, d } = find('friedrich-merz');
     const a = answerCountryQuestion('Wie sähe das Gehalt von Merz heute nach der US-Regel aus?', name, l, d);
-    expect(a).toContain('vorläufig (Januar bis November 2026 ohne Oktober, BLS)');
-    expect(a).toContain('nicht gestiegen');
+    expect(a).toContain('2026 im Vergleich USA');
+    expect(a).toContain('fehlen zu viele Indikatoren');
   });
   it('Was verdient Merz 2022 und warum? bleibt die deutsche Antwort', () => {
     const { name, l, d } = find('friedrich-merz');
