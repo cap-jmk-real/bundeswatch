@@ -1079,4 +1079,24 @@ details.cell-more[open] > summary .cell-more-ico {
     color: var(--ink-muted);
     margin-bottom: 0.15rem;
   }
+  table.formula-values-table thead { display: none; }
+  table.formula-values-table tbody tr {
+    display: block;
+    margin-bottom: var(--s-3);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+  table.formula-values-table td {
+    display: block;
+    border: none;
+    padding: 0.2rem 0;
+  }
+  table.formula-values-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 0.15rem;
+  }
 }

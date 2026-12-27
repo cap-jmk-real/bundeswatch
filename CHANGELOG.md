@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unveröffentlicht] Methodik, Mobil und Deutschland 2024 (27.12.2026)
+
+- Methodik und Diagramme beschreiben Leistungsindex I, Jahresscore und Mindestlohn bei S ≤ 0. Formelblock mit Langzeitprämie D und gestapelter Wertetabelle auf Mobil.
+- Basis-Hinweis je Land mit dem Jahr des letzten gültigen Scores, zum Beispiel USA 2026 nach Score 2024.
+- Deutschland 2024: Arbeitslosigkeit und Lebenserwartung über Weltbank 2023 bis 2024, wenn Destatis kein Vorjahr liefert. 2025 nur Destatis. Tests und zitierte Reihen in den Daten.
+
 ## [Unveröffentlicht] Review-Fixes Leistungsindex (27.12.2026)
 
 - Destatis-BIP PM 017/26, Lebenserwartung PM 266/25 und PM 236/26, nur quellenkonsistente Jahresveränderungen bei Arbeitslosigkeit und Lebenserwartung.

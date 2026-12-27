@@ -140,9 +140,10 @@ export function MethodikLeistungsgehaltPage() {
           </div>
         </Disclosure>
 
-        <h3>Mindestlohn als Basis im bisherigen Modell</h3>
+        <h3>Mindestlohn B bei negativem Jahresscore</h3>
         <p>
-          Gesetzlicher Mindestlohn zum Stand {formatDateDE(m.asOf)}: {ml.hourlyEur.toLocaleString('de-DE', { minimumFractionDigits: 2 })}{' '}
+          Liegt der Jahresscore bei 0 oder darunter, ist die Basis der gesetzliche Mindestlohn zum Stichtag {formatDateDE(m.asOf)}:{' '}
+          {ml.hourlyEur.toLocaleString('de-DE', { minimumFractionDigits: 2 })}{' '}
           € je Stunde seit {formatDateDE(ml.validFrom)}, also {formatEur(ml.monthlyEur)} im Monat bei Vollzeit.
           {ml.next && (
             <>
@@ -207,22 +208,22 @@ export function MethodikLeistungsgehaltPage() {
           freie Setzungen. {m.contribution.note}
         </p>
 
-        <h3>Wohlstand der Bürger: gefühlter Reallohn</h3>
+        <h3>Wohlstand der Bürger: Leistungsindex I</h3>
         <p>
-          Der Wohlstandsanteil folgt dem Reallohn nach Alltagspreisen. Gemessen wird, was ein Durchschnittslohn kauft:
-          Lohn geteilt durch einen Preisindex. Der amtliche Reallohn nutzt den Gesamtindex der Verbraucherpreise. Der
-          gefühlte Reallohn nutzt einen Alltagsindex aus {k.groups.food}, {k.groups.housing} und {k.groups.transport}.
-          Die Gewichte sind die amtlichen Warenkorbanteile des Landes, auf diese drei Gruppen hochgerechnet. Beide Reihen
-          haben das Basisjahr {k.baseYear} gleich 100 und enden {k.endYear}, dem letzten Jahr, das für alle drei Länder
-          vorliegt. Der Zuwachs läuft vom Jahr des ersten Einzugs in den Bundestag (Jahre vor {k.baseYear} werden auf{' '}
-          {k.baseYear} gesetzt) bis {m.income.lastYear}. Alle Mitglieder mit gleichem Eintrittsjahr bekommen denselben
-          Wert. Das ist ein gemeinsamer Ergebnisfaktor und keine persönliche Leistung. Für die Hauptzahl und die
-          Vergleichsspalte Deutschland gilt dieselbe Reihe.
+          Der Wohlstandsbonus W nutzt den Leistungsindex I des jeweiligen Landes, nicht mehr den gefühlten Reallohn. I
+          startet {m.leistungsindex?.baseYear ?? 2013} bei 100 und folgt dem Jahresscore: I(Jahr) = I(Jahr−1) × (1 + S ÷ 100).
+          W = B × {m.wealthParticipation} × (I({m.income.lastYear}) ÷ I(Eintrittsjahr) − 1). Eintritt vor {m.leistungsindex?.baseYear ?? 2013} wird
+          auf {m.leistungsindex?.baseYear ?? 2013} gesetzt. Für Deutschland liegt I {m.income.lastYear} bei{' '}
+          {m.income.lastIndex.toLocaleString('de-DE', { maximumFractionDigits: 2 })}. USA und China rechnen mit eigenen
+          Jahresscores und Indizes.
         </p>
         <p>
-          Formel: Gefühlter Reallohn(t) = Lohnindex(t) ÷ Alltagspreisindex(t) × 100, mit Alltagspreisindex(t) = Σ g
-          × Preisindex der Gruppe(t) ÷ Preisindex der Gruppe im Basisjahr. Für Deutschland {m.income.baseYear} bis{' '}
-          {m.income.lastYear} liegt der Wert bei {m.income.lastIndex.toLocaleString('de-DE', { maximumFractionDigits: 1 })}.
+          Zum Indikator Lebenshaltungskosten sowie zur Kaufkraft-Anzeige unten dient weiterhin ein Alltagspreisindex aus{' '}
+          {k.groups.food}, {k.groups.housing} und {k.groups.transport}. Der Alltagsaufschlag im Jahresscore ist die
+          Differenz zwischen Alltags- und Gesamtpreisänderung, damit die Inflation nicht doppelt zählt. Wechselt die
+          Quelle zwischen Destatis und Weltbank, wird die Jahresveränderung bei Arbeitslosigkeit oder Lebenserwartung
+          innerhalb einer durchgängigen Reihe gerechnet, zum Beispiel Weltbank 2023 bis 2024 für Deutschland, wenn
+          Destatis 2024 ohne Destatis-Vorjahr vorliegt. 2025 nutzt nur Destatis zu Destatis.
         </p>
 
         <h3>Quellen und Abdeckung</h3>
@@ -279,22 +280,18 @@ export function MethodikLeistungsgehaltPage() {
         <p>
           {formatPercent(d)} von Gesetzes-, Steuer- und Beitragsteil werden nicht sofort angerechnet. Jedes Ereignis
           (beschlossenes Gesetz im Amtszeitraum, eigene Initiative) reift linear über {m.longTerm.maturityYears} Jahre. Der
-          gereifte Teil wird mit dem realen Einkommen der Bürger seit dem Ereignis fortgeschrieben (nach oben und nach
-          unten), der Rest bleibt gesperrt und wird getrennt ausgewiesen.
+          gereifte Teil wird mit dem Leistungsindex I des Landes seit dem Ereignis fortgeschrieben, der Rest bleibt
+          gesperrt und wird getrennt ausgewiesen.
         </p>
 
         <h3>Rente</h3>
         <p>
           Die hypothetische Leistungsrente folgt dem Aufbau von § 20 AbgG ({m.pension.legalReference}). Jedes Amtsjahr
           erwirbt {formatPercent(m.pension.ratePerYear)} des Leistungsgehalt-Kerns dieses Jahres mal dem Amtsanteil des Jahres.
-          Der Kern ist die Basis mit Gesetzes-, Steuer- und Beitragsaufschlag des Jahres. Der Gesetzesfaktor des Jahres nutzt
-          dieselbe Bezugsgröße wie das Gehalt: Gesetze des Jahres geteilt durch Gesetze je Jahr, das entspricht der
-          Gehaltsformel für ein Vier-Jahres-Fenster aus lauter gleichen Jahren. Das gilt auch während der Amtszeit, nicht
-          erst danach. Der erworbene Anspruch jedes Jahres wird mit dem gefühlten Reallohn der Bürger vom Erwerbsjahr bis{' '}
-          {m.income.lastYear} fortgeschrieben, nach oben und nach unten, während und nach der Amtszeit. Der
-          Einkommenszuwachs steckt hier nur in der Fortschreibung, damit er nicht doppelt zählt. Gedeckelt bei{' '}
-          {formatPercent(m.pension.maxRate)}. Zum Vergleich zeigt die Detailseite die echte Altersentschädigung (Schätzung
-          nach § 20 AbgG) und die Anwesenheits-Variante.
+          Der Kern ist die Basis des Jahres nach Jahresscore plus Gesetzes-, Steuer- und Beitragsaufschlag. Der erworbene
+          Anspruch jedes Jahres wird mit I({m.income.lastYear}) ÷ I(Erwerbsjahr) fortgeschrieben, während und nach der Amtszeit.
+          Gedeckelt bei {formatPercent(m.pension.maxRate)}. Zum Vergleich zeigt die Detailseite die echte Altersentschädigung
+          (Schätzung nach § 20 AbgG) und die Anwesenheits-Variante.
         </p>
 
         <h3>Echte Entschädigung zum Vergleich</h3>
@@ -316,10 +313,11 @@ export function MethodikLeistungsgehaltPage() {
         <h3>Diagramme</h3>
         <p>
           Die Balken-, Torten- und Zeitreihendiagramme zeigen nur berechnete Werte aus diesen Daten. In der Zeitreihe
-          wird für jedes Jahr im Amt das Leistungsgehalt rückblickend zum Jahresende berechnet, mit der Basis nach der Reallohn-Regel dieses Jahres und dem Bürgereinkommen bis zu diesem Jahr. Nur Gesetze und Initiativen bis zu diesem
-          Zeitpunkt zählen. Die Linie der echten Entschädigung ist nominal und der
-          Jahresdurchschnitt der jeweils gültigen Stufen, vor 2001 fehlt sie. Beide Größen sind deshalb nicht
-          inflationsbereinigt gegeneinander gestellt. Quellen der Entschädigungsstufen:
+          wird für jedes Jahr im Amt das Leistungsgehalt rückblickend zum Jahresende berechnet. Die Basis folgt dem
+          Jahresscore dieses Jahres, bei Lücke dem letzten Jahr mit gültigem Score. Wohlstand und Langzeitprämie nutzen
+          den Leistungsindex I bis zu diesem Jahr. Nur Gesetze und Initiativen bis zu diesem Zeitpunkt zählen. Die Linie
+          der echten Entschädigung ist nominal und der Jahresdurchschnitt der jeweils gültigen Stufen, vor 2001 fehlt sie.
+          Quellen der Entschädigungsstufen:
         </p>
         <ul>
           {(m.officialHistory?.sources ?? []).map((s) => (

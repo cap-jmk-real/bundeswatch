@@ -269,7 +269,7 @@ export function DistributionSection({ members, periodId, periodLabel, official }
           </p>
           <ul>
             <li>
-              Für alle drei Länder gilt dieselbe Rechnung: Wohlstand und Fortschreibung folgen dem gefühlten Reallohn
+              Für alle drei Länder gilt dieselbe Rechnung: Wohlstand und Fortschreibung folgen dem Leistungsindex I
               (Lohn geteilt durch einen Alltagspreisindex, siehe Methodik).
             </li>
             <li>

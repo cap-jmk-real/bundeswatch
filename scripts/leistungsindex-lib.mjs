@@ -78,6 +78,23 @@ export function realWagePctForYear(realWage, year) {
   return null;
 }
 
+/** Jahresveränderung aus einer Quelle; bei Quellenwechsel Fallback auf reine Weltbank-Reihe. */
+export function levelYearDelta(year, levels, sources, wbLevels) {
+  const cur = levels?.[year];
+  const prev = levels?.[year - 1];
+  const sCur = sources?.[year];
+  const sPrev = sources?.[year - 1];
+  if (typeof cur === 'number' && typeof prev === 'number' && sCur && sPrev && sCur === sPrev) {
+    return { delta: cur - prev, citation: sCur };
+  }
+  const wbCur = wbLevels?.[year];
+  const wbPrev = wbLevels?.[year - 1];
+  if (typeof wbCur === 'number' && typeof wbPrev === 'number') {
+    return { delta: wbCur - wbPrev, citation: 'worldbank' };
+  }
+  return null;
+}
+
 /**
  * Rohbeiträge g_i(t) je Indikator (positiv ist besser für Bürger).
  */
@@ -85,6 +102,7 @@ export function indicatorContributions(year, data, steps) {
   const g = {};
   const z = {};
   const present = [];
+  const changeSources = {};
 
   const rw = data.realWagePct?.[year];
   if (typeof rw === 'number') {
@@ -107,24 +125,30 @@ export function indicatorContributions(year, data, steps) {
     present.push('education');
   }
 
-  const un = data.unemploymentPct?.[year];
-  const unPrev = data.unemploymentPct?.[year - 1];
-  const unSrc = data.unemploymentSources?.[year];
-  const unPrevSrc = data.unemploymentSources?.[year - 1];
-  if (typeof un === 'number' && typeof unPrev === 'number' && unSrc && unPrevSrc && unSrc === unPrevSrc) {
-    g.unemployment = -(un - unPrev);
+  const unDelta = levelYearDelta(
+    year,
+    data.unemploymentPct,
+    data.unemploymentSources,
+    data.unemploymentWb,
+  );
+  if (unDelta) {
+    g.unemployment = -unDelta.delta;
     z.unemployment = g.unemployment / steps.unemployment;
     present.push('unemployment');
+    changeSources.unemployment = unDelta.citation === 'worldbank' ? 'Weltbank SL.UEM.TOTL.ZS' : 'Destatis ILO';
   }
 
-  const le = data.lifeExpectancy?.[year];
-  const lePrev = data.lifeExpectancy?.[year - 1];
-  const leSrc = data.lifeExpectancySources?.[year];
-  const lePrevSrc = data.lifeExpectancySources?.[year - 1];
-  if (typeof le === 'number' && typeof lePrev === 'number' && leSrc && lePrevSrc && leSrc === lePrevSrc) {
-    g.lifeExpectancy = le - lePrev;
+  const leDelta = levelYearDelta(
+    year,
+    data.lifeExpectancy,
+    data.lifeExpectancySources,
+    data.lifeExpectancyWb,
+  );
+  if (leDelta) {
+    g.lifeExpectancy = leDelta.delta;
     z.lifeExpectancy = g.lifeExpectancy / steps.lifeExpectancy;
     present.push('lifeExpectancy');
+    changeSources.lifeExpectancy = leDelta.citation === 'worldbank' ? 'Weltbank SP.DYN.LE00.IN' : 'Destatis Periodensterbetafeln';
   }
 
   const auf = data.livingAufschlagPp?.[year];
@@ -134,13 +158,13 @@ export function indicatorContributions(year, data, steps) {
     present.push('livingCost');
   }
 
-  return { g, z, present };
+  return { g, z, present, changeSources };
 }
 
 export function yearScore(year, data, cfg) {
   const steps = cfg.leistungsindex.steps;
   const minN = cfg.leistungsindex.minIndicators ?? 4;
-  const { g, z, present } = indicatorContributions(year, data, steps);
+  const { g, z, present, changeSources } = indicatorContributions(year, data, steps);
   const n = present.length;
   if (n < minN) {
     return {
@@ -151,6 +175,7 @@ export function yearScore(year, data, cfg) {
       n,
       g,
       z,
+      changeSources,
       flags: [...(data.educationFlags?.[year] ? [data.educationFlags[year]] : [])],
     };
   }
@@ -165,6 +190,7 @@ export function yearScore(year, data, cfg) {
     n,
     g,
     z,
+    changeSources,
     flags: [...(data.educationFlags?.[year] ? [data.educationFlags[year]] : []), ...(n < 6 ? ['partial-data'] : [])],
   };
 }

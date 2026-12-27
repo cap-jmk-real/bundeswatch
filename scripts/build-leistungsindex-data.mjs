@@ -87,8 +87,10 @@ export function buildCountryIndicatorData({
     gdpPct,
     unemploymentPct,
     unemploymentSources,
+    unemploymentWb: { ...wb['SL.UEM.TOTL.ZS'] },
     lifeExpectancy,
     lifeExpectancySources,
+    lifeExpectancyWb: { ...wb['SP.DYN.LE00.IN'] },
     livingAufschlagPp,
     educationPerYear,
     educationFlags,
@@ -139,6 +141,11 @@ export function buildAllLeistungsindex({ cfg, kaufkraftRaw, cnNbs, lastYear }) {
       lastYear,
     });
     const indexSeries = buildIndexSeries(data, cfg, cfg.leistungsindex.baseYear, lastYear);
+    data.changeSourcesByYear = Object.fromEntries(
+      Object.entries(indexSeries.series)
+        .filter(([, r]) => r.changeSources && Object.keys(r.changeSources).length)
+        .map(([y, r]) => [y, r.changeSources]),
+    );
     out[key] = { data, indexSeries, kaufkraftLastYear: kk[key].lastYear };
   }
   return { countries: out, pisa, deOverrides };

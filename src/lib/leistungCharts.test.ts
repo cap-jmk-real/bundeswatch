@@ -40,7 +40,7 @@ describe('Bausteine des Leistungsgehalts', () => {
     }
   });
 
-  it('Gesetze, Steuern und Beitrag sind in allen Ländern gleich, Basis folgt der Reallohn-Regel des Landes, Wohlstand und Langzeitprämie ändern sich', () => {
+  it('Gesetze, Steuern und Beitrag sind in allen Ländern gleich, Basis folgt dem Jahresscore des Landes, Wohlstand und Langzeitprämie ändern sich', () => {
     const l = merz.leistung!;
     const de = salaryComponents(l, meta, 'main')!;
     const cn = salaryComponents(l, meta, 'CN')!;

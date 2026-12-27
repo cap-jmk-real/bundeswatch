@@ -19,11 +19,20 @@ export function FormulaBlock({ meta, member, name }: { meta: LeistungMeta; membe
   const year = l?.realWageRule?.year ?? '';
   const rows = l
     ? ([
-        ['DE', 'Deutschland', l.baseMonthly, l.wealthBonus, l.deferredMatured, l.totalMonthly, l.realWageRule?.status, l.realWageRule?.score],
-        ['USA', 'USA', l.comparison.USA?.baseMonthly, l.comparison.USA?.wealthBonus, l.comparison.USA?.deferredMatured, l.comparison.USA?.totalMonthly, l.comparison.USA?.realWageRule?.status, l.comparison.USA?.realWageRule?.score],
-        ['CN', 'China', l.comparison.CN?.baseMonthly, l.comparison.CN?.wealthBonus, l.comparison.CN?.deferredMatured, l.comparison.CN?.totalMonthly, l.comparison.CN?.realWageRule?.status, l.comparison.CN?.realWageRule?.score],
+        ['DE', 'Deutschland', l.realWageRule, l.baseMonthly, l.wealthBonus, l.deferredMatured, l.totalMonthly],
+        ['USA', 'USA', l.comparison.USA?.realWageRule, l.comparison.USA?.baseMonthly, l.comparison.USA?.wealthBonus, l.comparison.USA?.deferredMatured, l.comparison.USA?.totalMonthly],
+        ['CN', 'China', l.comparison.CN?.realWageRule, l.comparison.CN?.baseMonthly, l.comparison.CN?.wealthBonus, l.comparison.CN?.deferredMatured, l.comparison.CN?.totalMonthly],
       ] as const)
     : [];
+  const basisLines =
+    l &&
+    rows
+      .map(([key, label, rule]) => {
+        if (!rule?.scoreYearGap || !rule.basisScoreYear) return null;
+        return `${label}: Basis Stichtag ${year} nach Jahresscore ${rule.basisScoreYear}`;
+      })
+      .filter(Boolean);
+
   return (
     <div className="formula-block" data-testid="formula-block">
       <div className="formula" role="math" aria-label="Formel des Leistungsgehalts">
@@ -31,62 +40,72 @@ export function FormulaBlock({ meta, member, name }: { meta: LeistungMeta; membe
         <div>Basis(Land, Jahr) = E(Jahr), wenn S(Jahr) &gt; 0, sonst B</div>
         <div>I(Jahr) = I(Jahr−1) × (1 + S(Jahr) ÷ 100), Start I = 100 in {meta.leistungsindex?.baseYear ?? 2013}</div>
         <div>
-          Leistungsgehalt(Land) = Basis + {keep.toLocaleString('de-DE')} × (L + T + C) + W(Land) + D(Land)
+          Leistungsgehalt(Land) = Basis + {keep.toLocaleString('de-DE')} × (L + T + C) + W(Land) + Langzeitprämie D(Land)
         </div>
         <div>L = B × {meta.weights.outcomeLaws.toLocaleString('de-DE')} × Gesetzesfaktor</div>
         <div>T = B × {meta.weights.outcomeTaxes.toLocaleString('de-DE')} × Steuerbilanz</div>
         <div>C = B × {meta.weights.contribution.toLocaleString('de-DE')} × Beitragsanteil</div>
         <div>W(Land) = B × {meta.wealthParticipation.toLocaleString('de-DE')} × (I(letztes Jahr) ÷ I(Eintrittsjahr) − 1)</div>
         <div>
-          D(Land) = Σ je Ereignis: {d.toLocaleString('de-DE')} × Anteil an L, T oder C × Reife × I(letztes Jahr) ÷ I(Ereignisjahr)
+          Langzeitprämie D(Land) = Σ je Ereignis: {d.toLocaleString('de-DE')} × Anteil an L, T oder C × Reife × I(letztes Jahr) ÷ I(Ereignisjahr)
         </div>
         <div>Leistungsrente: je Mandatsjahr 2,5 % vom Kern des Jahres, fortgeschrieben mit I(letztes Jahr) ÷ I(Erwerbsjahr), höchstens 65 %</div>
       </div>
       {name && l?.realWageRule && (
         <p className="muted">
-          {l.realWageRule.scoreYearGap && l.realWageRule.basisScoreYear
-            ? `Basis Stichtag ${year} nach Jahresscore ${l.realWageRule.basisScoreYear}`
+          {basisLines && basisLines.length > 0
+            ? basisLines.join(' ')
             : typeof l.realWageRule.score === 'number'
               ? `Jahresscore Deutschland ${year}: ${l.realWageRule.score.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' })}`
               : null}
         </p>
       )}
       {l && (
-        <div className="table-wrap">
-          <table className="data-table compact" data-testid="formula-values">
-            <thead>
-              <tr>
-                <th scope="col">Land</th>
-                <th scope="col">Score {year}</th>
-                <th scope="col" className="num">Basis</th>
-                <th scope="col" className="num">{keep.toLocaleString('de-DE')} × (L + T + C)</th>
-                <th scope="col" className="num">W</th>
-                <th scope="col" className="num">D</th>
-                <th scope="col" className="num">Leistungsgehalt</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(([k, label, base, wbonus, dfr, total, status, score]) => {
-                if (base == null || total == null) return null;
-                const bonus = keep * (l.bonusLaws + l.bonusTaxes + l.bonusContribution);
-                return (
-                  <tr key={k}>
-                    <td>{label}</td>
-                    <td>
-                      {status ? STATUS_SHORT[status] ?? status : ''}
-                      {typeof score === 'number' ? ` (${score.toLocaleString('de-DE', { minimumFractionDigits: 2, signDisplay: 'exceptZero' })})` : ''}
-                    </td>
-                    <td className="num">{formatEur(base)}</td>
-                    <td className="num">{formatEur(bonus)}</td>
-                    <td className="num">{wbonus == null ? '' : formatEur(wbonus)}</td>
-                    <td className="num">{dfr == null ? '' : formatEur(dfr)}</td>
-                    <td className="num"><strong>{formatEur(total)}</strong></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <table className="data-table compact formula-values-table" data-testid="formula-values">
+          <thead>
+            <tr>
+              <th scope="col">Land</th>
+              <th scope="col">Score {year}</th>
+              <th scope="col" className="num">Basis</th>
+              <th scope="col" className="num">{keep.toLocaleString('de-DE')} × (L + T + C)</th>
+              <th scope="col" className="num">W</th>
+              <th scope="col" className="num">Langzeitprämie D</th>
+              <th scope="col" className="num">Leistungsgehalt</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([k, label, rule, base, wbonus, dfr, total]) => {
+              if (base == null || total == null) return null;
+              const bonus = keep * (l.bonusLaws + l.bonusTaxes + l.bonusContribution);
+              const score = rule?.score;
+              const status = rule?.status;
+              return (
+                <tr key={k}>
+                  <td data-label="Land">{label}</td>
+                  <td data-label={`Score ${year}`}>
+                    {status ? STATUS_SHORT[status] ?? status : ''}
+                    {typeof score === 'number' ? ` (${score.toLocaleString('de-DE', { minimumFractionDigits: 2, signDisplay: 'exceptZero' })})` : ''}
+                  </td>
+                  <td className="num" data-label="Basis">
+                    {formatEur(base)}
+                  </td>
+                  <td className="num" data-label={`${keep.toLocaleString('de-DE')} × (L + T + C)`}>
+                    {formatEur(bonus)}
+                  </td>
+                  <td className="num" data-label="W">
+                    {wbonus == null ? '' : formatEur(wbonus)}
+                  </td>
+                  <td className="num" data-label="Langzeitprämie D">
+                    {dfr == null ? '' : formatEur(dfr)}
+                  </td>
+                  <td className="num" data-label="Leistungsgehalt">
+                    <strong>{formatEur(total)}</strong>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       )}
     </div>
   );

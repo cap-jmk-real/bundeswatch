@@ -190,22 +190,15 @@ Bekannte Lücken:
 - Ob ein angenommener Änderungsantrag ein Gesetz tatsächlich geprägt hat, weist das DIP nicht zuverlässig aus. Gezählt wird nur der Vorgangsstatus.
 - Fraktionsübergreifende Gruppenanträge werden nicht als Opposition gewertet, wenn eine Regierungsfraktion beteiligt ist.
 
-## Wohlstand der Bürger: gefühlter Reallohn
+## Wohlstand der Bürger: Leistungsindex I
 
-Der Wohlstandsanteil folgt dem Reallohn nach Alltagspreisen. Die ganze Rechnung mit Quellen, Lücken und Grenzen steht in [KAUFKRAFT-METHODIK.md](KAUFKRAFT-METHODIK.md). Kurz:
+Der Wohlstandsbonus W und die Fortschreibung von Langzeitprämie und Leistungsrente nutzen den Leistungsindex I je Land. I startet 2013 bei 100 und folgt dem Jahresscore S: `I(t) = I(t−1) × (1 + S(t) ÷ 100)`. `W = B × 1,0 × (I(letztes Jahr) ÷ I(Eintrittsjahr) − 1)`. Das Eintrittsjahr kommt aus den Mandatsdaten (`start_date` oder Beginn der Wahlperiode). Liegt der Einzug vor 2013, wird auf 2013 gesetzt.
 
-- Reihe je Land: Durchschnittslohn geteilt durch einen Alltagspreisindex aus Lebensmitteln, Wohnen samt Energie und Verkehr, Basisjahr 2013 gleich 100, bis 2024 (letztes Jahr für alle drei Länder).
-- Der amtliche Reallohn (Lohn geteilt durch den Gesamtindex) wird daneben gezeigt, damit die Lücke zwischen amtlicher und gefühlter Inflation sichtbar ist.
-- Deutschland und USA: OECD (Löhne, Preise), ILOSTAT (Gewichte), Weltbank (Kaufkraftparität). China: Statistisches Jahrbuch des Nationalen Statistikamts, von Hand übernommen in `data/manual/cn-nbs.json`.
-- Für die Hauptzahl und die Vergleichsspalte Deutschland gilt dieselbe Reihe. Einen Reihenwechsel gibt es nicht mehr.
-
-Der Zuwachs läuft vom Jahr des ersten Einzugs in den Bundestag bis 2024. Das Eintrittsjahr kommt aus den Mandatsdaten von abgeordnetenwatch (`start_date` oder Beginn der Wahlperiode). Liegt der Einzug vor 2013, wird auf 2013 gesetzt und auf der Seite vermerkt.
-
-`W = B × Beteiligungsquote × Zuwachs`. Die Quote ist 1,0: Steigt der gefühlte Reallohn um 5 %, steigt die Basis um 5 %, sinkt er, sinkt die Basis. Alle Mitglieder mit gleichem Eintrittsjahr bekommen denselben Wert. Das ist ein gemeinsamer Ergebnisfaktor, der mit der Amtsdauer wächst und keine persönliche Leistung.
+Für den Indikator Lebenshaltungskosten und die Kaufkraft-Grafik dient weiterhin ein Alltagspreisindex, siehe [KAUFKRAFT-METHODIK.md](KAUFKRAFT-METHODIK.md). Wechselt die Quelle zwischen Destatis und Weltbank, wird die Jahresveränderung bei Arbeitslosigkeit oder Lebenserwartung innerhalb einer durchgängigen Reihe gerechnet (z. B. Weltbank 2023 bis 2024 für Deutschland).
 
 ## Vergleich: USA und China
 
-Neben jedem Leistungsgehalt steht, was dasselbe Mitglied bekäme, wenn es dasselbe in den USA oder in China getan hätte. Basis B und die Teile L, T und C bleiben gleich. Nur der Wohlstandsanteil W und die Fortschreibung von Langzeitprämie und Rente nutzen den gefühlten Reallohn des jeweiligen Landes seit dem Eintrittsjahr des Mitglieds. Die Länderkennungen und Einstellungen stehen in `config/leistungsgehalt.json` unter `kaufkraft`. Die Vergleichsspalten bleiben ein Gedankenspiel und sagen nichts über die Politik der Länder aus.
+Neben jedem Leistungsgehalt steht, was dasselbe Mitglied bekäme, wenn es dasselbe in den USA oder in China getan hätte. Basis B und die Teile L, T und C bleiben gleich. Jahresscore, Index I, Wohlstandsanteil W und die Fortschreibung von Langzeitprämie und Rente nutzen die Daten des jeweiligen Landes. Die Länderkennungen und Einstellungen stehen in `config/leistungsgehalt.json` unter `kaufkraft`. Die Vergleichsspalten bleiben ein Gedankenspiel und sagen nichts über die Politik der Länder aus.
 
 ## Langfristige Belohnung (Langzeitprämie)
 

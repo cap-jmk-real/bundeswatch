@@ -188,7 +188,7 @@ export function MemberCharts({ member, meta, detail }: MemberProps) {
         <Disclosure label="Verlauf über die Jahre" wide>
           <Frame
             title="Leistungsgehalt über die Jahre neben der echten Entschädigung"
-            note="Monatsbeträge je Kalenderjahr, nur Jahre im Amt. Gerechnet mit dem Kern des jeweiligen Jahres, der Basis nach der Reallohn-Regel (volle Entschädigung in Jahren mit steigenden Reallöhnen, sonst Mindestlohn) und dem Bürgereinkommen bis zu diesem Jahr. Jedes Jahr wird das Leistungsgehalt rückblickend zum Jahresende berechnet, die Langzeitprämie ist der bis dahin gereifte Teil. Die Linie ist die echte Entschädigung nominal im Jahresdurchschnitt, sie fehlt vor 2001."
+            note="Monatsbeträge je Kalenderjahr, nur Jahre im Amt. Basis nach Jahresscore (volle Entschädigung wenn S über 0, sonst Mindestlohn), Wohlstand und Langzeitprämie nach Leistungsindex I bis zu diesem Jahr. Die Linie ist die echte Entschädigung nominal im Jahresdurchschnitt, sie fehlt vor 2001."
             height={narrow ? 320 : 360}
             legend={[...componentLegend.slice(0, 5), { key: 'deferred', label: 'Langzeitprämie (gereift)', color: COMPONENT_COLORS.deferred }, { key: 'official', label: 'Echte Entschädigung (Linie)', color: OFFICIAL }]}
           >
@@ -265,7 +265,7 @@ export function OverviewCharts({ meta, members }: { meta: LeistungMeta; members:
         <Disclosure label="Ländervergleich je Fraktion als Diagramm" wide>
         <Frame
           title="Deutschland, USA und China je Fraktion"
-          note={`Mittleres Leistungsgehalt gesamt je Fraktion mit dem Wohlstand des jeweiligen Landes (gefühlter Reallohn für alle drei). Die senkrechte Linie ist die echte Entschädigung (${formatEur(official)}).`}
+          note={`Mittleres Leistungsgehalt gesamt je Fraktion mit dem Leistungsindex I des jeweiligen Landes. Die senkrechte Linie ist die echte Entschädigung (${formatEur(official)}).`}
           height={h + 60}
           legend={[
             { key: 'DE', label: 'Deutschland', color: '#6b7280' },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildAllLeistungsindex } from './build-leistungsindex-data.mjs';
-import { basisRuleForYear, yearScore } from './leistungsindex-lib.mjs';
+import { basisRuleForYear, yearScore, levelYearDelta } from './leistungsindex-lib.mjs';
 import { computeLeistung } from './leistung-lib.mjs';
 
 const cfg = JSON.parse(fs.readFileSync('config/leistungsgehalt.json', 'utf8'));
@@ -78,5 +78,37 @@ describe('China Bildung', () => {
   it('kein Bildungsbeitrag vor 2018', () => {
     expect(pack.countries.CN.data.educationPerYear[2017]).toBeUndefined();
     expect(pack.countries.CN.data.educationPerYear[2019]).toBeDefined();
+  });
+});
+
+describe('Deutschland 2024 Quellen-Fallback', () => {
+  it('Arbeitslosigkeit und Lebenserwartung über Weltbank 2023 bis 2024', () => {
+    const data = pack.countries.DE.data;
+    const wbU = data.unemploymentWb;
+    const wbL = data.lifeExpectancyWb;
+    expect(wbU[2024]).toBeCloseTo(3.4, 1);
+    expect(wbL[2024]).toBeCloseTo(80.793, 2);
+    const u = levelYearDelta(2024, data.unemploymentPct, data.unemploymentSources, data.unemploymentWb);
+    const le = levelYearDelta(2024, data.lifeExpectancy, data.lifeExpectancySources, data.lifeExpectancyWb);
+    expect(u?.citation).toBe('worldbank');
+    expect(le?.citation).toBe('worldbank');
+    const ys = yearScore(2024, data, cfg);
+    expect(ys.present).toContain('unemployment');
+    expect(ys.present).toContain('lifeExpectancy');
+    expect(ys.changeSources.unemployment).toBe('Weltbank SL.UEM.TOTL.ZS');
+    expect(ys.changeSources.lifeExpectancy).toBe('Weltbank SP.DYN.LE00.IN');
+  });
+  it('2025 Arbeitslosigkeit und Lebenserwartung nur Destatis zu Destatis', () => {
+    const data = pack.countries.DE.data;
+    const ys = yearScore(2025, data, cfg);
+    expect(ys.changeSources.unemployment).toBe('Destatis ILO');
+    expect(ys.changeSources.lifeExpectancy).toBe('Destatis Periodensterbetafeln');
+  });
+});
+
+describe('USA Basis-Stichtag 2026', () => {
+  it('folgt Jahresscore 2024 wegen Lücke 2025', () => {
+    const rule = basisRuleForYear(2026, pack.countries.USA.indexSeries, officialByYear, B, cfg);
+    expect(rule.basisScoreYear).toBe(2024);
   });
 });

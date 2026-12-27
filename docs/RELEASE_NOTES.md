@@ -12,12 +12,22 @@ Die Basis des Leistungsgehalts folgt jetzt einem Jahresscore aus sechs gleich ge
 
 Performance pay is now based on a yearly score from six equally weighted indicators: real wages, real GDP growth, PISA education, ILO unemployment, life expectancy, and everyday cost-of-living markup. If the score is above zero, the full salary plus bonuses applies, otherwise the minimum wage. The wealth bonus, long-term premium and pension use performance index I from 2013. The USA and China use their own data series. China education covers only Beijing, Shanghai, Jiangsu and Zhejiang from 2018 onward. When a year has no valid score, the displayed base follows the most recent year with a valid score. The formula and indicator table appear in the methodology and on each member page.
 
+## Ländervergleich mit eigener Reallohn-Regel und sichtbare Formel (15.12.2026), Status: in PR #13 enthalten, noch nicht live
+
+**Deutsch**
+
+Der Vergleich mit den USA und China nutzt je Land eigene Daten für alle sechs Indikatoren und den Jahresscore. Die sichtbare Formel mit eingesetzten Werten steht auf jeder Mitgliedsseite und in der Methodik. Die frühere alleinige Reallohn-Regel je Land ist damit überholt, sobald der Leistungsindex live ist.
+
+**English**
+
+The USA and China comparison now uses each country's own data for all six indicators and the yearly score. The visible formula with substituted values appears on each member page and in the methodology. The earlier real-wage-only country rule is superseded when the performance index goes live.
+
 ## Reallohn-Regel im Leistungsgehalt (15.12.2026), Status: live bis 26.12.2026, ersetzt durch Leistungsindex
 
 **Deutsch**
 
-Von Dezember 2025 bis zur Einführung des sechs-Indikatoren-Modells galt die Reallohn-Regel: steigende Reallöhne bedeuteten volle Entschädigung, sonst Mindestlohn. Sie wird durch den Jahresscore ersetzt.
+Vom 15.12.2026 bis zur Einführung des sechs-Indikatoren-Modells am 27.12.2026 galt die Reallohn-Regel: steigende Reallöhne bedeuteten volle Entschädigung, sonst Mindestlohn. Sie wird durch den Jahresscore ersetzt.
 
 **English**
 
-From December 2025 until the six-indicator model, the real wage rule applied: rising real wages meant full salary, otherwise minimum wage. It is superseded by the yearly score.
+From 15 December 2026 until the six-indicator model on 27 December 2026, the real wage rule applied: rising real wages meant full salary, otherwise minimum wage. It is superseded by the yearly score.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { computeLeistung, realWageRuleForYear } from './leistung-lib.mjs';
 import { buildAllLeistungsindex, toIndexIncomeSeries } from './build-leistungsindex-data.mjs';
-import { basisRuleForYear } from './leistungsindex-lib.mjs';
+import { basisRuleForYear, yearScore } from './leistungsindex-lib.mjs';
 
 const cfg = JSON.parse(fs.readFileSync('config/leistungsgehalt.json', 'utf8'));
 cfg.contribution.referencePoints = 10;
@@ -90,20 +90,24 @@ describe('Leistungsindex im Leistungsgehalt', () => {
     expect(basisRuleForYear(2026, idxPack.countries.DE.indexSeries, officialByYear, B, cfg).full).toBe(true);
     expect(r.realWageRule.basisScoreYear).toBe(2025);
   });
-  it('Zeitreihe: 2022 Mindestlohn, 2023 und 2024 volle Entschädigung', () => {
+  it('Zeitreihe: 2022 und 2024 Mindestlohn, 2023 volle Entschädigung', () => {
     const t = Object.fromEntries(run().timeline.map((x) => [x.year, x]));
     expect(t[2022].base).toBeCloseTo(run().mindestlohnMonthly, 8);
     expect(t[2022].realWage.status).toBe('no-rise');
     expect(t[2023].base).toBe(10458.6);
-    expect(t[2024].base).toBe(10911.19);
+    expect(t[2024].base).toBeCloseTo(run().mindestlohnMonthly, 8);
+    expect(t[2024].realWage.status).toBe('no-rise');
     for (const x of Object.values(t)) {
       if (x.base == null) continue;
       expect(x.base + x.laws + x.taxes + x.contribution + x.wealth + x.deferred).toBeCloseTo(x.totals.main, 6);
     }
   });
-  it('2024: positiver Score, volle Entschädigung im Kern der Rente', () => {
+  it('2024: alle sechs Indikatoren mit Weltbank-Fallback, Score unter 0', () => {
     const row = run().pension.rows.find((r) => r.year === 2024);
-    expect(row.core).toBeGreaterThan(run().mindestlohnMonthly);
-    expect(basisRuleForYear(2024, idxPack.countries.DE.indexSeries, officialByYear, B, cfg).full).toBe(true);
+    expect(row.core).toBeGreaterThan(run().mindestlohnMonthly * 0.99);
+    expect(basisRuleForYear(2024, idxPack.countries.DE.indexSeries, officialByYear, B, cfg).full).toBe(false);
+    const ys = yearScore(2024, idxPack.countries.DE.data, cfg);
+    expect(ys.present.length).toBe(6);
+    expect(ys.changeSources.unemployment).toBe('Weltbank SL.UEM.TOTL.ZS');
   });
 });
