@@ -27,7 +27,7 @@ export function FormulaBlock({ meta, member, name }: { meta: LeistungMeta; membe
   const basisLines =
     l &&
     rows
-      .map(([key, label, rule]) => {
+      .map(([_key, label, rule]) => {
         if (!rule?.scoreYearGap || !rule.basisScoreYear) return null;
         return `${label}: Basis Stichtag ${year} nach Jahresscore ${rule.basisScoreYear}`;
       })
