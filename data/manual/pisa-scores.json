@@ -1,0 +1,62 @@
+{
+  "title": "PISA: mittlere Punktzahl aus Mathematik, Lesen und Naturwissenschaften",
+  "note": "Erhebungsjahre mit amtlichen Punktzahlen. Die jährliche Veränderung wird gleichmäßig auf die Jahre zwischen zwei Erhebungen verteilt. Nach der letzten Erhebung bleibt der Bildungsbeitrag 0, bis die nächste veröffentlicht wird.",
+  "countries": {
+    "DE": {
+      "label": "Deutschland",
+      "assessments": {
+        "2000": { "math": 529, "reading": 484, "science": 487, "source": "OECD PISA 2000, Destatis" },
+        "2003": { "math": 503, "reading": 507, "science": 484, "source": "OECD PISA 2003" },
+        "2006": { "math": 504, "reading": 495, "science": 516, "source": "OECD PISA 2006" },
+        "2009": { "math": 513, "reading": 501, "science": 520, "source": "OECD PISA 2009" },
+        "2012": { "math": 514, "reading": 508, "science": 524, "source": "OECD PISA 2012" },
+        "2015": { "math": 506, "reading": 509, "science": 509, "source": "OECD PISA 2015" },
+        "2018": { "math": 500, "reading": 498, "science": 503, "source": "Destatis PISA 2018" },
+        "2022": { "math": 475, "reading": 480, "science": 492, "source": "Nationales PISA-Zentrum TUM, PISA 2022" },
+        "2025": { "math": 486, "reading": 465, "science": 464, "source": "Destatis PISA 2025" }
+      },
+      "sources": [
+        {
+          "title": "Destatis, PISA 2025",
+          "url": "https://www.destatis.de/DE/Themen/Laender-Regionen/Internationales/Thema/bevoelkerung-arbeit-soziales/bildung/PISA2025.html"
+        }
+      ]
+    },
+    "USA": {
+      "label": "USA",
+      "assessments": {
+        "2000": { "math": 493, "reading": 504, "science": 499, "source": "OECD PISA 2000" },
+        "2003": { "math": 483, "reading": 495, "science": 491, "source": "OECD PISA 2003" },
+        "2006": { "math": 474, "reading": 500, "science": 489, "source": "OECD PISA 2006" },
+        "2009": { "math": 487, "reading": 500, "science": 502, "source": "OECD PISA 2009" },
+        "2012": { "math": 481, "reading": 498, "science": 497, "source": "OECD PISA 2012" },
+        "2015": { "math": 470, "reading": 497, "science": 496, "source": "OECD PISA 2015" },
+        "2018": { "math": 478, "reading": 505, "science": 502, "source": "OECD PISA 2018" },
+        "2022": { "math": 465, "reading": 504, "science": 499, "source": "OECD PISA 2022" }
+      },
+      "sources": [
+        {
+          "title": "OECD PISA",
+          "url": "https://www.oecd.org/pisa/"
+        }
+      ]
+    },
+    "CN": {
+      "label": "China (Peking, Shanghai, Jiangsu, Zhejiang)",
+      "regionNote": "PISA berichtet nur für die vier Regionen Peking, Shanghai, Jiangsu und Zhejiang, nicht für das gesamte Land.",
+      "assessments": {
+        "2009": { "math": 600, "reading": 554, "science": 575, "source": "OECD PISA 2009" },
+        "2012": { "math": 613, "reading": 570, "science": 580, "source": "OECD PISA 2012" },
+        "2015": { "math": 531, "reading": 494, "science": 518, "source": "OECD PISA 2015" },
+        "2018": { "math": 591, "reading": 550, "science": 590, "source": "OECD PISA 2018" },
+        "2022": { "math": 591, "reading": 561, "science": 582, "source": "OECD PISA 2022" }
+      },
+      "sources": [
+        {
+          "title": "OECD PISA",
+          "url": "https://www.oecd.org/pisa/"
+        }
+      ]
+    }
+  }
+}

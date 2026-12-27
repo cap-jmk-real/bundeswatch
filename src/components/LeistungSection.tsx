@@ -103,12 +103,12 @@ export function LeistungSection({ member, meta, periodId }: Props) {
           <tbody>
             <tr>
               <td>
-                {l.realWageRule?.full ? 'Basis: volle Abgeordnetenentschädigung' : 'Basis Mindestlohn'}
+                {l.realWageRule?.full ? 'Basis: volle Entschädigung (Score über 0)' : 'Basis Mindestlohn'}
                 {l.realWageRule?.full && (
                   <details className="cell-more">
                     <summary><span className="cell-more-ico" aria-hidden="true" />Rechnung</summary>
                     <p>
-                      Reallohn-Regel: In Jahren mit steigenden Reallöhnen ist die Basis die echte Entschädigung des Jahres
+                      Jahresscore: Liegt der Score über 0, ist die Basis die echte Entschädigung des Jahres
                       im Jahresdurchschnitt{l.realWageRule.provisional ? ', vorläufig (Q1 bis Q3 2026, Destatis)' : ''}.
                     </p>
                   </details>
@@ -276,7 +276,7 @@ export function LeistungSection({ member, meta, periodId }: Props) {
       </Disclosure>
 
       {detail && (
-        <Disclosure wide label="Reallohn-Regel Jahr für Jahr">
+        <Disclosure wide label="Jahresscore und Basis Jahr für Jahr">
           <p>
             In jedem Jahr, in dem die Reallöhne der Bürger steigen (Destatis-Reallohnindex über 0 %), ist die Basis die
             volle Abgeordnetenentschädigung dieses Jahres, dazu kommen die Boni. In Jahren ohne Reallohnsteigerung gilt das
@@ -363,7 +363,7 @@ export function LeistungSection({ member, meta, periodId }: Props) {
       </div>
       <Disclosure label="Wie gerechnet?">
         <p>
-        Gleiche Gesetzes-, Steuer- und Beitragsanteile. Die Basis folgt der Reallohn-Regel des jeweiligen Landes:
+        Gleiche Gesetzes-, Steuer- und Beitragsanteile. Die Basis folgt dem Jahresscore des jeweiligen Landes:
         USA mit dem realen Stundenverdienst des BLS, China mit der realen Lohnentwicklung nach NBS. Dazu kommen der
         Wohlstandsanteil und die
         Fortschreibung der Langzeitprämie und der Rente folgen dem gefühlten Reallohn des jeweiligen Landes,

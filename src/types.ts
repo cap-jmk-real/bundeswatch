@@ -122,6 +122,25 @@ export type LeistungMeta = {
     lastYear: number;
     lastIndex: number;
   };
+  leistungsindex?: {
+    baseYear: number;
+    minIndicators: number;
+    steps: Record<string, number>;
+    note: string;
+    indicators: { key: string; label: string; weight: string; step: number }[];
+    countries: Record<
+      string,
+      {
+        label: string;
+        regionNote?: string | null;
+        lastYear: number;
+        lastScore: number | null;
+        lastIndex: number | null;
+        years: Record<string, { score: number | null; status: string; n: number; value: number }>;
+      }
+    >;
+    pisa: { title: string; note: string };
+  };
   kaufkraft: Kaufkraft;
   officialHistory: { note: string; sources: { title: string; url: string }[] } | null;
   realWage?: {

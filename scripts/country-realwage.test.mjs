@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { computeLeistung, realWageRuleForYear } from './leistung-lib.mjs';
+import { computeLeistung } from './leistung-lib.mjs';
+import { buildAllLeistungsindex, toIndexIncomeSeries } from './build-leistungsindex-data.mjs';
+import { basisRuleForYear } from './leistungsindex-lib.mjs';
 
 const cfg = JSON.parse(fs.readFileSync('config/leistungsgehalt.json', 'utf8'));
 cfg.contribution.referencePoints = 10;
@@ -8,9 +10,13 @@ const DE = JSON.parse(fs.readFileSync('data/manual/destatis-reallohn.json', 'utf
 const USA = JSON.parse(fs.readFileSync('data/manual/us-bls-reallohn.json', 'utf8'));
 const CN = JSON.parse(fs.readFileSync('data/manual/cn-nbs-reallohn.json', 'utf8'));
 const byCountry = { DE, USA, CN };
-
-const yrs = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
-const income = { firstYear: 2017, lastYear: 2024, series: Object.fromEntries(yrs.map((y) => [y, { value: 100 }])) };
+const raw = JSON.parse(fs.readFileSync('data/raw/kaufkraft/kaufkraft-raw.json', 'utf8'));
+const cnNbs = JSON.parse(fs.readFileSync('data/manual/cn-nbs.json', 'utf8'));
+const idxPack = buildAllLeistungsindex({ cfg, kaufkraftRaw: raw, cnNbs, lastYear: 2026 });
+const indexByCountry = Object.fromEntries(
+  Object.entries(idxPack.countries).map(([k, v]) => [k, { indexSeries: v.indexSeries, data: v.data }]),
+);
+const income = toIndexIncomeSeries(idxPack.countries.DE.indexSeries);
 const legislature = new Map([[1, { start: '2017-01-01', end: '2026-12-31' }]]);
 const mandates = [{ parliament_period: { id: 1 }, start_date: '2017-10-24', end_date: null }];
 const events = [];
@@ -24,10 +30,16 @@ const run = (extra = {}) =>
     legislatureMeta: legislature,
     asOf: new Date('2026-12-14T00:00:00Z'),
     cfg,
-    series: { DE: income, DE_cmp: income, USA_cmp: income, CN_cmp: income },
+    series: {
+      DE: income,
+      DE_cmp: income,
+      USA_cmp: toIndexIncomeSeries(idxPack.countries.USA.indexSeries),
+      CN_cmp: toIndexIncomeSeries(idxPack.countries.CN.indexSeries),
+    },
     officialByYear,
     realWage: DE,
     realWageByCountry: byCountry,
+    indexByCountry,
     ...extra,
   });
 
@@ -47,44 +59,35 @@ describe('Reallohn-Regel je Land: Daten', () => {
     expect(CN.years['2026']).toBeUndefined();
     for (const v of Object.values(CN.years)) expect(v.realPct).toBeGreaterThan(0);
   });
-  it('Regel je Land: USA 2026 vorläufig ohne Steigerung, China 2026 Lücke, Deutschland 2026 volle Entschädigung', () => {
-    const B = 2409.3333333;
-    expect(realWageRuleForYear(2026, USA, officialByYear, B).status).toBe('no-rise');
-    expect(realWageRuleForYear(2026, CN, officialByYear, B).status).toBe('gap-data');
-    expect(realWageRuleForYear(2026, DE, officialByYear, B).base).toBe(11833.47);
-    expect(realWageRuleForYear(2025, USA, officialByYear, B).status).toBe('gap-data');
+  it('China PISA nur vier Regionen', () => {
+    expect(idxPack.pisa.countries.CN.regionNote).toMatch(/Peking/);
   });
 });
 
-describe('Reallohn-Regel je Land: Rechnung', () => {
-  it('Vergleich 2026: USA und China mit Mindestlohn-Basis, Deutschland mit voller Entschädigung', () => {
+describe('Leistungsindex je Land: Rechnung', () => {
+  it('Vergleich Stichtag 2026: eigene Index-Reihen je Land', () => {
     const r = run();
-    expect(r.comparison.DE.baseMonthly).toBe(11833.47);
-    expect(r.comparison.USA.baseMonthly).toBeCloseTo(r.mindestlohnMonthly, 8);
-    expect(r.comparison.CN.baseMonthly).toBeCloseTo(r.mindestlohnMonthly, 8);
-    expect(r.baseMonthly).toBe(11833.47);
+    const B = r.mindestlohnMonthly;
+    const usaRule = basisRuleForYear(2026, idxPack.countries.USA.indexSeries, officialByYear, B, cfg);
+    expect(r.comparison.USA.baseMonthly).toBe(usaRule.base);
+    expect(r.comparison.CN.wealthBonus).not.toBe(r.comparison.USA.wealthBonus);
   });
-  it('Zeitreihe: 2022 USA Mindestlohn, China volle Entschädigung, 2020 USA volle Entschädigung', () => {
+  it('Zeitreihe 2020: USA Mindestlohn, China volle Entschädigung', () => {
     const t = Object.fromEntries(run().timeline.map((x) => [x.year, x]));
-    expect(t[2022].countries.USA.status).toBe('no-rise');
-    expect(t[2022].countries.USA.base).toBeCloseTo(run().mindestlohnMonthly, 8);
-    expect(t[2022].countries.CN.status).toBe('rise');
-    expect(t[2022].countries.CN.base).toBe(10169.37);
-    expect(t[2020].countries.USA.status).toBe('rise');
-    expect(t[2020].countries.USA.base).toBe(10083.45);
+    expect(t[2020].countries.USA.base).toBeCloseTo(run().mindestlohnMonthly, 6);
+    expect(t[2020].countries.CN.base).toBe(10083.45);
   });
   it('Boni im Vergleich bleiben gleich, nur die Basis unterscheidet sich', () => {
     const a = run();
-    const b = run({ realWageByCountry: null });
-    // ohne Länderdaten gilt weiter die deutsche Regel
-    expect(b.comparison.USA.baseMonthly).toBe(11833.47);
-    const diff = b.comparison.USA.totalMonthly - a.comparison.USA.totalMonthly;
-    expect(diff).toBeCloseTo(11833.47 - a.mindestlohnMonthly, 6);
+    const b = run({ indexByCountry: null, realWageByCountry: null });
+    expect(a.comparison.USA.totalMonthly - a.comparison.USA.baseMonthly).toBeCloseTo(
+      b.comparison.USA.totalMonthly - b.comparison.USA.baseMonthly,
+      6,
+    );
   });
-  it('Rente im Vergleich folgt den Jahreswerten des Landes', () => {
-    const a = run();
-    const b = run({ realWageByCountry: null });
-    expect(a.comparison.CN.pensionRevaluedMonthly).not.toBeCloseTo(b.comparison.CN.pensionRevaluedMonthly, 2);
-    expect(a.pension.revaluedMonthly).toBeCloseTo(b.pension.revaluedMonthly, 8);
+  it('Rente im Vergleich nutzt den jeweiligen Index', () => {
+    const r = run();
+    expect(r.comparison.CN.pensionRevaluedMonthly).toBeGreaterThan(0);
+    expect(r.pension.revaluedMonthly).toBeGreaterThan(0);
   });
 });

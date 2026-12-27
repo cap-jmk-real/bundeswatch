@@ -1,0 +1,243 @@
+/**
+ * Leistungsindex: Jahresscore aus sechs Indikatoren und Wohlstandsindex I.
+ * Siehe docs/METHODIK-LEISTUNGSGEHALT.md und konzept Leistungsgehalt v2.
+ */
+
+const INDICATORS = ['realWage', 'gdp', 'education', 'unemployment', 'lifeExpectancy', 'livingCost'];
+
+export function pisaAverage(assessment) {
+  return (assessment.math + assessment.reading + assessment.science) / 3;
+}
+
+/**
+ * Bildungsbeitrag g_B je Jahr aus PISA-Erhebungen (gleichmäßige Verteilung zwischen Erhebungen).
+ * Nach der letzten Erhebung ist der Beitrag 0 (markiert als stale).
+ */
+export function educationContributionByYear(assessments, firstYear, lastYear) {
+  const years = Object.keys(assessments)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const out = {};
+  const flags = {};
+  for (let i = 0; i + 1 < years.length; i++) {
+    const y0 = years[i];
+    const y1 = years[i + 1];
+    const d = (pisaAverage(assessments[String(y1)]) - pisaAverage(assessments[String(y0)])) / (y1 - y0);
+    for (let y = y0 + 1; y <= y1; y++) {
+      if (y >= firstYear && y <= lastYear) out[y] = d;
+    }
+  }
+  const last = years[years.length - 1];
+  for (let y = last + 1; y <= lastYear; y++) {
+    if (y >= firstYear) {
+      out[y] = 0;
+      flags[y] = 'pisa-waiting';
+    }
+  }
+  return { values: out, flags };
+}
+
+export function yoyPercent(levels, year) {
+  const cur = levels[year] ?? levels[String(year)];
+  const prev = levels[year - 1] ?? levels[String(year - 1)];
+  if (typeof cur !== 'number' || typeof prev !== 'number') return null;
+  return cur - prev;
+}
+
+export function yoyPctChange(levels, year) {
+  const cur = levels[year] ?? levels[String(year)];
+  const prev = levels[year - 1] ?? levels[String(year - 1)];
+  if (typeof cur !== 'number' || typeof prev !== 'number' || prev === 0) return null;
+  return ((cur / prev - 1) * 100);
+}
+
+/** Alltagsaufschlag in Prozentpunkten: Alltagspreisänderung minus Gesamtpreisänderung. */
+export function livingCostAufschlag(rows) {
+  const byYear = Object.fromEntries(rows.map((r) => [r.year, r]));
+  const out = {};
+  for (const r of rows) {
+    const prev = byYear[r.year - 1];
+    if (!prev) continue;
+    const alltag = (r.priceFelt / prev.priceFelt - 1) * 100;
+    const cpi = (r.priceOfficial / prev.priceOfficial - 1) * 100;
+    out[r.year] = alltag - cpi;
+  }
+  return out;
+}
+
+export function realWagePctForYear(realWage, year) {
+  const row = realWage?.years?.[String(year)];
+  if (!row) return null;
+  if (row.provisional && row.quarters?.length) {
+    const pos = row.quarters.every((q) => q.realPct > 0);
+    if (!pos) return row.quarters.reduce((s, q) => s + q.realPct, 0) / row.quarters.length;
+    return row.quarters.reduce((s, q) => s + q.realPct, 0) / row.quarters.length;
+  }
+  if (typeof row.realPct === 'number') return row.realPct;
+  return null;
+}
+
+/**
+ * Rohbeiträge g_i(t) je Indikator (positiv ist besser für Bürger).
+ */
+export function indicatorContributions(year, data, steps) {
+  const g = {};
+  const z = {};
+  const present = [];
+
+  const rw = data.realWagePct?.[year];
+  if (typeof rw === 'number') {
+    g.realWage = rw;
+    z.realWage = rw / steps.realWage;
+    present.push('realWage');
+  }
+
+  const gdp = data.gdpPct?.[year];
+  if (typeof gdp === 'number') {
+    g.gdp = gdp;
+    z.gdp = gdp / steps.gdp;
+    present.push('gdp');
+  }
+
+  const edu = data.educationPerYear?.[year];
+  if (typeof edu === 'number') {
+    g.education = edu;
+    z.education = edu / steps.education;
+    present.push('education');
+  }
+
+  const un = data.unemploymentPct?.[year];
+  const unPrev = data.unemploymentPct?.[year - 1];
+  if (typeof un === 'number' && typeof unPrev === 'number') {
+    g.unemployment = -(un - unPrev);
+    z.unemployment = g.unemployment / steps.unemployment;
+    present.push('unemployment');
+  }
+
+  const le = data.lifeExpectancy?.[year];
+  const lePrev = data.lifeExpectancy?.[year - 1];
+  if (typeof le === 'number' && typeof lePrev === 'number') {
+    g.lifeExpectancy = le - lePrev;
+    z.lifeExpectancy = g.lifeExpectancy / steps.lifeExpectancy;
+    present.push('lifeExpectancy');
+  }
+
+  const auf = data.livingAufschlagPp?.[year];
+  if (typeof auf === 'number') {
+    g.livingCost = -auf;
+    z.livingCost = g.livingCost / steps.livingCost;
+    present.push('livingCost');
+  }
+
+  return { g, z, present };
+}
+
+export function yearScore(year, data, cfg) {
+  const steps = cfg.leistungsindex.steps;
+  const minN = cfg.leistungsindex.minIndicators ?? 4;
+  const { g, z, present } = indicatorContributions(year, data, steps);
+  const n = present.length;
+  if (n < minN) {
+    return {
+      year,
+      score: null,
+      status: 'gap',
+      present,
+      n,
+      g,
+      z,
+      flags: [...(data.educationFlags?.[year] ? [data.educationFlags[year]] : [])],
+    };
+  }
+  const sumZ = present.reduce((s, k) => s + z[k], 0);
+  const score = sumZ / n;
+  const status = n < 6 ? 'partial' : 'complete';
+  return {
+    year,
+    score,
+    status,
+    present,
+    n,
+    g,
+    z,
+    flags: [...(data.educationFlags?.[year] ? [data.educationFlags[year]] : []), ...(n < 6 ? ['partial-data'] : [])],
+  };
+}
+
+export function buildIndexSeries(data, cfg, fromYear, toYear) {
+  const baseYear = cfg.leistungsindex.baseYear;
+  const series = {};
+  let I = 100;
+  series[String(baseYear)] = { value: I, score: null, status: 'base', present: [], n: 0, g: {}, z: {} };
+
+  for (let y = baseYear + 1; y <= toYear; y++) {
+    const ys = yearScore(y, data, cfg);
+    if (ys.status === 'gap' || ys.score == null) {
+      series[String(y)] = { ...ys, value: I, indexUnchanged: true };
+      continue;
+    }
+    I = I * (1 + ys.score / 100);
+    series[String(y)] = { ...ys, value: I };
+  }
+  return {
+    baseYear,
+    firstYear: baseYear,
+    lastYear: toYear,
+    series,
+  };
+}
+
+export function indexAt(indexSeries, year) {
+  const y = Math.min(Math.max(year, indexSeries.firstYear), indexSeries.lastYear);
+  return indexSeries.series[String(y)]?.value ?? indexSeries.series[String(indexSeries.firstYear)]?.value ?? 100;
+}
+
+export function indexGrowth(indexSeries, fromYear) {
+  const clampedFrom = Math.min(Math.max(fromYear, indexSeries.firstYear), indexSeries.lastYear);
+  const start = indexAt(indexSeries, clampedFrom);
+  const end = indexAt(indexSeries, indexSeries.lastYear);
+  return {
+    fromYear: clampedFrom,
+    toYear: indexSeries.lastYear,
+    startIndex: start,
+    endIndex: end,
+    growth: end / start - 1,
+    clampedToSeriesStart: fromYear < indexSeries.firstYear,
+  };
+}
+
+export function indexRevaluationFactor(indexSeries, year) {
+  return indexAt(indexSeries, indexSeries.lastYear) / indexAt(indexSeries, year);
+}
+
+/**
+ * Basisregel: volle Entschädigung wenn Jahresscore > 0, sonst Mindestlohn.
+ */
+export function basisRuleForYear(year, indexSeries, officialByYear, mindestlohnMonthly, cfg) {
+  const row = indexSeries.series[String(year)];
+  const official = officialByYear ? officialByYear[year] ?? officialByYear[String(year)] ?? null : null;
+  const base = {
+    year,
+    score: row?.score ?? null,
+    status: 'gap-data',
+    full: false,
+    base: mindestlohnMonthly,
+    indicatorCount: row?.n ?? 0,
+    indicatorStatus: row?.status ?? 'gap',
+    present: row?.present ?? [],
+    flags: row?.flags ?? [],
+    official,
+    mindestlohn: mindestlohnMonthly,
+    realPct: row?.g?.realWage ?? null,
+    provisional: false,
+  };
+
+  if (!row || row.status === 'gap' || row.score == null) return base;
+  if (row.score > 0) {
+    if (official == null) return { ...base, status: 'gap-official' };
+    return { ...base, status: 'rise', full: true, base: official };
+  }
+  return { ...base, status: 'no-rise', full: false, base: mindestlohnMonthly };
+}
+
+export { INDICATORS };

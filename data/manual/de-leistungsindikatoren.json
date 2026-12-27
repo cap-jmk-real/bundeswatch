@@ -1,0 +1,43 @@
+{
+  "title": "Deutschland: amtliche Werte für Leistungsindex, Ergänzung oder Vorrang vor Weltbank",
+  "note": "Destatis-Werte wo veröffentlicht, sonst Weltbank SL.UEM.TOTL.ZS und SP.DYN.LE00.IN für Vergleichbarkeit in frühen Jahren.",
+  "gdpGrowthPct": {
+    "2016": 1.9,
+    "2017": 2.2,
+    "2018": 1,
+    "2019": 0.6,
+    "2020": -3.9,
+    "2021": 2.6,
+    "2022": 1.8,
+    "2023": -0.3,
+    "2024": -0.2,
+    "2025": 0.2,
+    "source": "Destatis, Vorläufiges BIP 2025, PM 017/26 vom 15.01.2026"
+  },
+  "unemploymentIloPct": {
+    "2024": 3.1,
+    "2025": 3.5,
+    "source": "Destatis, Erwerbslosenquote nach ILO-Konzept, PM 001/26 vom Januar 2026"
+  },
+  "lifeExpectancyYears": {
+    "2024": 81.3,
+    "2025": 81.45,
+    "note": "2025: Mittel aus Frauen 83,6 und Männer 79,1 Jahre (Destatis PM 236/26 vom 07.07.2026), 2024 geschätzt aus PM 266/22",
+    "source": "Destatis, Periodensterbetafeln"
+  },
+  "livingCostAufschlagPp": {
+    "2025": -0.38,
+    "note": "Alltagspreise +1,79 %, Verbraucherpreise +2,17 %, Stand Berechnung aus OECD-Preisgruppen im Repo 09.12.2026",
+    "source": "OECD Verbraucherpreisindizes nach COICOP, ILOSTAT-Gewichte"
+  },
+  "sources": [
+    {
+      "title": "Destatis, BIP 2025",
+      "url": "https://www.destatis.de/DE/Presse/Pressekonferenzen/2026/bip2025/pm-bip.pdf"
+    },
+    {
+      "title": "Destatis, Erwerbslosenquote ILO",
+      "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/01/PD26_001_13321.html"
+    }
+  ]
+}

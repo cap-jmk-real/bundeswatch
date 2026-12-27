@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { SatireBanner, SatireTag, usePageMeta, SATIRE_TEXT } from '../components/Satire';
 import { usePeriod } from '../data/PeriodContext';
 import { formatDateDE, formatEur, formatPercent } from '../lib/format';
+import { Disclosure } from '../components/Disclosure';
 import { FormulaBlock } from '../components/FormulaBlock';
 
 export function MethodikLeistungsgehaltPage() {
@@ -40,9 +41,82 @@ export function MethodikLeistungsgehaltPage() {
           dieses Projekts, keine Messwerte.
         </p>
 
-        <h3>Die Formel</h3>
+        <h3 id="die-formel">Die Formel</h3>
+        <p>
+          Das Leistungsgehalt startet beim Mindestlohn. Jedes Jahr bekommt einen Score aus sechs Werten. Liegt der Score über 0, gilt die volle
+          Abgeordnetenentschädigung plus Boni. Sonst gilt der Mindestlohn plus Boni. Die Lebenshaltungskosten zählen nur den Alltagsaufschlag, damit die Inflation nicht doppelt zählt.
+        </p>
         <FormulaBlock meta={m} />
-        <div className="formula">
+        {m.leistungsindex && (
+          <>
+            <div className="table-wrap">
+              <table className="data-table compact">
+                <thead>
+                  <tr>
+                    <th scope="col">Indikator</th>
+                    <th scope="col">Gewicht</th>
+                    <th scope="col">Bezugsschritt</th>
+                    <th scope="col">Quelle Deutschland</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {m.leistungsindex.indicators.map((ind) => (
+                    <tr key={ind.key}>
+                      <td>{ind.label}</td>
+                      <td>{ind.weight}</td>
+                      <td>{ind.step.toLocaleString('de-DE')}</td>
+                      <td className="muted">
+                        {ind.key === 'realWage' && 'Destatis Reallohnindex'}
+                        {ind.key === 'gdp' && 'Destatis reales BIP, sonst Weltbank NY.GDP.MKTP.KD.ZG'}
+                        {ind.key === 'education' && 'PISA, Mittel aus Mathe, Lesen, Naturwissenschaften'}
+                        {ind.key === 'unemployment' && 'Erwerbslosenquote ILO, Weltbank bzw. Destatis'}
+                        {ind.key === 'lifeExpectancy' && 'Periodensterbetafeln bzw. Weltbank SP.DYN.LE00.IN'}
+                        {ind.key === 'livingCost' && 'OECD COICOP, Alltagsaufschlag minus Gesamtinflation'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="table-wrap">
+              <table className="data-table compact">
+                <caption>Jahresscore Deutschland</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Jahr</th>
+                    <th scope="col" className="num">Score S</th>
+                    <th scope="col" className="num">Index I</th>
+                    <th scope="col">Daten</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(m.leistungsindex.countries.DE?.years ?? {})
+                    .map(([y, r]) => ({ y: Number(y), ...r }))
+                    .sort((a, b) => a.y - b.y)
+                    .filter((r) => r.y >= 2014)
+                    .map((r) => (
+                      <tr key={r.y}>
+                        <td>{r.y}</td>
+                        <td className="num">
+                          {r.score == null
+                            ? ''
+                            : r.score.toLocaleString('de-DE', { minimumFractionDigits: 2, signDisplay: 'exceptZero' })}
+                        </td>
+                        <td className="num">{r.value.toLocaleString('de-DE', { maximumFractionDigits: 2 })}</td>
+                        <td>{r.status === 'gap' ? 'Lücke' : r.status === 'partial' ? 'teilweise' : 'vollständig'}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        <p className="muted">
+          Fehlende Indikatoren werden aus dem Nenner gestrichen. Weniger als {m.leistungsindex?.minIndicators ?? 4} Werte bedeuten Datenlücke und Mindestlohn-Basis.
+          Der Index I bleibt in Lückenjahren unverändert. USA und China nutzen eigene Reihen, China-Bildung nur vier PISA-Regionen.
+        </p>
+        <Disclosure label="Frühere Formel nur Reallohn">
+          <div className="formula">
           Basis B = Mindestlohn je Stunde × 40 Wochenstunden × 52 ÷ 12
           <br />
           Gesetze L = B × {m.weights.outcomeLaws} × Gesetzesfaktor (beschlossene Gesetze im eigenen Amtszeitraum, nach
@@ -61,129 +135,11 @@ export function MethodikLeistungsgehaltPage() {
           Langzeitprämie D = {formatPercent(d)} × (L + T + C), je Ereignis über {m.longTerm.maturityYears} Jahre reifend und
           mit dem gefühlten Reallohn der Bürger seit dem Ereignis fortgeschrieben
           <br />
-          Gesamt = Sofort + D (gereift). Noch gesperrt: Rest der Reife.
-        </div>
-        <p>
-          Die Summe der Gewichte ist {(m.weights.outcomeLaws + m.weights.outcomeTaxes + m.weights.contribution).toLocaleString('de-DE')}.
-          Die drei Teile sind frei gesetzt und stehen in <code>config/leistungsgehalt.json</code>.
-        </p>
-
-        <h3>Reallohn-Regel: volle Entschädigung in Jahren mit steigenden Reallöhnen</h3>
-        <p>
-          Seit dem 15.12.2026 gilt eine Regel je Kalenderjahr. Steigen die Reallöhne der Bürger in einem Jahr, das heißt,
-          der Destatis-Reallohnindex liegt gegenüber dem Vorjahr über 0 %, dann ist die Basis die volle
-          Abgeordnetenentschädigung dieses Jahres (Jahresdurchschnitt). Dazu kommen die Boni unverändert: Gesetze,
-          Steuerbilanz, eigener Beitrag, Wohlstand der Bürger und die gereifte Langzeitprämie. Die Boni bleiben Anteile des
-          Mindestlohns. In Jahren ohne Reallohnsteigerung, auch bei genau 0 %, gilt das bisherige Modell mit dem
-          Mindestlohn als Basis.
-        </p>
-        <div className="formula">
-          Basis(Jahr) = echte Entschädigung(Jahr), wenn Reallohnindex(Jahr) &gt; 0, sonst Mindestlohn B
+          Gesamt = Sofort + D (gereift)
           <br />
-          Leistungsgehalt(Jahr) = Basis(Jahr) + Boni(Jahr)
-        </div>
-        <p>
-          Die Regel gilt für jedes Jahr deiner Amtszeit einzeln. Die Leistungsrente übernimmt für jedes Jahr dieselbe
-          Basis im Kern dieses Jahres. Der Ländervergleich mit den USA und China nutzt dieselbe Regel, aber mit der
-          eigenen realen Lohnveränderung des jeweiligen Landes. Wohlstand und Fortschreibung folgen wie bisher dem
-          jeweiligen Land. Vor 2008 veröffentlicht Destatis keine Veränderung des
-          Reallohnindex, diese Jahre sind eine Datenlücke und bleiben beim bisherigen Modell. Für 2026 gibt es noch
-          keinen Jahreswert. Vorläufig gelten die Quartale Q1 bis Q3 2026 mit +1,8 %, +1,5 % und +1,3 %, alle über
-          0 %, deshalb greift die Regel 2026, gekennzeichnet als vorläufig (Q1 bis Q3 2026, Destatis).
-        </p>
-        {m.realWage && (
-          <>
-            <div className="table-wrap">
-              <table className="data-table compact">
-                <thead>
-                  <tr>
-                    <th scope="col">Jahr</th>
-                    <th scope="col" className="num">Reallohnindex</th>
-                    <th scope="col" className="num">Nominallohnindex</th>
-                    <th scope="col" className="num">Verbraucherpreise</th>
-                    <th scope="col">Basis</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(m.realWage.years).map(([y, v]) => (
-                    <tr key={y}>
-                      <td>{y}{v.provisional ? ' (vorläufig)' : ''}</td>
-                      <td className="num">
-                        {v.provisional && v.quarters
-                          ? `Quartale ${v.quarters.map((q) => q.realPct.toLocaleString('de-DE', { minimumFractionDigits: 1, signDisplay: 'exceptZero' })).join(' / ')} %`
-                          : v.realPct == null
-                            ? ''
-                            : `${v.realPct.toLocaleString('de-DE', { minimumFractionDigits: 1, signDisplay: 'exceptZero' })} %`}
-                      </td>
-                      <td className="num">{v.nominalPct == null ? '' : `${v.nominalPct.toLocaleString('de-DE', { minimumFractionDigits: 1, signDisplay: 'exceptZero' })} %`}</td>
-                      <td className="num">{v.cpiPct == null ? '' : `${v.cpiPct.toLocaleString('de-DE', { minimumFractionDigits: 1, signDisplay: 'exceptZero' })} %`}</td>
-                      <td>
-                        {v.provisional
-                          ? v.quarters && v.quarters.every((q) => q.realPct > 0)
-                            ? 'volle Entschädigung, vorläufig'
-                            : 'Mindestlohn, vorläufig'
-                          : (v.realPct ?? 0) > 0
-                            ? 'volle Entschädigung'
-                            : 'Mindestlohn'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="muted">{m.realWage.note}</p>
-            <ul>
-              {m.realWage.sources.map((s) => (
-                <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer">
-                    {s.title}
-                  </a>
-                </li>
-              ))}
-              {(m.officialHistory?.sources ?? []).map((s) => (
-                <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer">
-                    Abgeordnetenentschädigung je Jahr: {s.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        <h3>Ländervergleich: eigene Reallohn-Regel für USA und China</h3>
-        <p>
-          Für die Vergleichsspalten USA und China gilt die Reallohn-Regel mit den Daten des jeweiligen Landes. Ist die
-          reale Lohnveränderung dort in einem Jahr größer als 0 %, ist die Basis die volle Entschädigung plus Boni, sonst
-          gilt das Mindestlohn-Modell. Die volle Entschädigung ist auch im Vergleich die deutsche
-          Abgeordnetenentschädigung, weil es um das Gedankenspiel für den Bundestag geht.
-        </p>
-        <ul>
-          <li>
-            USA: realer durchschnittlicher Stundenverdienst aller Beschäftigten (BLS, CES0500000013), schon mit dem CPI-U
-            preisbereinigt. Jahreswert ist der Mittelwert der Monatswerte. Für 2025 fehlt der Oktoberwert wegen der
-            Haushaltssperre, dieses Jahr ist eine Datenlücke. 2026 ist vorläufig (Januar bis November 2026 ohne Oktober,
-            BLS).
-          </li>
-          <li>
-            China: reale Veränderung des Durchschnittslohns in städtischen nicht privaten Einheiten (NBS). Wo das NBS den
-            realen Wert selbst veröffentlicht, gilt dieser. Sonst wird er aus amtlichem Nominallohn und amtlichem VPI
-            berechnet und so gekennzeichnet. Vor 2014 und für 2026 gibt es keinen Wert, diese Jahre sind Datenlücken.
-          </li>
-        </ul>
-        {m.realWageCountries && (
-          <ul>
-            {(['USA', 'CN'] as const).flatMap((k) =>
-              (m.realWageCountries?.[k]?.sources ?? []).map((s) => (
-                <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer">
-                    {k === 'USA' ? 'USA' : 'China'}: {s.title}
-                  </a>
-                </li>
-              )),
-            )}
-          </ul>
-        )}
+          Basis nur nach Reallohnindex, W aus gefühltem Reallohn
+          </div>
+        </Disclosure>
 
         <h3>Mindestlohn als Basis im bisherigen Modell</h3>
         <p>

@@ -5,6 +5,7 @@ export type RealWageStatus = 'rise' | 'no-rise' | 'gap-data' | 'gap-official' | 
 
 export type RealWageRule = {
   year: number;
+  score?: number | null;
   realPct: number | null;
   nominalPct: number | null;
   cpiPct: number | null;
@@ -46,9 +47,9 @@ export function realWageChangeText(row: Pick<RealWageYearRow, 'year' | 'realPct'
 }
 
 export const STATUS_LABEL: Record<RealWageStatus, string> = {
-  rise: 'Reallöhne gestiegen: volle Entschädigung plus Boni',
-  'no-rise': 'keine Reallohnsteigerung: bisheriges Modell',
-  'gap-data': 'Datenlücke: bisheriges Modell',
+  rise: 'Jahresscore über 0: volle Entschädigung plus Boni',
+  'no-rise': 'Score 0 oder darunter: Mindestlohn-Basis',
+  'gap-data': 'Datenlücke: Mindestlohn-Basis',
   'gap-official': 'Entschädigung fehlt: bisheriges Modell',
   'gap-office': 'nicht im Amt',
 };
@@ -62,10 +63,10 @@ export function explainYear(name: string, row: ExplainInput): string {
   const total = row.total == null ? '' : ` Das Leistungsgehalt ${row.year} beträgt ${formatEur(row.total)} im Monat.`;
   const bonuses = row.bonuses == null ? 'die Boni' : `die Boni von zusammen ${formatEur(row.bonuses)}`;
   if (row.status === 'rise') {
-    return `${row.year} sind die Reallöhne der Bürger gestiegen, ${change}. Deshalb bekommt ${name} die volle Abgeordnetenentschädigung von ${formatEur(row.base ?? 0)} plus ${bonuses}.${total}`;
+    return `${row.year} liegt der Jahresscore über 0 (${change}). Deshalb bekommt ${name} die volle Abgeordnetenentschädigung von ${formatEur(row.base ?? 0)} plus ${bonuses}.${total}`;
   }
   if (row.status === 'no-rise') {
-    return `${row.year} sind die Reallöhne der Bürger nicht gestiegen, ${change}. Deshalb gilt das bisherige Modell mit dem Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
+    return `${row.year} liegt der Jahresscore bei 0 oder darunter (${change}). Deshalb gilt der Mindestlohn von ${formatEur(row.base ?? 0)} als Basis plus ${bonuses}.${total}`;
   }
   if (row.status === 'gap-official') {
     return `${row.year} sind die Reallöhne gestiegen, ${change}, aber für dieses Jahr ist keine Abgeordnetenentschädigung hinterlegt (Datenlücke). Deshalb gilt das bisherige Modell mit dem Mindestlohn als Basis.${total}`;

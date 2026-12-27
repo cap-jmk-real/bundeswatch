@@ -132,7 +132,9 @@ export function LeistungsgehaltPage() {
           <h2>Leistungsgehalt: Was wäre, wenn das Gehalt beim Mindestlohn beginnt?</h2>
           <p>
             Basis ist ein Vollzeit-Mindestlohn, dazu kommen Gesetze, Steuerbilanz, eigener Beitrag und der Wohlstand
-            der Bürger. <Link to="/leistungsgehalt/methodik">Formel und Quellen</Link>
+            der Bürger. <Link to="/leistungsgehalt/methodik#die-formel">Formel</Link>
+            {' · '}
+            <Link to="/leistungsgehalt/methodik">Methodik</Link>
           </p>
         </div>
         <div className="stats">

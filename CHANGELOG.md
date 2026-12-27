@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unveröffentlicht] Leistungsgehalt mit sechs Indikatoren und Leistungsindex (27.12.2026)
+
+- Basis, Wohlstandsbonus W, Langzeitprämie D und Leistungsrente nutzen einen Jahresscore S aus sechs gleich gewichteten Indikatoren: Reallöhne, Wirtschaftswachstum, Bildung (PISA), Arbeitslosigkeit (ILO), Lebenserwartung und Lebenshaltungskosten (nur Alltagsaufschlag). Index I startet 2013 bei 100. Liegt S über 0, gilt die volle Entschädigung, sonst der Mindestlohn.
+- USA und China rechnen mit eigenen Reihen. China-Bildung nur Peking, Shanghai, Jiangsu und Zhejiang (PISA).
+- Neue Skripte `scripts/leistungsindex-lib.mjs`, `scripts/build-leistungsindex-data.mjs`, Tests `scripts/leistungsindex.test.mjs`. Daten: `data/manual/pisa-scores.json`, `data/manual/de-leistungsindikatoren.json`, `data/raw/worldbank/`.
+- Formel und Jahresscore-Tabelle auf der Methodikseite, Formelblock auf Mitgliedsseiten. Frühere Reallohn-Formel eingeklappt.
+- Baut auf dem offenen Ländervergleich und Formelblock von PR #8 auf.
+
 ## [Unveröffentlicht] Ländervergleich mit eigener Reallohn-Regel und sichtbare Formel (15.12.2026)
 
 - Die Vergleichsspalten USA und China nutzen jetzt die reale Lohnveränderung ihres eigenen Landes statt der deutschen Destatis-Werte. USA: realer Stundenverdienst aller Beschäftigten (BLS, CES0500000013). China: reale Lohnveränderung der städtischen nicht privaten Einheiten (NBS). In Jahren mit Steigerung über 0 % gilt die volle Entschädigung plus Boni, sonst das Mindestlohn-Modell. Wohlstand und Fortschreibung folgen weiter dem Land.
